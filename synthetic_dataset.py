@@ -100,14 +100,16 @@ def select_for_training(language, label_ids, train_digests, eval_digests, real_t
     if mode not in MODES:
         raise ValueError('Modo de datos desconocido: usa real, mixed o synthetic.')
     summary = {'mode': mode, 'ratio': ratio, 'used': {}, 'available': {}, 'excluded_leak': 0,
-               'excluded_other_source': 0, 'invalid': 0}
+               'excluded_other_source': 0, 'invalid': 0, 'scenarios': {},
+               'selection': 'scenario-illumination-round-robin-v1'}
     if mode == 'real':
         return np.zeros((0,), np.float32), np.zeros((0,), int), summary
     rng = np.random.default_rng(seed)
     root = synthetic_dir(language)
     points, targets = [], []
     for index, label in enumerate(label_ids):
-        candidates = []
+        # Keep paths, not thousands of uncompressed sequences in memory.
+        buckets = defaultdict(list)
         for path in sorted((root / label).glob('*.npz')) if (root / label).is_dir() else []:
             try:
                 sequence, meta = read_synthetic(path)
@@ -121,17 +123,34 @@ def select_for_training(language, label_ids, train_digests, eval_digests, real_t
             if meta.get('origin') == 'dataset' and source not in train_digests:
                 summary['excluded_other_source'] += 1
                 continue
-            candidates.append(sequence)
-        summary['available'][label] = len(candidates)
+            scenario = str(meta.get('scenario') or 'sin_escenario')
+            illumination = str(meta.get('illumination') or 'original')
+            buckets[(scenario, illumination)].append(path)
+        available = sum(map(len, buckets.values()))
+        summary['available'][label] = available
         if mode == 'mixed':
             limit = int(round(ratio * real_train_counts[index]))
         else:
             limit = max_per_class
-        limit = min(limit, max_per_class, len(candidates))
-        chosen = rng.choice(len(candidates), size=limit, replace=False) if limit else []
-        for i in chosen:
-            points.append(candidates[i])
+        limit = min(limit, max_per_class, available)
+        keys = sorted(buckets)
+        rng.shuffle(keys)
+        for key in keys:
+            rng.shuffle(buckets[key])
+        chosen = []
+        while len(chosen) < limit:
+            for key in keys:
+                if buckets[key]:
+                    chosen.append((key, buckets[key].pop()))
+                    if len(chosen) == limit:
+                        break
+        distribution = Counter()
+        for key, path in chosen:
+            sequence, _ = read_synthetic(path)
+            points.append(sequence)
             targets.append(index)
+            distribution[' / '.join(key)] += 1
+        summary['scenarios'][label] = dict(distribution)
         summary['used'][label] = int(limit)
     summary['total'] = len(points)
     if not points:

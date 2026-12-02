@@ -1,0 +1,135 @@
+{
+  "family": "joint_affine",
+  "accuracy": 0.9565217391304348,
+  "macro_f1": 0.9416836972324825,
+  "minimum_recall": 0.26666666666666666,
+  "all_classes_82": false,
+  "activated": false,
+  "by_class": [
+    {
+      "text": "A",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "text": "B",
+      "recall": 1.0,
+      "support": 27
+    },
+    {
+      "text": "C",
+      "recall": 1.0,
+      "support": 28
+    },
+    {
+      "text": "D",
+      "recall": 1.0,
+      "support": 32
+    },
+    {
+      "text": "E",
+      "recall": 1.0,
+      "support": 35
+    },
+    {
+      "text": "F",
+      "recall": 1.0,
+      "support": 19
+    },
+    {
+      "text": "G",
+      "recall": 1.0,
+      "support": 15
+    },
+    {
+      "text": "H",
+      "recall": 1.0,
+      "support": 40
+    },
+    {
+      "text": "I",
+      "recall": 1.0,
+      "support": 16
+    },
+    {
+      "text": "J",
+      "recall": 0.9344262295081968,
+      "support": 61
+    },
+    {
+      "text": "K",
+      "recall": 1.0,
+      "support": 60
+    },
+    {
+      "text": "L",
+      "recall": 1.0,
+      "support": 62
+    },
+    {
+      "text": "M",
+      "recall": 1.0,
+      "support": 49
+    },
+    {
+      "text": "N",
+      "recall": 0.8333333333333334,
+      "support": 18
+    },
+    {
+      "text": "\u00d1",
+      "recall": 1.0,
+      "support": 15
+    },
+    {
+      "text": "O",
+      "recall": 0.925,
+      "support": 40
+    },
+    {
+      "text": "P",
+      "recall": 0.9615384615384616,
+      "support": 26
+    },
+    {
+      "text": "Q",
+      "recall": 0.26666666666666666,
+      "support": 30
+    },
+    {
+      "text": "R",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "text": "S",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "text": "T",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "text": "U",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "text": "V",
+      "recall": 1.0,
+      "support": 1
+    },
+    {
+      "text": "W",
+      "recall": 0.9666666666666667,
+      "support": 30
+    },
+    {
+      "text": "Te quiero",
+      "recall": 1.0,
+      "support": 28
+    }
+  ]
+}

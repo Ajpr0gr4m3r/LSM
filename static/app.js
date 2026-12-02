@@ -785,6 +785,7 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
       session,
       image: canvas.toDataURL('image/jpeg', 0.82).split(',')[1],
       confirmation_ack: lastConfirmationId,
+      expected_label: $('expected-label').value || null,
       show_hand_rig: $('show-hand-rig').checked,
       mode: mode === 'test' && $('snapshot-mode').checked ? 'preview' : mode,
       strict: localStorage.getItem('sena-confirmation') === 'strict',

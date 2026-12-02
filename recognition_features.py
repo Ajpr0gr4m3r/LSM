@@ -8,12 +8,13 @@ STABLE_PREPROCESSING = 'stable-body-hand-v3'
 FINGER_PREPROCESSING = 'stable-finger-geometry-v4'
 DISCRIMINATIVE_PREPROCESSING = 'articulation-motion-v5'
 CHEST_PREPROCESSING = 'chest-location-v6'
+ADAPTIVE_PREPROCESSING = 'adaptive-articulation-v7'
 CHEST_CHANNELS = 13
 
 
 # Devuelve el número de canales esperado por cada versión y rechaza versiones desconocidas.
 def feature_dimension(preprocessing):
-    if preprocessing == CHEST_PREPROCESSING:
+    if preprocessing in (CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING):
         return feature_dimension(DISCRIMINATIVE_PREPROCESSING) + CHEST_CHANNELS
     if preprocessing == DISCRIMINATIVE_PREPROCESSING:
         return FEATURE_DIM + 244
@@ -44,13 +45,13 @@ def local_hands(points):
 # Aplica exactamente el preprocesamiento indicado por los metadatos del modelo.
 def prepare_sequence(points, preprocessing=HAND_PREPROCESSING):
     feature_dimension(preprocessing)
-    if preprocessing in (DISCRIMINATIVE_PREPROCESSING, CHEST_PREPROCESSING):
-        stable = smooth_landmarks(points)
+    if preprocessing in (DISCRIMINATIVE_PREPROCESSING, CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING):
+        stable = adaptive_landmarks(points) if preprocessing == ADAPTIVE_PREPROCESSING else smooth_landmarks(points)
         body = normalize_sequence(stable)
         normalize_face(body)
         fingers = np.concatenate([body, local_hands(stable), finger_geometry(stable)], axis=-1)
         features = [fingers, articulation_motion(stable)]
-        if preprocessing == CHEST_PREPROCESSING:
+        if preprocessing in (CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING):
             features.append(chest_location(stable))
         return np.concatenate(features, axis=-1)
     if preprocessing is None:
@@ -114,10 +115,13 @@ def hand_descriptor(points, contrastive=False, descriptor_version=None):
     if contrastive:
         hands = np.concatenate([hands, 2 * finger_geometry(points)], axis=-1)
     if descriptor_version == 'finger-articulation-v3':
-        articulated = articulation_motion(points)
+        # The guard needs static articulation only. Computing torso-normalized
+        # velocities, face and inter-hand motion here repeated unrelated work
+        # for every class/decision. The same helper supplies the model channels.
+        articulated = [_hand_pose_features(hand)[0] for hand in regions(points)[-2:]]
         # Static joint angles and palm orientation; velocity belongs to the
         # temporal guard. Both hands keep their own coordinate channels.
-        hands = np.concatenate([hands, articulated[:, :29], articulated[:, 41:70]], axis=-1)
+        hands = np.concatenate([hands, *articulated], axis=-1)
     return np.concatenate([np.median(hands, axis=0), np.std(hands, axis=0)])
 
 
@@ -278,6 +282,36 @@ def validation_threshold(probabilities, targets):
 
 
 # Filtra de forma causal los puntos visibles sin rellenar manos ausentes ni mezclar tomas.
+def adaptive_landmarks(points):
+    """Causal, scale-relative filter: suppress jitter, follow genuine movement.
+
+    V7 only: older saved models keep their exact preprocessing. No rotations,
+    reflections, side swaps or invented landmarks. A missing observation resets
+    the filter for that point. Coefficients affect smoothing, never acceptance.
+    """
+    result = np.asarray(points, dtype=np.float32).copy()
+    if result.ndim != 2 or result.shape[1] != FEATURE_DIM or not np.isfinite(result).all():
+        raise ValueError('Secuencia inválida para filtrar.')
+    for region_index, region in enumerate(regions(result)):
+        original = region[..., :3].copy()
+        present = np.any(original != 0, axis=-1)
+        if region_index >= 2:
+            scale = np.linalg.norm(original[:, 9] - original[:, 0], axis=-1)
+        else:
+            anchors = (11, 12) if region_index == 0 else (0, -1)
+            scale = np.linalg.norm(original[:, anchors[0]] - original[:, anchors[1]], axis=-1)
+        for t in range(1, len(result)):
+            valid = present[t] & present[t-1]
+            # Compare observations, not the lagging estimate; rapid turns and
+            # small moving fingertips therefore do not become a static pose.
+            speed = np.linalg.norm(original[t] - original[t-1], axis=-1)
+            relative = speed / max(float(scale[t]), float(scale[t-1]), 1e-4)
+            alpha = np.clip(.35 + 5. * relative, .35, 1.)[:, None]
+            region[t, :, :3] = np.where(valid[:, None],
+                alpha * original[t] + (1-alpha) * region[t-1, :, :3], original[t])
+    return result
+
+
 def smooth_landmarks(points):
     """Filtro causal leve: sin interpolar manos ausentes ni mezclar tomas."""
     result = np.asarray(points, dtype=np.float32).copy()
@@ -436,6 +470,23 @@ def finger_geometry(points):
 
 
 # Extrae ángulos, orientación, velocidades y relaciones entre manos preservando su lateralidad.
+def _hand_pose_features(hand):
+    def unit(v):
+        return v/np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-5)
+    palm = np.linalg.norm(hand[:,9]-hand[:,0],axis=-1)
+    present = palm > 1e-4
+    local = (hand-hand[:,:1])/np.maximum(palm[:,None,None],1e-4)
+    bends = []
+    for base in (1,5,9,13,17):
+        chain = hand[:,[0,base,base+1,base+2,base+3]]
+        bones = unit(np.diff(chain,axis=1))
+        bends.extend([np.sum(bones[:,j]*bones[:,j+1],axis=-1) for j in range(3)])
+    tips = local[:,[4,8,12,16,20]]
+    up = unit(local[:,9]); across = unit(local[:,5]-local[:,17]); normal = unit(np.cross(across,up))
+    descriptor = np.concatenate([np.stack(bends,axis=-1),np.linalg.norm(tips,axis=-1),up,across,normal],axis=-1)
+    return np.where(present[:,None],descriptor,0), tips, present
+
+
 def articulation_motion(points):
     """86 channels. Retain orientation and handedness; never align/reflect palms.
 
@@ -448,25 +499,15 @@ def articulation_motion(points):
     body=normalize_sequence(raw)
     raw_hands=regions(raw)[-2:];body_hands=regions(body)[-2:]
     output=[];presence=[]
-    # Normaliza vectores evitando divisiones por cero en puntos degenerados.
-    def unit(v):return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-5)
     # Calcula diferencias temporales solo entre observaciones consecutivas donde la mano está presente.
     def velocity(v, present):
         delta=np.zeros_like(v)
         delta[1:]=np.where((present[1:]&present[:-1])[:,None],v[1:]-v[:-1],0)
         return delta
     for hand,relative in zip(raw_hands,body_hands):
-        palm=np.linalg.norm(hand[:,9]-hand[:,0],axis=-1)
-        present=palm>1e-4;presence.append(present)
-        local=(hand-hand[:,:1])/np.maximum(palm[:,None,None],1e-4)
-        bends=[]
-        for base in (1,5,9,13,17):
-            chain=hand[:,[0,base,base+1,base+2,base+3]]
-            bones=unit(np.diff(chain,axis=1))
-            bends.extend([np.sum(bones[:,j]*bones[:,j+1],axis=-1) for j in range(3)])
-        tips=local[:,[4,8,12,16,20]]
-        up=unit(local[:,9]);across=unit(local[:,5]-local[:,17]);normal=unit(np.cross(across,up))
-        descriptor=np.concatenate([np.stack(bends,axis=-1),np.linalg.norm(tips,axis=-1),up,across,normal,
+        pose_features,tips,present = _hand_pose_features(hand)
+        presence.append(present)
+        descriptor=np.concatenate([pose_features,
                                    velocity(relative[:,0,:2],present),velocity(tips[:,:,:2].reshape(len(raw),10),present)],axis=-1)
         output.append(np.where(present[:,None],descriptor,0))
     together=presence[0]&presence[1]

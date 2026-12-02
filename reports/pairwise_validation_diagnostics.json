@@ -1,0 +1,125 @@
+{
+  "source": "validation only; targeted diagnostic, not a deployment model",
+  "rows": [
+    {
+      "pair": [
+        "R",
+        "U"
+      ],
+      "features": 32,
+      "validation_recall": [
+        0.3225806451612903,
+        0.0
+      ],
+      "accuracy": 0.16393442622950818
+    },
+    {
+      "pair": [
+        "R",
+        "U"
+      ],
+      "features": 128,
+      "validation_recall": [
+        0.0,
+        0.0
+      ],
+      "accuracy": 0.0
+    },
+    {
+      "pair": [
+        "R",
+        "P"
+      ],
+      "features": 32,
+      "validation_recall": [
+        0.03225806451612903,
+        1.0
+      ],
+      "accuracy": 0.5081967213114754
+    },
+    {
+      "pair": [
+        "R",
+        "P"
+      ],
+      "features": 128,
+      "validation_recall": [
+        0.03225806451612903,
+        1.0
+      ],
+      "accuracy": 0.5081967213114754
+    },
+    {
+      "pair": [
+        "T",
+        "A"
+      ],
+      "features": 32,
+      "validation_recall": [
+        0.0,
+        1.0
+      ],
+      "accuracy": 0.5833333333333334
+    },
+    {
+      "pair": [
+        "T",
+        "A"
+      ],
+      "features": 128,
+      "validation_recall": [
+        0.0,
+        1.0
+      ],
+      "accuracy": 0.5833333333333334
+    },
+    {
+      "pair": [
+        "N",
+        "M"
+      ],
+      "features": 32,
+      "validation_recall": [
+        0.6904761904761905,
+        1.0
+      ],
+      "accuracy": 0.8617021276595744
+    },
+    {
+      "pair": [
+        "N",
+        "M"
+      ],
+      "features": 128,
+      "validation_recall": [
+        0.5238095238095238,
+        1.0
+      ],
+      "accuracy": 0.7872340425531915
+    },
+    {
+      "pair": [
+        "N",
+        "\u00d1"
+      ],
+      "features": 32,
+      "validation_recall": [
+        0.9523809523809523,
+        0.88
+      ],
+      "accuracy": 0.9253731343283582
+    },
+    {
+      "pair": [
+        "N",
+        "\u00d1"
+      ],
+      "features": 128,
+      "validation_recall": [
+        0.6190476190476191,
+        0.68
+      ],
+      "accuracy": 0.6417910447761194
+    }
+  ]
+}

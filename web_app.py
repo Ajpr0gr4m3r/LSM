@@ -40,7 +40,7 @@ from accounts import Accounts
 import team_access
 from process_status import process_alive
 from rig_overlay import upper_body_rig
-from posture_vote import apply_vote
+from posture_vote import apply_vote, load_vote
 from recognition_analysis import temperature_probabilities
 from recognition_decision import decision_details
 from capture_quality import landmark_quality, image_quality, sequence_quality, hand_image_quality
@@ -162,6 +162,8 @@ class Session:
         self.capture = None
         self.provenance = {}
         self.quality_gate = False
+        # Bounded, in-memory metadata only: never images or landmarks.
+        self.recognition_trace = deque(maxlen=120)
         self.reset()
 
     # Vacía la secuencia y sus votos de reconocimiento sin cerrar la cámara ni borrar tomas guardadas.
@@ -181,6 +183,7 @@ class Session:
         self.gesture_confirmed = False
         self.last_inference = 0
         self.last_model = None
+        self.confirmed_tail = None
 
     def update_recognition_tracking(self, hands, usable, now):
         """Tolera hasta dos cuadros malos sin añadir puntos antiguos al modelo."""
@@ -786,6 +789,8 @@ class Runtime:
     # Obtiene firmas de manifiesto, metadatos y pesos para invalidar la caché cuando cambian.
     def model_signature(self, language, directory):
         paths = (model_dir(language) / 'current.json', directory / 'metadata.json', directory / 'model.keras')
+        if (directory / 'geometry_forest.npz').is_file():
+            paths += (directory / 'geometry_forest.npz',)
         return tuple((st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns) for st in (path.stat() for path in paths))
 
     # Reutiliza un modelo sin cambios o valida y carga pesos y filtros compatibles desde disco.
@@ -814,7 +819,7 @@ class Runtime:
                 for item in (meta.get(guard_name) or {}).get('classes', []):
                     item['references'] = np.asarray(item['references'], dtype=np.float32)
             if meta.get('posture_vote'):
-                meta['posture_vote']['weights'] = np.asarray(meta['posture_vote']['weights'],np.float32)
+                meta['posture_vote'] = load_vote(meta['posture_vote'],directory)
             self.models[language] = directory, model, meta
         self.model_signatures[language] = self.model_signature(language, directory)
         return self.models[language][1:]
@@ -835,13 +840,35 @@ class Runtime:
         winners = probabilities.argmax(axis=1)
         if winners[0] not in moving or not np.all(winners == winners[0]):
             return None
-        verdicts = [decision_details(w, p, metadata, strict=strict, test_mode=True)
+        verdicts = [decision_details(w, p, metadata, strict=strict,
+                        test_mode=metadata.get('recognition_runtime') != 'general-temporal-v1')
                     for w,p in zip(windows, probabilities)]
         if not all(v['accepted'] for v in verdicts):
             return None
         # Return the weaker accepted view, never a synthetic averaged score.
         index = int(np.argmin(probabilities[:, winners[0]]))
         return probabilities[index], verdicts[index]
+
+    def retry_segmented_motion(self, history, model, metadata, strict):
+        from recognition_runtime import segment_windows
+        moving = set((metadata.get('motion_profile') or {}).get('moving_classes', []))
+        if not moving:
+            return None
+        windows = segment_windows(history)
+        if len(windows) != 2:
+            return None
+        prepared = np.stack([prepare_sequence(w, metadata.get('preprocessing')) for w in windows])
+        probabilities = temperature_probabilities(model(prepared, training=False).numpy(), metadata.get('temperature', 1.))
+        probabilities = apply_vote(prepared, probabilities, metadata.get('posture_vote'))
+        winners = probabilities.argmax(axis=1)
+        if winners[0] not in moving or not np.all(winners == winners[0]):
+            return None
+        verdicts = [decision_details(w, p, metadata, strict=strict, test_mode=False)
+                    for w, p in zip(windows, probabilities)]
+        if not all(v['accepted'] for v in verdicts):
+            return None
+        weakest = int(np.argmin(probabilities[:, winners[0]]))
+        return probabilities[weakest], verdicts[weakest]
 
     def retry_viewpoint(self, points, probabilities, model, metadata, strict):
         """Reevalúa una ventana rechazada bajo dos variaciones leves de cámara."""
@@ -860,7 +887,8 @@ class Runtime:
         original_index = int(np.argmax(probabilities))
         if consensus.argmax() != original_index or not np.all(variants.argmax(axis=1) == original_index):
             return None
-        verdict = decision_details(points, consensus, metadata, strict=strict, test_mode=True)
+        verdict = decision_details(points, consensus, metadata, strict=strict,
+            test_mode=metadata.get('recognition_runtime') != 'general-temporal-v1')
         return (consensus, verdict) if verdict['accepted'] else None
 
     def retry_i_with_other_hand(self, points, model, metadata, strict):
@@ -926,8 +954,12 @@ class Runtime:
         # El intervalo de transporte excluye TODO el trabajo local: inicializar
         # MediaPipe, cargar el modelo, inferir y escribir la toma en disco.
         session = self.session(payload.get('session'))
+        started = time.perf_counter()
         try:
-            return self._process_frame(payload)
+            result = self._process_frame(payload)
+            result.setdefault('timings_ms', {})['total'] = round((time.perf_counter()-started)*1000, 2)
+            result['latency_ms'] = round(result['timings_ms']['total'])
+            return result
         finally:
             session.last_frame = time.monotonic()
 
@@ -938,6 +970,7 @@ class Runtime:
         session = self.session(payload.get('session'))
         import cv2
         from utils import mediapipe_detection, extract_keypoints, hands_detected
+        stage = time.perf_counter()
         encoded = payload.get('image', '')
         if not isinstance(encoded, str) or len(encoded) > 1500000:
             raise ValueError('Fotograma demasiado grande.')
@@ -948,6 +981,7 @@ class Runtime:
         image = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
         if image is None or image.shape[0] > 1080 or image.shape[1] > 1920:
             raise ValueError('Envía una imagen JPEG de hasta 1920 × 1080.')
+        decode_ms = (time.perf_counter()-stage)*1000
         gap = now - session.last_frame if session.last_frame else 0
         interrupted = gap > 1.0 and session.capture is not None
         if gap > 1.0:
@@ -956,11 +990,14 @@ class Runtime:
         if session.holistic is None:
             import mediapipe as mp
             session.holistic = mp.solutions.holistic.Holistic(model_complexity=1, min_detection_confidence=.5, min_tracking_confidence=.5)
+        stage = time.perf_counter()
         mirrored = cv2.flip(image, 1)
         _, results = mediapipe_detection(mirrored, session.holistic)
         results, recovered = self.recover_hand_tracking(session, mirrored, results, now)
         points = extract_keypoints(results)
         hands = hands_detected(results)
+        tracking_ms = (time.perf_counter()-stage)*1000
+        stage = time.perf_counter()
         output = {'hands': hands, 'tracking_recovered': recovered, 'buffer': min(len(session.frames) // session.stride, SEQUENCE_LENGTH), 'captured': 0, 'draft_id': None,
                   'candidate': None, 'confirmed': None, 'confidence': 0, 'stability': 0,
                   'stability_required': STABILITY_FRAMES, 'rejection_reason': None, 'rejection_code': None}
@@ -976,6 +1013,8 @@ class Runtime:
         quality['warnings'] = visual['warnings']
         quality['image_scope'] = visual['scope']
         output.update(quality=quality, phase='waiting', alternatives=[], latency_ms=0)
+        output['timings_ms'] = {'decode': round(decode_ms, 2), 'tracking': round(tracking_ms, 2),
+                                'quality': round((time.perf_counter()-stage)*1000, 2)}
         if interrupted:
             # La toma parcial no se guarda ni se reinicia a espaldas del usuario.
             # Mantener el visor permite repetirla sin volver a abrir la cámara.
@@ -1022,6 +1061,26 @@ class Runtime:
     # Reconoce a partir de los puntos de un fotograma: buffer, modelo, filtros y estabilidad.
     # Separado de la cámara para poder reproducir tomas grabadas y medir la confirmación.
     def recognize(self, session, points, hands, quality, output, now, payload):
+        started = time.perf_counter()
+        result = self._recognize(session, points, hands, quality, output, now, payload)
+        result['recognition_state'] = ('no_hands' if not hands else
+            'low_quality' if not quality.get('usable') else 'confirmed' if result.get('confirmed') else
+            'accepted' if result.get('candidate') else 'unknown' if result.get('rejection_code') == 'hand' else
+            'uncertain' if result.get('rejection_code') else 'warming_up')
+        result.setdefault('timings_ms', {})['recognition'] = round((time.perf_counter()-started)*1000, 2)
+        result['latency_ms'] = round(result['timings_ms']['recognition'])
+        session.recognition_trace.append({
+            'at': round(now, 3), 'hands': bool(hands), 'usable': bool(quality.get('usable')),
+            'phase': result.get('phase'), 'code': result.get('rejection_code'),
+            'candidate': (result.get('candidate') or result.get('proposed_candidate') or {}).get('id'),
+            'confirmed': (result.get('confirmed') or {}).get('id'),
+            'confidence': float(result.get('confidence', 0)), 'stability': result.get('stability', 0),
+            'expected': payload['expected_label'][:80] if isinstance(payload.get('expected_label'), str) else None,
+            'alternatives': result.get('alternatives', []),
+            'window': result.get('temporal_window', 'standard'), 'timings_ms': dict(result['timings_ms'])})
+        return result
+
+    def _recognize(self, session, points, hands, quality, output, now, payload):
         usable = hands and (quality['usable'] or not session.quality_gate)
         tracking_phase = session.update_recognition_tracking(hands, usable, now)
         if not usable:
@@ -1056,10 +1115,16 @@ class Runtime:
         # Mismo muestreo que la captura, terminando en el fotograma más reciente.
         history = np.stack(session.frames)[::-1][::session.stride][::-1]
         raw_sequence = history[-SEQUENCE_LENGTH:]
+        stage = time.perf_counter()
         sequence = prepare_sequence(raw_sequence, metadata.get('preprocessing'))
+        timings = output.setdefault('timings_ms', {})
+        timings['features'] = round((time.perf_counter()-stage)*1000, 2)
+        stage = time.perf_counter()
         probs = model(sequence[None, ...], training=False).numpy()[0]
         probs = temperature_probabilities(probs, metadata.get('temperature', 1.))
         probs = apply_vote(sequence, probs, metadata.get('posture_vote'))
+        timings['inference'] = round((time.perf_counter()-stage)*1000, 2)
+        stage = time.perf_counter()
         if metadata.get('decision_input') == 'single-window-v1':
             # Calibrate and decide on the same window. Consecutive accepted
             # windows below provide stability without mixing prior gestures.
@@ -1069,7 +1134,12 @@ class Runtime:
             session.probabilities.append(probs)
             probs = np.mean(session.probabilities, axis=0)
         strict = payload.get('strict') is True
-        details = decision_details(raw_sequence, probs, metadata, strict=strict, test_mode=True)
+        general = metadata.get('recognition_runtime') == 'general-temporal-v1'
+        details = decision_details(raw_sequence, probs, metadata, strict=strict, test_mode=not general)
+        timings['decision'] = round((time.perf_counter()-stage)*1000, 2)
+        stage = time.perf_counter()
+        from recognition_runtime import motion_retry_needed
+        motion_retry = not general or motion_retry_needed(probs, metadata)
         # Un reintento puede reforzar la lectura original, pero un desacuerdo
         # entre manos/ángulos debe esperar una nueva ventana estable.
         original_index = int(np.argmax(probs))
@@ -1078,11 +1148,16 @@ class Runtime:
             label['id'] == session.last_confirmed and label['text'].casefold() == 'j'
             for label in metadata['labels']
         )
-        if not details['accepted'] and original_label == 'i' and not held_j:
+        if not general and not details['accepted'] and original_label == 'i' and not held_j:
             retry = self.retry_i_with_other_hand(raw_sequence, model, metadata, strict)
             if retry is not None and int(np.argmax(retry[0])) == original_index:
                 probs, details = retry
-        if not details['accepted']:
+        if general and motion_retry and not details['accepted']:
+            retry = self.retry_segmented_motion(history, model, metadata, strict)
+            if retry is not None:
+                probs, details = retry
+                output['temporal_window'] = 'segmented'
+        if motion_retry and not details['accepted']:
             retry = self.retry_longer_motion(history, model, metadata, strict)
             if retry is not None:
                 probs, details = retry
@@ -1091,11 +1166,18 @@ class Runtime:
             retry = self.retry_viewpoint(raw_sequence, probs, model, metadata, strict)
             if retry is not None:
                 probs, details = retry
+        timings['retries'] = round((time.perf_counter()-stage)*1000, 2)
         index = int(np.argmax(probs))
         label = metadata['labels'][index]
         confidence = float(probs[index])
         output.update(candidate=label, confidence=confidence, phase='observing',
                       alternatives=[{**metadata['labels'][int(i)], 'confidence': float(probs[i])} for i in np.argsort(probs)[-3:][::-1]])
+        if general and session.gesture_confirmed and label['id'] != session.last_confirmed:
+            from recognition_runtime import held_motion
+            previous_index = next((i for i, row in enumerate(metadata['labels']) if row['id'] == session.last_confirmed), -1)
+            if held_motion(raw_sequence, session.confirmed_tail, previous_index, metadata):
+                details = {'accepted': False, 'code': 'motion_hold',
+                           'reason': 'Seña con movimiento ya confirmada. Inicia el siguiente gesto.'}
         decision = details['accepted']
         output['rejection_reason'] = details.get('reason')
         output['rejection_code'] = details.get('code')
@@ -1116,7 +1198,7 @@ class Runtime:
             session.stable_misses = 0
         else:
             session.stable_label, session.stable_count, session.stable_misses = label['id'], 1, 0
-        immediate_test = payload.get('mode') == 'test' and confidence >= .90 - 1e-7 and decision
+        immediate_test = not general and payload.get('mode') == 'test' and confidence >= .90 - 1e-7 and decision
         switching = session.gesture_confirmed and label['id'] != session.last_confirmed
         # A new sign can follow the previous one without a no-hands gap.
         # Isolated high-confidence frames are not stable gestures. Require
@@ -1133,6 +1215,7 @@ class Runtime:
             session.gesture_confirmed = True
             output['confirmed'] = label
             session.last_confirmed = label['id']
+            session.confirmed_tail = raw_sequence[-8:].copy()
             session.cooldown = now + COOLDOWN_SECONDS
         output['latency_ms'] = round((time.monotonic() - now) * 1000)
         return output
@@ -1148,7 +1231,7 @@ class Runtime:
             raise ValueError('La proporción de sintéticas debe ser un número entre 0.1 y 5.')
         if self.training():
             raise ValueError('Ya hay un entrenamiento en curso.')
-        if strategy not in ('baseline', 'discriminative', 'contrastive', 'trajectory', 'robust', 'torso'):
+        if strategy not in ('baseline', 'discriminative', 'contrastive', 'trajectory', 'robust', 'torso', 'adaptive'):
             raise ValueError('Estrategia de entrenamiento desconocida.')
         if not isinstance(epochs, int) or not 5 <= epochs <= 200:
             raise ValueError('Selecciona entre 5 y 200 épocas.')
@@ -1430,6 +1513,10 @@ class Handler(BaseHTTPRequestHandler):
                     item.reset()
                     item.capture = None
                     result = {'reset': True}
+                elif route == '/api/recognition/diagnostics':
+                    item = RUNTIME.session(payload.get('session'))
+                    result = {'frames': list(item.recognition_trace), 'capacity': 120,
+                              'contains_images': False, 'contains_landmarks': False}
                 elif route == '/api/capture':
                     result = RUNTIME.start_capture(payload.get('session'), payload.get('consecutive', False), payload.get('batch_id'))
                 elif route == '/api/vocabulary/category':

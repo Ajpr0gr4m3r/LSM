@@ -74,6 +74,7 @@ class PrivateServerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)
             shutil.copy2(Path(server.__file__),root/'private_server.py')
+            shutil.copy2(Path(server.__file__).with_name('process_status.py'),root/'process_status.py')
             (root/'web_app.py').write_text("import os,sys,json,time\nfrom pathlib import Path\np=Path('started.jsonl')\nwith p.open('a') as f:f.write(json.dumps({'pid':os.getpid(),'args':sys.argv[1:]})+'\\n')\ntime.sleep(60)\n")
             manager=subprocess.Popen([sys.executable,str(root/'private_server.py'),'run'],cwd=root,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             # Ayudante de prueba para starts.

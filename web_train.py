@@ -14,11 +14,12 @@ from recognition_features import (prepare_sequence, augment_training, augment_vi
                                   HAND_PREPROCESSING, STABLE_PREPROCESSING, FINGER_PREPROCESSING, fit_hand_guard, hand_guard_accept,
                                   fit_temporal_guard, temporal_guard_accept, calibrate_decision)
 from dataset_tools import TRAIN_SUPPORT_TARGET, training_provenance, grouped_split, persistent_split
-from posture_vote import apply_vote, fit_vote
+from posture_vote import apply_vote, fit_vote, load_vote
 from motion_features import fit_motion_profile, augment_timing, motion_challenges
 from validation_protocol import calibration_split, validation_support
 from recognition_decision import batch_evidence, calibrate_joint_policy, policy_allowed, rejection_report, decision_details
-from recognition_features import CHEST_PREPROCESSING, DISCRIMINATIVE_PREPROCESSING, augment_articulation, augment_robust
+from recognition_features import ADAPTIVE_PREPROCESSING, CHEST_PREPROCESSING, DISCRIMINATIVE_PREPROCESSING, augment_articulation, augment_robust
+from recognition_runtime import confusion_summary
 from recognition_analysis import (evaluate, temperature_probabilities, fit_temperature, calibrate_policy,
     dataset_summary, deduplicate, regression_check, preprocessing_probe, label_review_candidates)
 
@@ -131,7 +132,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
         keras_portability.install()
 
         tf.keras.utils.set_random_seed(42)
-        if strategy not in ('baseline', 'discriminative', 'contrastive', 'trajectory', 'robust', 'torso'):
+        if strategy not in ('baseline', 'discriminative', 'contrastive', 'trajectory', 'robust', 'torso', 'adaptive'):
             raise ValueError('Estrategia de entrenamiento desconocida.')
         label_ids = retained_label_ids(language, label_ids)
         raw, y, labels = read_dataset(language, MIN_SAMPLES, label_ids)
@@ -159,6 +160,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
         preprocessing = {
             'baseline': FINGER_PREPROCESSING,
             'torso': CHEST_PREPROCESSING,
+            'adaptive': ADAPTIVE_PREPROCESSING,
         }.get(strategy, DISCRIMINATIVE_PREPROCESSING)
         X = np.stack([prepare_sequence(sequence, preprocessing) for sequence in raw])
         onehot = tf.keras.utils.to_categorical(y, len(labels))
@@ -179,7 +181,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
         view_points, view_targets = augment_viewpoints(raw[train], onehot[train])
         # Derive every feature from the SAME augmented landmarks. Never perturb
         # normalized coordinates independently of finger geometry.
-        augment = (augment_robust if strategy == 'robust' else augment_timing if strategy in ('baseline', 'trajectory', 'torso') else augment_articulation)
+        augment = (augment_robust if strategy in ('robust', 'adaptive') else augment_timing if strategy in ('baseline', 'trajectory', 'torso', 'adaptive') else augment_articulation)
         # Aumentar y preparar por partes: nunca coexisten todas las variantes crudas
         # y sus características (con 4,000 tomas eso pasaba de 6 GB y se cerraba).
         parts_x, parts_y = [], []
@@ -270,7 +272,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             tf.keras.callbacks.EarlyStopping(monitor='val_balanced_score', mode='max', min_delta=1e-6, patience=16, restore_best_weights=True),
             tf.keras.callbacks.ReduceLROnPlateau(monitor='val_loss', patience=5, factor=.5)]
         initial_weights = model.get_weights()
-        if strategy in ('baseline', 'trajectory', 'robust', 'torso'):
+        if strategy in ('baseline', 'trajectory', 'robust', 'torso', 'adaptive'):
             # Lotes desde el arreglo: Keras no hace otra copia completa en memoria.
             fit_args = dict(x=BatchesFromArrays(X_fit, y_fit, min(16, len(train)), weights), workers=1,
                             use_multiprocessing=False)
@@ -308,6 +310,8 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
                           metrics=['accuracy'],run_eagerly=True)
             model.fit(**fit_args, **common, initial_epoch=start_epoch)
         model = load_inference_model(checkpoint)
+        status.update(message='Calibrando forma, trayectoria y decisiones con la reserva de validación.')
+        write_json(progress_path, status)
         val_probs = model(X[validation], training=False).numpy()
         cal_probs = model(X[calibration_indices], training=False).numpy()
         guard = fit_hand_guard(view_points, np.argmax(view_targets, axis=1), raw[calibration_indices], y[calibration_indices], contrastive=True, descriptor_version='finger-articulation-v3')
@@ -339,6 +343,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
                 validate_identifier(previous_version)
                 previous_path = model_dir(language) / previous_version
                 old_meta = json.loads((previous_path / 'metadata.json').read_text(encoding='utf-8'))
+                old_meta['posture_vote'] = load_vote(old_meta.get('posture_vote'),previous_path)
                 if old_meta['pipeline'] == pipeline_spec():
                     old_model = load_inference_model(previous_path / 'model.keras')
                     previous_bundle = (old_model, old_meta)
@@ -398,10 +403,14 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
                       {'area':'inferencia','evidence':'Rechazos y errores aceptados se evalúan por separado; falta un conjunto real de señas desconocidas.'}],
             'needs_more_data': [r['id'] for r in validation_evaluation['by_class'] if r['recall']<.8 or r['coverage']<.5 or r['support']<5],
         }
-        # El estudio usa la versión más reciente; las métricas se conservan para revisión.
-        activated = bool(activate)
+        # Preserve a validated active model when a newly trained version regresses.
+        activated = bool(activate and (previous_bundle is None
+                                     or (comparison.get('comparable') and comparison.get('passed'))))
         metadata = {
             'language': language, 'pipeline': pipeline_spec(), 'labels': labels,
+            'recognition_runtime': 'general-temporal-v1' if strategy == 'adaptive' else 'legacy-compatible',
+            'activation_gate': 'validation-regression',
+            'learned_confusions': confusion_summary(select_probs, y[selection], labels),
             'created_at': datetime.now(timezone.utc).isoformat(),
             'split_hashes': {name: [hashlib.sha256(p.tobytes()).hexdigest() for p in raw[indices]] for name, indices in (('train',train),('validation',validation),('test',test))},
             'samples': len(y), 'split': {'train': len(train), 'validation': len(validation), 'test': len(test)},
@@ -419,13 +428,13 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             'diagnostics':diagnostics, 'contrastive_history':contrastive_history,
             'split_groups':{name:sorted(set(groups[indices].tolist())) for name,indices in (('train',train),('validation',validation),('test',test))},
             'provenance': provenance, 'history': history, 'temporal_guard': temporal_guard, 'motion_profile': motion_profile,
-            'motion_evaluation': motion_challenges(raw[test], y[test], motion_profile, temporal_guard, labels) if strategy in ('baseline', 'trajectory', 'robust', 'torso') else None,
+            'motion_evaluation': motion_challenges(raw[test], y[test], motion_profile, temporal_guard, labels) if strategy in ('baseline', 'trajectory', 'robust', 'torso', 'adaptive') else None,
             'input_dim': int(X.shape[-1]), 'hand_guard': guard,
             'dataset_sha256': hashlib.sha256(raw.tobytes()).hexdigest(),
             'augmentation': {'training_only': True, 'variants_per_original': 8,
-                             'jitter': 'distance-timing-articulation-v1' if strategy == 'robust' else 'ordered-time-warp' if strategy in ('baseline', 'trajectory', 'torso') else 'palm-scaled-temporally-correlated',
-                             'temporal_warp': {'exponents': [.8, 1.2], 'end_hold_frames': 4, 'direction_preserved': True} if strategy in ('baseline', 'trajectory', 'robust', 'torso') else None,
-                             'distance_scale': [.72, 1.12] if strategy == 'robust' else None,
+                             'jitter': 'distance-timing-articulation-v1' if strategy in ('robust', 'adaptive') else 'ordered-time-warp' if strategy in ('baseline', 'trajectory', 'torso', 'adaptive') else 'palm-scaled-temporally-correlated',
+                             'temporal_warp': {'exponents': [.8, 1.2], 'end_hold_frames': 4, 'direction_preserved': True} if strategy in ('baseline', 'trajectory', 'robust', 'torso', 'adaptive') else None,
+                             'distance_scale': [.72, 1.12] if strategy in ('robust', 'adaptive') else None,
                              'camera_roll_degrees': [4, 10], 'horizontal_scale': [.95, 1.05]},
             'validation_decisions': validation_evaluation,
             'validation_by_class': class_validation,
@@ -443,7 +452,8 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             write_json(manifest, {'version': job_id})
         status.update(state='completed', activated=activated,
                       message='Modelo entrenado, comparado y activado. Ya puedes probarlo.' if activated else
-                      'Versión guardada sin activar por solicitud del entrenamiento.', result=metadata)
+                      ('Versión guardada sin activar: no superó la comparación de validación con el modelo activo.'
+                       if activate else 'Versión guardada sin activar por solicitud del entrenamiento.'), result=metadata)
         write_json(progress_path, status)
     except Exception as exc:
         status.update(state='failed', message=str(exc))
@@ -458,7 +468,7 @@ if __name__ == '__main__':
     parser.add_argument('--epochs', type=int, default=40)
     parser.add_argument('--job-id', required=True)
     parser.add_argument('--labels', nargs='+', help='IDs de las señas seleccionadas; cada una requiere el mínimo real.')
-    parser.add_argument('--strategy', choices=['baseline','discriminative','contrastive','trajectory','robust','torso'], default='baseline')
+    parser.add_argument('--strategy', choices=['baseline','discriminative','contrastive','trajectory','robust','torso','adaptive'], default='baseline')
     parser.add_argument('--no-activate', action='store_true', help='Guardar evaluación sin cambiar el modelo activo.')
     parser.add_argument('--synthetic-mode', choices=['real', 'mixed', 'synthetic'], default='real',
                         help='real: solo tomas reales · mixed: reales + sintéticas · synthetic: solo sintéticas (experimental).')

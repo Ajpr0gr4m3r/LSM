@@ -125,6 +125,7 @@ def regression_check(candidate, previous, tolerance=.05):
 # Resume soporte, grupos y desbalance de las clases seleccionadas para el entrenamiento.
 def dataset_summary(raw, y, labels, groups, provenance):
     from capture_quality import sequence_quality
+    from recognition_features import regions
     rows=[]
     for i,label in enumerate(labels):
         indices=np.flatnonzero(y==i)
@@ -133,7 +134,27 @@ def dataset_summary(raw, y, labels, groups, provenance):
         if n<60:recommend.append('Reúne al menos 60 tomas variadas.')
         if g<3:recommend.append('Graba en al menos tres sesiones independientes.')
         if low:recommend.append('Revisa las tomas señaladas por mala calidad.')
-        rows.append({**label,'samples':n,'groups':g,'low_quality':int(low),'recommendations':recommend})
+        orientations, sizes, missing = [], [], 0
+        for k in indices:
+            hands = regions(raw[k])[-2:]
+            if not any(np.any(h) for h in hands):
+                missing += 1
+            for hand in hands:
+                visible = np.any(hand != 0, axis=(1,2))
+                if not visible.any():
+                    continue
+                axis = hand[visible,9,:2] - hand[visible,0,:2]
+                palm = np.linalg.norm(axis,axis=-1)
+                good = palm > 1e-4
+                sizes.extend(palm[good].tolist())
+                # Describe observed orientations, not invariance or a request
+                # to rotate direction-dependent signs into other classes.
+                orientations.extend(np.arctan2(axis[good,1],axis[good,0]).tolist())
+        histogram, _ = np.histogram(orientations,bins=np.linspace(-np.pi,np.pi,9))
+        rows.append({**label,'samples':n,'groups':g,'low_quality':int(low),'recommendations':recommend,
+                     'missing_hand_clips':missing, 'orientation_histogram':histogram.tolist(),
+                     'orientation_unit':'8 image-plane angle bins in radians [-pi, pi]; frames, not independent sessions',
+                     'palm_image_size_p10_p90':np.percentile(sizes,[10,90]).tolist() if sizes else None})
     counts=np.bincount(y)
     return {'by_class':rows,'imbalance_ratio':float(counts.max()/counts.min()),'provenance':provenance}
 
@@ -153,9 +174,11 @@ def deduplicate(raw,y):
 def preprocessing_probe(raw, targets, train, validation):
     """Same fixed nearest-neighbor classifier; validation only, diagnostic ablation."""
     from sklearn.neighbors import KNeighborsClassifier
-    from recognition_features import prepare_sequence, PREPROCESSING, FINGER_PREPROCESSING, DISCRIMINATIVE_PREPROCESSING
+    from recognition_features import (prepare_sequence, PREPROCESSING, FINGER_PREPROCESSING,
+        DISCRIMINATIVE_PREPROCESSING, CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING)
     output=[]
-    for name in (PREPROCESSING,FINGER_PREPROCESSING,DISCRIMINATIVE_PREPROCESSING):
+    for name in (PREPROCESSING,FINGER_PREPROCESSING,DISCRIMINATIVE_PREPROCESSING,
+                 CHEST_PREPROCESSING,ADAPTIVE_PREPROCESSING):
         features=np.stack([np.concatenate([np.mean(chunk,axis=0) for chunk in np.array_split(prepare_sequence(p,name),3)]) for p in raw])
         mean=features[train].mean(axis=0);scale=np.maximum(features[train].std(axis=0),.1)
         x=(features-mean)/scale

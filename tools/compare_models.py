@@ -31,9 +31,11 @@ def main():
     same_test = sorted(a['split_hashes']['test']) == sorted(b['split_hashes']['test'])
     print(f'Mismo conjunto de prueba real: {"sí" if same_test else "NO — la comparación no es válida"} '
           f'({len(a["split_hashes"]["test"])} tomas)\n')
+    if not same_test:
+        sys.exit('No se calculan diferencias entre reservas distintas.')
     rows = []
     for key, title in (('accuracy', 'Exactitud (top-1)'), ('macro_f1', 'Macro-F1'),
-                       ('accepted_accuracy', 'Exactitud de lo confirmado'), ('coverage', 'Cobertura (confirma)')):
+                       ('accepted_accuracy', 'Precisión de lo aceptado'), ('coverage', 'Cobertura (acepta)')):
         va, vb = a['test_evaluation'].get(key), b['test_evaluation'].get(key)
         rows.append((title, va, vb))
     width = max(len(n) for n in args.names) + 2
@@ -43,7 +45,8 @@ def main():
             continue
         print(f'{title:<28}{va:>{width}.1%}{vb:>{width}.1%}   {vb - va:+.1%}')
     print(f'\n{"Seña":<12}{"recall " + args.names[0]:>22}{"recall " + args.names[1]:>24}')
-    report_a, report_b = a['test_evaluation']['report'], b['test_evaluation']['report']
+    report_a = {row['id']: row for row in a['test_evaluation']['by_class']}
+    report_b = {row['id']: row for row in b['test_evaluation']['by_class']}
     per_class = []
     for label in a['labels']:
         ra, rb = report_a.get(label['id'], {}), report_b.get(label['id'], {})

@@ -1,0 +1,6 @@
+{
+  "scope": "expert summary+forest+fusion only; 25 heldout sequences, 3 passes after warm-up",
+  "median_ms": 0.6614999947487377,
+  "p90_ms": 0.6932671996764839,
+  "candidate": "67a0e578372f473d833baa4270fd71c9"
+}

@@ -36,8 +36,6 @@ FINGERS = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 1
 BONES = [(0, f[0]) for f in FINGERS] + [(a, b) for f in FINGERS for a, b in zip(f, f[1:])]
 TIPS = [4, 8, 12, 16, 20]
 
-# Señas que el modelo actual confunde entre sí: variaciones mínimas en dedos.
-CONFUSABLE_GROUPS = [{'B', 'E'}, {'G', 'H'}, {'N', 'M', 'Ñ'}, {'U', 'V', 'W', 'R'}, {'S', 'T', 'A'}, {'F', 'B'}]
 
 
 @dataclass(frozen=True)
@@ -67,8 +65,9 @@ DEFAULT_LEVEL = 'equilibrado'
 
 
 def label_is_confusable(text):
-    text = str(text or '').strip().upper()
-    return any(text in group for group in CONFUSABLE_GROUPS)
+    # Compatibility helper: preserve finger configuration for ALL vocabulary,
+    # including unseen signs. Label spelling is not evidence of separability.
+    return True
 
 
 def _hand(frame, index):

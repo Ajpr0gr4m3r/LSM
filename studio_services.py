@@ -162,6 +162,12 @@ def activate_version(language, version):
         raise ValueError('Esta versión incluye señas eliminadas o con menos de 30 ejemplos. Reúne los ejemplos y reentrena.')
     # Comprobar dimensiones y serialización antes de tocar el puntero activo.
     model = load_inference_model(root / version / 'model.keras')
+    if metadata.get('posture_vote'):
+        from posture_vote import load_vote, apply_vote
+        import numpy as np
+        vote = load_vote(metadata['posture_vote'],root/version)
+        shape = (1,pipeline_spec()['sequence_length'],feature_dimension(metadata.get('preprocessing')))
+        apply_vote(np.zeros(shape,np.float32),np.full((1,len(metadata['labels'])),1/len(metadata['labels'])),vote)
     expected=(pipeline_spec()['sequence_length'],feature_dimension(metadata.get('preprocessing')))
     if tuple(model.input_shape[1:])!=expected or model.output_shape[-1]!=len(metadata['labels']):
         raise ValueError('Dimensiones incompatibles con los metadatos.')

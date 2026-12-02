@@ -8,7 +8,7 @@ from web_dataset import draft_dir, sequence_metadata, validate_identifier
 
 STUDIO_ROUTES = {'/api/train', '/api/alphabet', '/api/vocabulary/category', '/api/capture',
                  '/api/capture/save', '/api/capture/discard', '/api/admin/delete-recordings'}
-CAMERA_ROUTES = {'/api/snapshot', '/api/close', '/api/reset', '/api/capture', '/api/frame'}
+CAMERA_ROUTES = {'/api/recognition/diagnostics', '/api/snapshot', '/api/close', '/api/reset', '/api/capture', '/api/frame'}
 
 
 # Lee de forma segura el token opaco de la cookie de sesión.
@@ -176,7 +176,7 @@ def draft_owner(language, identifier):
 
 # Comprueba roles, consentimiento y propiedad de cámara o toma antes de una operación.
 def authorize(runtime, user, route, payload):
-    if (route in STUDIO_ROUTES or route.startswith(('/api/dataset/', '/api/models/', '/api/synthetic/'))) and not user.get('studio_admin'):
+    if (route == '/api/recognition/diagnostics' or route in STUDIO_ROUTES or route.startswith(('/api/dataset/', '/api/models/', '/api/synthetic/'))) and not user.get('studio_admin'):
         raise PermissionError('Abre el modo administrador para usar esta opción.')
     if route in CAMERA_ROUTES:
         item = runtime.session(payload.get('session'))
