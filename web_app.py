@@ -32,6 +32,51 @@ except ImportError as error:
     raise SystemExit(f'No se pudo cargar NumPy: {error}. Abre Seña con {command}.') from None
 from config import BASE_DIR, FEATURE_DIM, SEQUENCE_LENGTH, CONFIDENCE_THRESHOLD, STABILITY_FRAMES, COOLDOWN_SECONDS
 STABILITY_TOLERATED_MISSES = int(os.environ.get('SENA_TOLERATED_MISSES', '1'))
+# Vía opcional de confirmación «k de n»: la misma seña aceptada en k de las
+# últimas n ventanas, sin ninguna otra aceptada. Con el modelo 67a0e578 confirmó
+# más señas correctas pero también algunas erróneas en las tomas de prueba
+# (C→B, J→I, Q→Ñ), así que está apagada. Actívala con SENA_RECENT_VOTES=4.
+RECENT_WINDOWS = int(os.environ.get('SENA_RECENT_WINDOWS', '6'))
+RECENT_VOTES = int(os.environ.get('SENA_RECENT_VOTES', '0'))
+# Ventana por tiempo: el modelo se entrenó con 30 fotogramas a 10 fps (3 s).
+# Si la computadora procesa menos cuadros por segundo (seguimiento difícil,
+# CPU lenta), contar 30 cuadros cubría hasta 9 s y tardaba lo mismo en llenarse.
+# Ahora la ventana siempre cubre el mismo tiempo, remuestreada a 10 fps.
+TIMED_WINDOW = os.environ.get('SENA_TIMED_WINDOW', '1') != '0'
+
+
+def timed_history(frames, times, step):
+    """Remuestrea fotogramas con marca de tiempo a intervalos fijos de ``step`` s.
+
+    Termina en el fotograma más reciente. Cada región (pose, cara, manos) se
+    interpola linealmente solo si está presente en ambos vecinos; si falta en
+    uno, se usa el vecino más cercano en el tiempo, sin inventar una mano que no
+    se vio. Con fotogramas ya espaciados a ``step`` devuelve los mismos puntos.
+    """
+    frames = np.asarray(frames, dtype=np.float32)
+    times = np.asarray(times, dtype=np.float64)
+    if len(frames) == 0:
+        return frames
+    count = int(np.floor((times[-1] - times[0]) / step + 1e-6)) + 1
+    targets = times[-1] - step * np.arange(count)[::-1]
+    after = np.clip(np.searchsorted(times, targets - 1e-6), 0, len(times) - 1)
+    before = np.clip(after - 1, 0, len(times) - 1)
+    exact = np.abs(times[after] - targets) < 1e-3
+    before = np.where(exact, after, before)
+    span = np.maximum(times[after] - times[before], 1e-9)
+    weight = np.where(exact | (after == before), 1., (targets - times[before]) / span)
+    result = np.empty((count, frames.shape[1]), dtype=np.float32)
+    bounds = ((0, 132), (132, 366), (366, 429), (429, 492))
+    for row, (b, a, w) in enumerate(zip(before, after, weight)):
+        for start, end in bounds:
+            first, second = frames[b, start:end], frames[a, start:end]
+            if w >= 1. or b == a:
+                result[row, start:end] = second
+            elif np.any(first) and np.any(second):
+                result[row, start:end] = (1 - w) * first + w * second
+            else:
+                result[row, start:end] = second if w >= .5 else first
+    return result
 from sign_languages import LANGUAGES, WEB_DATA, MIN_SAMPLES, RECOMMENDED_SAMPLES, CAPTURE_FPS, language_info, labels_for, validate_label, model_dir, pipeline_spec, frame_stride
 from recognition_features import prepare_sequence, feature_dimension, hand_guard_accept, temporal_guard_accept, augment_viewpoints
 from web_dataset import inventory, stored_sample_counts, read_dataset, save_draft, pending_drafts, commit_draft, discard_draft, archive_label
@@ -44,6 +89,7 @@ from posture_vote import apply_vote, load_vote
 from recognition_analysis import temperature_probabilities
 from recognition_decision import decision_details
 from capture_quality import landmark_quality, image_quality, sequence_quality, hand_image_quality
+from studio_services import predict as model_predict
 from studio_services import versions, activate_latest_version, recent_activity, dataset_operation, load_inference_model, _metadata_summary as metadata_summary
 
 from alphabets import alphabet_status, add_alphabet, add_all_alphabets
@@ -171,10 +217,12 @@ class Session:
         # Las frases guardan 1 de cada «stride» fotogramas: el buffer cubre el mismo tiempo.
         self.stride = frame_stride(self.language)
         self.frames = deque(maxlen=(SEQUENCE_LENGTH + SEQUENCE_LENGTH//2) * self.stride)
+        self.frame_times = deque(maxlen=self.frames.maxlen)
         self.probabilities = deque(maxlen=5)
         self.stable_label = None
         self.stable_count = 0
         self.stable_misses = 0
+        self.recent_decisions = deque(maxlen=RECENT_WINDOWS)
         self.last_confirmed = None
         self.cooldown = 0
         self.no_hands = 0
@@ -197,9 +245,11 @@ class Session:
                        or now - self.tracking_gap_start >= .55)
             if expired:
                 self.frames.clear()
+                self.frame_times.clear()
                 self.probabilities.clear()
                 self.stable_label = None
                 self.stable_count = 0
+                self.recent_decisions.clear()
             if self.no_hands >= 5:
                 self.gesture_confirmed = False
                 self.last_confirmed = None
@@ -834,7 +884,7 @@ class Runtime:
         if not windows:
             return None
         prepared = np.stack([prepare_sequence(w, metadata.get('preprocessing')) for w in windows])
-        probabilities = model(prepared, training=False).numpy()
+        probabilities = model_predict(model, prepared)
         probabilities = temperature_probabilities(probabilities, metadata.get('temperature', 1.))
         probabilities = apply_vote(prepared, probabilities, metadata.get('posture_vote'))
         winners = probabilities.argmax(axis=1)
@@ -858,7 +908,7 @@ class Runtime:
         if len(windows) != 2:
             return None
         prepared = np.stack([prepare_sequence(w, metadata.get('preprocessing')) for w in windows])
-        probabilities = temperature_probabilities(model(prepared, training=False).numpy(), metadata.get('temperature', 1.))
+        probabilities = temperature_probabilities(model_predict(model, prepared), metadata.get('temperature', 1.))
         probabilities = apply_vote(prepared, probabilities, metadata.get('posture_vote'))
         winners = probabilities.argmax(axis=1)
         if winners[0] not in moving or not np.all(winners == winners[0]):
@@ -880,7 +930,7 @@ class Runtime:
             return None
         views, _ = augment_viewpoints(points[None], np.array([0]))
         prepared = np.stack([prepare_sequence(view, metadata.get('preprocessing')) for view in views[1:]])
-        variants = model(prepared, training=False).numpy()
+        variants = model_predict(model, prepared)
         variants = temperature_probabilities(variants, metadata.get('temperature', 1.))
         variants = apply_vote(prepared, variants, metadata.get('posture_vote'))
         consensus = (probabilities + variants.sum(axis=0)) / 3
@@ -923,7 +973,7 @@ class Runtime:
             return None
 
         prepared = prepare_sequence(reflected,metadata.get('preprocessing'))
-        probabilities = model(prepared[None,...],training=False).numpy()[0]
+        probabilities = model_predict(model, prepared[None,...])[0]
         probabilities = temperature_probabilities(probabilities,metadata.get('temperature',1.))
         probabilities = apply_vote(prepared,probabilities,metadata.get('posture_vote'))
         if probabilities.argmax() != index or probabilities[index] < (.95 if strict else .90):
@@ -1090,9 +1140,17 @@ class Runtime:
             output['rejection_reason'] = quality['message']
             return output
         session.frames.append(points)
-        output['buffer'] = min(len(session.frames) // session.stride, SEQUENCE_LENGTH)
+        session.frame_times.append(now)
+        step = session.stride / CAPTURE_FPS
+        if TIMED_WINDOW:
+            covered = int((session.frame_times[-1] - session.frame_times[0]) / step + 1e-6) + 1
+            output['buffer'] = min(covered, SEQUENCE_LENGTH)
+            ready = covered >= SEQUENCE_LENGTH
+        else:
+            output['buffer'] = min(len(session.frames) // session.stride, SEQUENCE_LENGTH)
+            ready = len(session.frames) >= SEQUENCE_LENGTH * session.stride
         bundle = self.load_model(session.language)
-        if not bundle or len(session.frames) < SEQUENCE_LENGTH * session.stride:
+        if not bundle or not ready:
             return output
         model, metadata = bundle
         stability_frames = max(1, int(metadata.get('stability_frames', STABILITY_FRAMES)))
@@ -1102,6 +1160,7 @@ class Runtime:
             session.probabilities.clear()
             session.stable_label = None
             session.stable_count = 0
+            session.recent_decisions.clear()
             session.gesture_confirmed = False
             session.last_confirmed = None
             session.cooldown = 0
@@ -1113,14 +1172,17 @@ class Runtime:
             return output
         session.last_inference = now
         # Mismo muestreo que la captura, terminando en el fotograma más reciente.
-        history = np.stack(session.frames)[::-1][::session.stride][::-1]
+        if TIMED_WINDOW:
+            history = timed_history(session.frames, session.frame_times, step)
+        else:
+            history = np.stack(session.frames)[::-1][::session.stride][::-1]
         raw_sequence = history[-SEQUENCE_LENGTH:]
         stage = time.perf_counter()
         sequence = prepare_sequence(raw_sequence, metadata.get('preprocessing'))
         timings = output.setdefault('timings_ms', {})
         timings['features'] = round((time.perf_counter()-stage)*1000, 2)
         stage = time.perf_counter()
-        probs = model(sequence[None, ...], training=False).numpy()[0]
+        probs = model_predict(model, sequence[None, ...])[0]
         probs = temperature_probabilities(probs, metadata.get('temperature', 1.))
         probs = apply_vote(sequence, probs, metadata.get('posture_vote'))
         timings['inference'] = round((time.perf_counter()-stage)*1000, 2)
@@ -1179,6 +1241,7 @@ class Runtime:
                 details = {'accepted': False, 'code': 'motion_hold',
                            'reason': 'Seña con movimiento ya confirmada. Inicia el siguiente gesto.'}
         decision = details['accepted']
+        session.recent_decisions.append((label['id'], bool(decision)))
         output['rejection_reason'] = details.get('reason')
         output['rejection_code'] = details.get('code')
         if not decision:
@@ -1209,7 +1272,10 @@ class Runtime:
         output['stability'] = min(session.stable_count, required)
         if decision and session.gesture_confirmed and label['id'] == session.last_confirmed:
             output['phase'] = 'held'
-        ready = decision and session.stable_count >= required
+        votes = sum(accepted and identifier == label['id'] for identifier, accepted in session.recent_decisions)
+        rivals = any(accepted and identifier != label['id'] for identifier, accepted in session.recent_decisions)
+        output['recent_votes'] = votes
+        ready = decision and (session.stable_count >= required or (0 < RECENT_VOTES <= votes and not rivals))
         if ready and (switching or (not session.gesture_confirmed and now >= session.cooldown)):
             output['phase'] = 'confirmed'
             session.gesture_confirmed = True
