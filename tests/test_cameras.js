@@ -23,6 +23,12 @@ vm.runInContext('let stream=null, session=null, generation=0, timer=null, countd
   await sandbox.refreshCameras();
   assert.deepEqual($('camera-device').options.map(x => x.value), ['', 'builtin', 'usb']);
   $('camera-device').value = 'usb';
+  const idleState = sandbox.state;
+  sandbox.state = {job: {state: 'running'}};
+  await sandbox.startCamera();
+  assert.equal(constraints, undefined, 'No se debe solicitar la cámara mientras se entrena');
+  assert(messages.some(x => x.text.includes('termine el entrenamiento')));
+  sandbox.state = idleState;
   await sandbox.startCamera();
   assert.equal(constraints.video.deviceId.exact, 'usb');
   assert.equal(constraints.audio, false);

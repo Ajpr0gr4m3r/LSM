@@ -209,6 +209,13 @@ function render() {
     ? 'Una toma pendiente quedará fuera del entrenamiento.'
     : `${drafts.length} tomas pendientes quedarán fuera del entrenamiento.`;
   $('start-camera').disabled = busy || cameraStarting;
+  const cameraTraining = $('camera-training-status');
+  cameraTraining.hidden = !busy;
+  const cameraTrainingMessage = busy
+    ? 'El entrenamiento está en curso. La cámara se habilitará automáticamente cuando termine.'
+    : '';
+  if (cameraTraining.textContent !== cameraTrainingMessage) cameraTraining.textContent = cameraTrainingMessage;
+  $('camera-training-link').hidden = !busy || !state.user?.studio_admin;
 
   $('camera-device').disabled = busy || cameraStarting || savingDraft;
   $('refresh-cameras').disabled = cameraListing || cameraStarting;
@@ -589,6 +596,10 @@ async function refreshCameras() {
 // Solicita permiso, abre la cámara seleccionada y crea su sesión de procesamiento en el servidor.
 async function startCamera() {
   if (session || cameraStarting) return;
+  if (state?.job?.state === 'running') {
+    notice('Espera a que termine el entrenamiento para activar la cámara.', true);
+    return;
+  }
   if (!$('shared-camera-consent').checked) {
     const dialog = $('camera-consent-dialog');
     $('camera-consent-description').textContent = state?.user?.local

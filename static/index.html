@@ -179,12 +179,14 @@
                         Encuadra el rostro, el torso y ambas manos.<br />Busca buena luz y un fondo
                         tranquilo.
                       </p>
-                      <button id="start-camera" class="primary">
+                      <button id="start-camera" class="primary" aria-describedby="camera-training-status">
                         Activar cámara
                         <svg class="icon" aria-hidden="true">
                           <use href="/static/vendor/lucide.svg#camera"></use>
                         </svg>
                       </button>
+                      <p id="camera-training-status" role="status" hidden></p>
+                      <button id="camera-training-link" class="ghost" data-view="training" type="button" hidden>Ver avance del entrenamiento</button>
                       <button class="ghost phone-camera-link" data-view="conversation" type="button">¿No tienes cámara? Usar teléfono</button>
                     </div>
                     <div class="camera-top">
