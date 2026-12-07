@@ -157,10 +157,17 @@ class DiscriminativeTests(unittest.TestCase):
             for _ in range(36):
                 clock[0]+=.2;outputs.append(runtime.frame({'session':sid,'image':encoded,'mode':'test'}))
             self.assertEqual(sum(bool(o['confirmed']) for o in outputs),1)
-            self.assertTrue(outputs[31]['confirmed'])
+            # A 5 fps la ventana de 3 s está lista en el cuadro 16; 3 ventanas estables.
+            self.assertTrue(outputs[17]['confirmed'])
             np.testing.assert_allclose(seen[0][0],prepare_sequence(np.stack([raw]*30),DISCRIMINATIVE_PREPROCESSING))
             current[0]=np.zeros_like(raw);clock[0]+=.2
             runtime.frame({'session':sid,'image':encoded,'mode':'test'})
+            # A transient tracking gap preserves the buffer; three missing
+            # observations clear it without ever appending fabricated points.
+            self.assertEqual(len(session.frames),36)
+            for _ in range(2):
+                clock[0]+=.2
+                runtime.frame({'session':sid,'image':encoded,'mode':'test'})
             self.assertEqual(len(session.frames),0)
 
     # Prueba automatizada: verifica training selection keeps existing classes.

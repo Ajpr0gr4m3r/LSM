@@ -1,0 +1,441 @@
+{
+  "split": "validation only",
+  "models": [
+    {
+      "name": "relational_extra",
+      "accuracy": 0.8079306071871127,
+      "f1": 0.7624229494984714,
+      "min_recall": 0.0,
+      "by_class": [
+        {
+          "text": "A",
+          "recall": 1.0
+        },
+        {
+          "text": "B",
+          "recall": 0.9629629629629629
+        },
+        {
+          "text": "C",
+          "recall": 0.9736842105263158
+        },
+        {
+          "text": "D",
+          "recall": 0.86
+        },
+        {
+          "text": "E",
+          "recall": 0.9714285714285714
+        },
+        {
+          "text": "F",
+          "recall": 1.0
+        },
+        {
+          "text": "G",
+          "recall": 0.96
+        },
+        {
+          "text": "H",
+          "recall": 1.0
+        },
+        {
+          "text": "I",
+          "recall": 0.9166666666666666
+        },
+        {
+          "text": "J",
+          "recall": 1.0
+        },
+        {
+          "text": "K",
+          "recall": 0.95
+        },
+        {
+          "text": "L",
+          "recall": 1.0
+        },
+        {
+          "text": "M",
+          "recall": 1.0
+        },
+        {
+          "text": "N",
+          "recall": 0.2619047619047619
+        },
+        {
+          "text": "\u00d1",
+          "recall": 0.68
+        },
+        {
+          "text": "O",
+          "recall": 1.0
+        },
+        {
+          "text": "P",
+          "recall": 0.5
+        },
+        {
+          "text": "Q",
+          "recall": 0.5454545454545454
+        },
+        {
+          "text": "R",
+          "recall": 0.0
+        },
+        {
+          "text": "S",
+          "recall": 1.0
+        },
+        {
+          "text": "T",
+          "recall": 0.0
+        },
+        {
+          "text": "U",
+          "recall": 0.4666666666666667
+        },
+        {
+          "text": "V",
+          "recall": 1.0
+        },
+        {
+          "text": "W",
+          "recall": 1.0
+        },
+        {
+          "text": "Te quiero",
+          "recall": 1.0
+        }
+      ],
+      "seconds": 11.940157958997588
+    },
+    {
+      "name": "relational_svm10",
+      "accuracy": 0.7992565055762082,
+      "f1": 0.7572209663436935,
+      "min_recall": 0.0,
+      "by_class": [
+        {
+          "text": "A",
+          "recall": 1.0
+        },
+        {
+          "text": "B",
+          "recall": 1.0
+        },
+        {
+          "text": "C",
+          "recall": 0.9473684210526315
+        },
+        {
+          "text": "D",
+          "recall": 0.9
+        },
+        {
+          "text": "E",
+          "recall": 0.9428571428571428
+        },
+        {
+          "text": "F",
+          "recall": 1.0
+        },
+        {
+          "text": "G",
+          "recall": 0.96
+        },
+        {
+          "text": "H",
+          "recall": 1.0
+        },
+        {
+          "text": "I",
+          "recall": 0.9
+        },
+        {
+          "text": "J",
+          "recall": 1.0
+        },
+        {
+          "text": "K",
+          "recall": 0.9666666666666667
+        },
+        {
+          "text": "L",
+          "recall": 1.0
+        },
+        {
+          "text": "M",
+          "recall": 1.0
+        },
+        {
+          "text": "N",
+          "recall": 0.23809523809523808
+        },
+        {
+          "text": "\u00d1",
+          "recall": 0.92
+        },
+        {
+          "text": "O",
+          "recall": 0.9833333333333333
+        },
+        {
+          "text": "P",
+          "recall": 0.6
+        },
+        {
+          "text": "Q",
+          "recall": 0.7272727272727273
+        },
+        {
+          "text": "R",
+          "recall": 0.03225806451612903
+        },
+        {
+          "text": "S",
+          "recall": 0.9333333333333333
+        },
+        {
+          "text": "T",
+          "recall": 0.0
+        },
+        {
+          "text": "U",
+          "recall": 0.0
+        },
+        {
+          "text": "V",
+          "recall": 0.9333333333333333
+        },
+        {
+          "text": "W",
+          "recall": 1.0
+        },
+        {
+          "text": "Te quiero",
+          "recall": 1.0
+        }
+      ],
+      "seconds": 1.1211256250026054
+    },
+    {
+      "name": "relational_svm100",
+      "accuracy": 0.7955390334572491,
+      "f1": 0.751818775384981,
+      "min_recall": 0.0,
+      "by_class": [
+        {
+          "text": "A",
+          "recall": 1.0
+        },
+        {
+          "text": "B",
+          "recall": 0.9629629629629629
+        },
+        {
+          "text": "C",
+          "recall": 0.9473684210526315
+        },
+        {
+          "text": "D",
+          "recall": 0.9
+        },
+        {
+          "text": "E",
+          "recall": 0.9428571428571428
+        },
+        {
+          "text": "F",
+          "recall": 1.0
+        },
+        {
+          "text": "G",
+          "recall": 0.96
+        },
+        {
+          "text": "H",
+          "recall": 1.0
+        },
+        {
+          "text": "I",
+          "recall": 0.9166666666666666
+        },
+        {
+          "text": "J",
+          "recall": 1.0
+        },
+        {
+          "text": "K",
+          "recall": 0.9666666666666667
+        },
+        {
+          "text": "L",
+          "recall": 1.0
+        },
+        {
+          "text": "M",
+          "recall": 1.0
+        },
+        {
+          "text": "N",
+          "recall": 0.19047619047619047
+        },
+        {
+          "text": "\u00d1",
+          "recall": 0.92
+        },
+        {
+          "text": "O",
+          "recall": 0.9833333333333333
+        },
+        {
+          "text": "P",
+          "recall": 0.6
+        },
+        {
+          "text": "Q",
+          "recall": 0.7272727272727273
+        },
+        {
+          "text": "R",
+          "recall": 0.03225806451612903
+        },
+        {
+          "text": "S",
+          "recall": 0.9
+        },
+        {
+          "text": "T",
+          "recall": 0.0
+        },
+        {
+          "text": "U",
+          "recall": 0.0
+        },
+        {
+          "text": "V",
+          "recall": 0.9333333333333333
+        },
+        {
+          "text": "W",
+          "recall": 1.0
+        },
+        {
+          "text": "Te quiero",
+          "recall": 1.0
+        }
+      ],
+      "seconds": 1.1037457080019522
+    },
+    {
+      "name": "relational_knn",
+      "accuracy": 0.8066914498141264,
+      "f1": 0.7440067462901845,
+      "min_recall": 0.0,
+      "by_class": [
+        {
+          "text": "A",
+          "recall": 1.0
+        },
+        {
+          "text": "B",
+          "recall": 0.9629629629629629
+        },
+        {
+          "text": "C",
+          "recall": 0.9473684210526315
+        },
+        {
+          "text": "D",
+          "recall": 0.86
+        },
+        {
+          "text": "E",
+          "recall": 0.9142857142857143
+        },
+        {
+          "text": "F",
+          "recall": 0.9090909090909091
+        },
+        {
+          "text": "G",
+          "recall": 0.92
+        },
+        {
+          "text": "H",
+          "recall": 1.0
+        },
+        {
+          "text": "I",
+          "recall": 0.8833333333333333
+        },
+        {
+          "text": "J",
+          "recall": 1.0
+        },
+        {
+          "text": "K",
+          "recall": 0.9666666666666667
+        },
+        {
+          "text": "L",
+          "recall": 1.0
+        },
+        {
+          "text": "M",
+          "recall": 1.0
+        },
+        {
+          "text": "N",
+          "recall": 0.21428571428571427
+        },
+        {
+          "text": "\u00d1",
+          "recall": 1.0
+        },
+        {
+          "text": "O",
+          "recall": 0.9833333333333333
+        },
+        {
+          "text": "P",
+          "recall": 0.9666666666666667
+        },
+        {
+          "text": "Q",
+          "recall": 0.18181818181818182
+        },
+        {
+          "text": "R",
+          "recall": 0.03225806451612903
+        },
+        {
+          "text": "S",
+          "recall": 0.9333333333333333
+        },
+        {
+          "text": "T",
+          "recall": 0.0
+        },
+        {
+          "text": "U",
+          "recall": 0.23333333333333334
+        },
+        {
+          "text": "V",
+          "recall": 0.9333333333333333
+        },
+        {
+          "text": "W",
+          "recall": 1.0
+        },
+        {
+          "text": "Te quiero",
+          "recall": 1.0
+        }
+      ],
+      "seconds": 0.23468829200282926
+    }
+  ]
+}

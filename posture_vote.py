@@ -29,9 +29,31 @@ def combine(net, expert, threshold):
 def apply_vote(x, probs, vote):
     if not vote:
         return probs
+    if vote.get('version') == 'forest-geometry-v1':
+        from geometry_expert import features, predict_forest, combine as forest_combine
+        base = apply_vote(x,probs,vote.get('base_vote'))
+        if '_forest' not in vote:
+            raise ValueError('Falta cargar el experto geométrico del modelo.')
+        out = forest_combine(base,predict_forest(features(x),vote['_forest']),vote['thresholds'],vote['margins'])
+        return out[0] if np.ndim(probs) == 1 else out
     single = np.ndim(probs) == 1
     out = combine(np.atleast_2d(probs), _probabilities(np.asarray(x).reshape(-1,*x.shape[-2:]),vote), vote['threshold'])
     return out[0] if single else out
+
+
+def load_vote(vote, directory):
+    if not vote:
+        return vote
+    if vote.get('version') == 'forest-geometry-v1':
+        import hashlib
+        from geometry_expert import load_forest, FEATURE_VERSION
+        path = directory / 'geometry_forest.npz'
+        if (vote.get('feature_version') != FEATURE_VERSION or
+                hashlib.sha256(path.read_bytes()).hexdigest() != vote.get('sha256')):
+            raise ValueError('El experto geométrico está incompleto o fue modificado.')
+        return {**vote,'_forest':load_forest(path,vote['feature_count'],vote['class_count']),
+                'base_vote':load_vote(vote.get('base_vote'),directory)}
+    return {**vote,'weights':np.asarray(vote['weights'],np.float32)}
 
 
 def fit_vote(train, y, selection, targets, net):

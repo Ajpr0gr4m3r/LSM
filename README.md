@@ -157,6 +157,41 @@ En **Dataset → Palabras y frases** hay 186 entradas en 13 categorías (saludos
 
 El reparto de ejemplos procura mantener sesiones y participantes completos en un solo conjunto. La validación ajusta la decisión del modelo; la prueba reservada sirve para evaluar y no debe usarse para escoger épocas o umbrales. Si los datos no tienen procedencia suficiente, la interfaz debe advertir que la evaluación es exploratoria.
 
+### 4b. Generador de Dataset Sintético
+
+La vista **Generador** (solo Admin) crea variaciones de una seña a partir de fotos o videos, para necesitar menos grabaciones manuales. No sustituye la grabación en vivo.
+
+1. Escribe o elige la seña.
+2. Arrastra **fotos** (solo señas estáticas: A, B, C…) o **videos** de 1–6 s (señas con movimiento o frases), o pulsa **Grabar con la cámara**: cuenta regresiva, grabación de 3–10 s a 10 fps y envío automático; cada toma aparece en la lista y puedes grabar varias seguidas. La grabación usa la misma cámara y formato que el reconocimiento en vivo. Seña los procesa con la misma detección de MediaPipe que la cámara y en la misma vista en espejo; desmarca «Reflejar» si el archivo ya viene en espejo.
+3. Elige nivel (**Conservador**, **Equilibrado**, **Avanzado**), cantidad (hasta 10 000 por generación, con cantidad personalizada desde 1) y semilla. La misma semilla produce las mismas muestras.
+4. Revisa las muestras animadas: aprueba ✓, rechaza ✕ o regenera ↻. Las rechazadas nunca se guardan.
+5. Guarda. Las sintéticas van a `web_data/synthetic/<perfil>/<seña>/` con su origen y transformación; si el archivo era un video, su toma original también se guarda como ejemplo real.
+6. Al guardar, las tomas generadas aparecen en **Dataset** bajo su seña, con el desglose de reales, generadas y total. **Entrenamiento** selecciona automáticamente **Reales + sintéticas** y conserva esa preferencia. Puedes cambiarla para entrenar solo con reales. La proporción limita cuántas generadas se seleccionan para cada clase. Se mantienen los requisitos de tomas reales para evaluar el modelo.
+
+Activa **Distribuir varios escenarios de la misma seña** para repartir las variantes entre cerca/lejos, manos pequeñas/grandes, posiciones izquierda/derecha/arriba/abajo, cámara inclinada y perspectiva limitada. Cada tarjeta conserva el encuadre completo para comparar tamaño y posición. El nivel regula la amplitud y la validación descarta cambios de forma o anatomía excesivos.
+
+Para iluminación, marca **Probar luz baja, intensa y sombra lateral** antes de subir un archivo o grabar. Se modifican los píxeles y se ejecuta de nuevo MediaPipe en cada condición. Las condiciones que pierden la mano o alteran demasiado su geometría se descartan y se informa el motivo. El procesamiento tarda más. Solo se conservan las secuencias numéricas y el nombre de la condición. Las tomas elegidas del dataset ya contienen puntos, por lo que admiten variaciones geométricas y temporales. Para sumar iluminación a esas señas, aporta también una foto o video original. Las variantes sintéticas requieren evaluación con grabaciones reales nuevas para medir generalización.
+
+Qué cambia en cada variación (`synthetic_generator.py`): tamaño de la mano, proporción de palma y de cada dedo (reconstruyendo la mano hueso por hueso, sin cambiar la dirección de los huesos), distancia a la cámara, desplazamiento, giro leve de la mano y de la cámara, escorzo aproximado, ruido de detección y, solo en videos, velocidad y desfase. Nunca se refleja la seña ni se intercambia la mano dominante. Una foto solo recibe micro‑variaciones: no se inventa movimiento, y una seña cuyas tomas reales tienen movimiento (J, Ñ…) no acepta fotos.
+
+Cada muestra se valida antes de mostrarse: dimensiones, valores, regiones detectadas, proporciones de huesos, deformaciones, ángulos, geometría de los dedos (más estricta para B/E, G/H, M/N/Ñ, U/V/W/R, S/T/A y F/B), coherencia temporal, copias casi idénticas y, si la seña ya está en el modelo activo, que el modelo la siga reconociendo. Los descartes se cuentan por motivo.
+
+**Sin fugas:** las sintéticas solo entran al ajuste de pesos, nunca a validación ni prueba, y solo si su toma de origen quedó en entrenamiento (o es una foto/video ajeno al dataset real). La precisión que muestra Entrenamiento siempre se mide con tomas reales.
+
+Herramientas:
+
+```bash
+python tools/generate_from_dataset.py --per-sample 1 --level equilibrado   # sintéticas desde tomas reales de entrenamiento
+python web_train.py --language lsm --job-id <32 hex> --synthetic-mode mixed --synthetic-ratio 1 --no-activate
+```
+
+### Rendimiento y elección del modelo
+
+- La red se llama mediante un grafo compilado de TensorFlow y la misma ventana ya no se recalcula para el modelo, los filtros y los reintentos. El resultado es idéntico (verificado en 3,650 fotogramas) y la parte de reconocimiento del servidor baja ~20 % en promedio y ~25 % en los peores casos.
+- Al arrancar, Seña respeta la versión activa elegida en Entrenamiento. Solo si falta o quedó inválida, usa la más reciente.
+- Cada versión muestra su exactitud en prueba real, si usó sintéticas y cuánto tardó en entrenar. El entrenamiento informa su etapa (características, variantes con %, entrenamiento, calibración).
+- Probado y descartado: lotes de 64 (entrena ~2× más rápido pero pierde 8.7 puntos de exactitud) y ejecutar varios pasos por llamada (sin mejora medible).
+
 ### 5. Probar el modelo
 
 1. Ve a **Reconocimiento** y confirma que el perfil activo sea **LSM · Español**.

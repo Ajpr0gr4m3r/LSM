@@ -132,7 +132,8 @@ class JointDecisionTests(unittest.TestCase):
         encoded=base64.b64encode(cv2.imencode('.jpg',np.full((32,32,3),100,np.uint8))[1]).decode()
         clock=[100.]
         with patch.dict('sys.modules',{'utils':fake}),patch.object(runtime,'load_model',return_value=(Model(),meta)),patch('web_app.time.monotonic',side_effect=lambda:clock[0]):
-            for _ in range(30):
+            # A 5 fps la ventana de 3 s se completa en 16 cuadros (antes, 30).
+            for _ in range(16):
                 clock[0]+=.2;runtime.frame({'session':sid,'image':encoded,'mode':'test'})
             self.assertEqual(session.stable_count,1)
             self.assertFalse(session.gesture_confirmed)
@@ -145,6 +146,47 @@ class JointDecisionTests(unittest.TestCase):
                 clock[0]+=.2
                 result=runtime.frame({'session':sid,'image':encoded,'mode':'test'})
                 self.assertIsNone(result['confirmed'])
+
+    # Prueba automatizada: la vía opcional «4 de 6» confirma aunque dos rechazos rompan la racha,
+    # y no confirma si otra seña fue aceptada dentro de esas ventanas.
+    def test_four_of_six_recent_windows_confirm_without_rival(self):
+        import base64,cv2,types
+        import web_app
+        from test_studio import points
+        from recognition_features import FINGER_PREPROCESSING
+        raw=points()[0]
+        fake=types.SimpleNamespace(mediapipe_detection=lambda image,model:(image,object()),
+            extract_keypoints=lambda r:raw,hands_detected=lambda r:True)
+        class Model:
+            def __call__(self,x,training=False):
+                return types.SimpleNamespace(numpy=lambda:current[0][None,:])
+        meta={'labels':[{'id':'a','text':'A'},{'id':'b','text':'B'}],'preprocessing':FINGER_PREPROCESSING,
+              'created_at':'test','stability_frames':5,'decision_input':'single-window-v1',
+              'decision_policy':{'threshold':.7,'margin':.1}}
+        encoded=base64.b64encode(cv2.imencode('.jpg',np.full((32,32,3),100,np.uint8))[1]).decode()
+        A,B=np.array([.85,.15]),np.array([.15,.85])
+        def run(pattern):
+            runtime=web_app.Runtime();sid=runtime.new_session('lsm','test');session=runtime.session(sid);session.holistic=object()
+            clock=[100.];confirmed=[]
+            def decide(points,probs,metadata,**kw):
+                # El veredicto depende de la ventana (reloj), también en los reintentos.
+                # A 5 fps, la ventana de 3 s se completa en el cuadro 16.
+                window=int(round((clock[0]-100.)/.2))-16
+                return {'accepted':pattern[window],'reason':None,'code':None if pattern[window] else 'confidence'}
+            with patch.dict('sys.modules',{'utils':fake}),patch.object(runtime,'load_model',return_value=(Model(),meta)),\
+                 patch('web_app.time.monotonic',side_effect=lambda:clock[0]),patch('web_app.decision_details',side_effect=decide),\
+                 patch('web_app.RECENT_VOTES',4):
+                for _ in range(15):
+                    clock[0]+=.2;runtime.frame({'session':sid,'image':encoded,'mode':'test'})
+                for _ in pattern:
+                    clock[0]+=.2;result=runtime.frame({'session':sid,'image':encoded,'mode':'test'})
+                    if result.get('confirmed'): confirmed.append(result['confirmed']['id'])
+            return confirmed
+        current=[A]
+        # Aceptada, aceptada, dos rechazos (reinician la racha), aceptada, aceptada.
+        self.assertEqual(run([True,True,False,False,True,True]),['a'])
+        # Sin la vía nueva harían falta 5 seguidas; con solo 3 de 6 no confirma.
+        self.assertEqual(run([True,False,False,True,False,True]),[])
 
     # Prueba automatizada: verifica high confidence keeps novelty and unsupported rejections.
     def test_high_confidence_keeps_novelty_and_unsupported_rejections(self):

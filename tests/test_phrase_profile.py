@@ -84,19 +84,20 @@ class PhraseProfileTests(unittest.TestCase):
              patch('web_app.prepare_sequence', side_effect=prepare), \
              patch('web_app.decision_details', return_value={'accepted': True, 'reason': None, 'code': None}):
             clock = 100.0
-            for i in range(1, 61):
+            for i in range(1, 60):
                 clock += .1
                 output = {'confidence': 0, 'stability': 0}
                 result = runtime.recognize(session, np.full(web_app.FEATURE_DIM, i, np.float32), True,
                                            {'usable': True, 'message': ''}, output, clock, {'mode': 'test'})
-                if i < 60:
+                if i < 59:
+                    # 58 cuadros a 10 fps cubren 5.7 s; la ventana de frases necesita 5.8 s.
                     self.assertFalse(seen, 'no debe decidir antes de reunir ≈6 s')
-                    self.assertEqual(result['buffer'], i // 2)
+                    self.assertEqual(result['buffer'], (i - 1) // 2 + 1)
         self.assertEqual(len(seen), 1)
         window = sequences[-1]
         self.assertEqual(window.shape[0], 30)
         # Termina en el fotograma más reciente y salta de 2 en 2, igual que la captura.
-        self.assertEqual([int(f[0]) for f in window], list(range(2, 61, 2)))
+        self.assertEqual([int(f[0]) for f in window], list(range(1, 60, 2)))
 
     def test_letters_profile_unchanged(self):
         session = web_app.Session('lsm')

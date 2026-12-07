@@ -1,0 +1,160 @@
+{
+  "name": "joint_boost",
+  "accuracy": 0.9104859335038363,
+  "macro_f1": 0.9012957780866799,
+  "minimum_recall": 0.3333333333333333,
+  "all_classes_82": false,
+  "activated": false,
+  "by_class": [
+    {
+      "id": "custom_071781edd7cc44b9819463e9af946f3d",
+      "text": "A",
+      "recall": 0.9666666666666667,
+      "support": 30
+    },
+    {
+      "id": "custom_ad6591580eb14cd5b35f9cd533efc97a",
+      "text": "B",
+      "recall": 1.0,
+      "support": 27
+    },
+    {
+      "id": "custom_a11b0e3c636d4c37b26960943807a593",
+      "text": "C",
+      "recall": 1.0,
+      "support": 28
+    },
+    {
+      "id": "custom_8812c954569447e784a7dd7b644d0d23",
+      "text": "D",
+      "recall": 1.0,
+      "support": 32
+    },
+    {
+      "id": "custom_9dfe35b118c2413fb9d50e5db680afe5",
+      "text": "E",
+      "recall": 1.0,
+      "support": 35
+    },
+    {
+      "id": "custom_2cc984dba89e4b7c976061426a68b5aa",
+      "text": "F",
+      "recall": 1.0,
+      "support": 19
+    },
+    {
+      "id": "custom_193b1d3cc07f4430b4850a0a83cbcba0",
+      "text": "G",
+      "recall": 1.0,
+      "support": 15
+    },
+    {
+      "id": "custom_1dd9530e21df4a24a7162cca61cb65a3",
+      "text": "H",
+      "recall": 1.0,
+      "support": 40
+    },
+    {
+      "id": "custom_db181ef558cc41a8a468bd7915c0281a",
+      "text": "I",
+      "recall": 1.0,
+      "support": 16
+    },
+    {
+      "id": "custom_d0ed9df7c6d14b7b891a829d793efc1c",
+      "text": "J",
+      "recall": 0.5409836065573771,
+      "support": 61
+    },
+    {
+      "id": "custom_958c287993fa48ebaab53d2f99627913",
+      "text": "K",
+      "recall": 0.9666666666666667,
+      "support": 60
+    },
+    {
+      "id": "custom_914ea9e4fcb8426ca7c6e87829a1e93d",
+      "text": "L",
+      "recall": 0.9032258064516129,
+      "support": 62
+    },
+    {
+      "id": "custom_b7b945a893a14096a5a6e91b51da8e14",
+      "text": "M",
+      "recall": 0.9795918367346939,
+      "support": 49
+    },
+    {
+      "id": "custom_e10aeaefa2fe445aa4d94ba70ee2ebc8",
+      "text": "N",
+      "recall": 0.5555555555555556,
+      "support": 18
+    },
+    {
+      "id": "custom_b449fe6d891a4eb4844f650c8a50ddf5",
+      "text": "\u00d1",
+      "recall": 1.0,
+      "support": 15
+    },
+    {
+      "id": "custom_8ecbfae31d804234920831cd1bacd5c5",
+      "text": "O",
+      "recall": 1.0,
+      "support": 40
+    },
+    {
+      "id": "custom_340ad1b059e64de2a0dc4d31fb81a090",
+      "text": "P",
+      "recall": 0.9230769230769231,
+      "support": 26
+    },
+    {
+      "id": "custom_5ff51ace70824c37bf8aa1e54d37da71",
+      "text": "Q",
+      "recall": 0.3333333333333333,
+      "support": 30
+    },
+    {
+      "id": "custom_54d97b6111704ec19572a72652cf72a6",
+      "text": "R",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "id": "custom_06f46692a9b34faaa46757bc0307198d",
+      "text": "S",
+      "recall": 0.9333333333333333,
+      "support": 30
+    },
+    {
+      "id": "custom_fd1f516cc6e646c1bdeb3938a1559715",
+      "text": "T",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "id": "custom_dde7d0a12ac54204810fb168fcbe8a9b",
+      "text": "U",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "id": "custom_2221474eeb174c39904b0d771760fe22",
+      "text": "V",
+      "recall": 1.0,
+      "support": 1
+    },
+    {
+      "id": "custom_238ba7999bb348b497aae5454087f623",
+      "text": "W",
+      "recall": 1.0,
+      "support": 30
+    },
+    {
+      "id": "custom_1c762ffab7f24ecdb6abdc3d0fc8f0bf",
+      "text": "Te quiero",
+      "recall": 1.0,
+      "support": 28
+    }
+  ]
+}

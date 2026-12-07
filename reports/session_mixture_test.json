@@ -1,0 +1,285 @@
+{
+  "protocol": "class-conditional capture-session mixture, source groups kept separate in OOF; no test fitting",
+  "results": [
+    {
+      "name": "session_mixture",
+      "gate": [
+        0.55,
+        0.1,
+        0.75
+      ],
+      "accuracy": 0.870843989769821,
+      "macro_f1": 0.848008745666356,
+      "minimum_recall": 0.13333333333333333,
+      "all_classes_82": false,
+      "activated": false,
+      "by_class": [
+        {
+          "text": "A",
+          "recall": 0.6666666666666666,
+          "support": 30
+        },
+        {
+          "text": "B",
+          "recall": 0.9629629629629629,
+          "support": 27
+        },
+        {
+          "text": "C",
+          "recall": 0.6428571428571429,
+          "support": 28
+        },
+        {
+          "text": "D",
+          "recall": 1.0,
+          "support": 32
+        },
+        {
+          "text": "E",
+          "recall": 1.0,
+          "support": 35
+        },
+        {
+          "text": "F",
+          "recall": 1.0,
+          "support": 19
+        },
+        {
+          "text": "G",
+          "recall": 1.0,
+          "support": 15
+        },
+        {
+          "text": "H",
+          "recall": 1.0,
+          "support": 40
+        },
+        {
+          "text": "I",
+          "recall": 1.0,
+          "support": 16
+        },
+        {
+          "text": "J",
+          "recall": 0.5737704918032787,
+          "support": 61
+        },
+        {
+          "text": "K",
+          "recall": 0.9666666666666667,
+          "support": 60
+        },
+        {
+          "text": "L",
+          "recall": 1.0,
+          "support": 62
+        },
+        {
+          "text": "M",
+          "recall": 0.9795918367346939,
+          "support": 49
+        },
+        {
+          "text": "N",
+          "recall": 0.5,
+          "support": 18
+        },
+        {
+          "text": "\u00d1",
+          "recall": 1.0,
+          "support": 15
+        },
+        {
+          "text": "O",
+          "recall": 0.875,
+          "support": 40
+        },
+        {
+          "text": "P",
+          "recall": 0.8846153846153846,
+          "support": 26
+        },
+        {
+          "text": "Q",
+          "recall": 0.13333333333333333,
+          "support": 30
+        },
+        {
+          "text": "R",
+          "recall": 0.9333333333333333,
+          "support": 30
+        },
+        {
+          "text": "S",
+          "recall": 1.0,
+          "support": 30
+        },
+        {
+          "text": "T",
+          "recall": 0.9666666666666667,
+          "support": 30
+        },
+        {
+          "text": "U",
+          "recall": 0.9666666666666667,
+          "support": 30
+        },
+        {
+          "text": "V",
+          "recall": 1.0,
+          "support": 1
+        },
+        {
+          "text": "W",
+          "recall": 0.8666666666666667,
+          "support": 30
+        },
+        {
+          "text": "Te quiero",
+          "recall": 1.0,
+          "support": 28
+        }
+      ]
+    },
+    {
+      "name": "gated_session_mixture",
+      "gate": [
+        0.55,
+        0.1,
+        0.75
+      ],
+      "accuracy": 0.9437340153452686,
+      "macro_f1": 0.9242844477380473,
+      "minimum_recall": 0.13333333333333333,
+      "all_classes_82": false,
+      "activated": false,
+      "by_class": [
+        {
+          "text": "A",
+          "recall": 1.0,
+          "support": 30
+        },
+        {
+          "text": "B",
+          "recall": 1.0,
+          "support": 27
+        },
+        {
+          "text": "C",
+          "recall": 1.0,
+          "support": 28
+        },
+        {
+          "text": "D",
+          "recall": 1.0,
+          "support": 32
+        },
+        {
+          "text": "E",
+          "recall": 1.0,
+          "support": 35
+        },
+        {
+          "text": "F",
+          "recall": 1.0,
+          "support": 19
+        },
+        {
+          "text": "G",
+          "recall": 1.0,
+          "support": 15
+        },
+        {
+          "text": "H",
+          "recall": 1.0,
+          "support": 40
+        },
+        {
+          "text": "I",
+          "recall": 1.0,
+          "support": 16
+        },
+        {
+          "text": "J",
+          "recall": 0.8688524590163934,
+          "support": 61
+        },
+        {
+          "text": "K",
+          "recall": 1.0,
+          "support": 60
+        },
+        {
+          "text": "L",
+          "recall": 1.0,
+          "support": 62
+        },
+        {
+          "text": "M",
+          "recall": 0.9795918367346939,
+          "support": 49
+        },
+        {
+          "text": "N",
+          "recall": 0.7777777777777778,
+          "support": 18
+        },
+        {
+          "text": "\u00d1",
+          "recall": 1.0,
+          "support": 15
+        },
+        {
+          "text": "O",
+          "recall": 0.925,
+          "support": 40
+        },
+        {
+          "text": "P",
+          "recall": 0.9615384615384616,
+          "support": 26
+        },
+        {
+          "text": "Q",
+          "recall": 0.13333333333333333,
+          "support": 30
+        },
+        {
+          "text": "R",
+          "recall": 1.0,
+          "support": 30
+        },
+        {
+          "text": "S",
+          "recall": 1.0,
+          "support": 30
+        },
+        {
+          "text": "T",
+          "recall": 1.0,
+          "support": 30
+        },
+        {
+          "text": "U",
+          "recall": 1.0,
+          "support": 30
+        },
+        {
+          "text": "V",
+          "recall": 1.0,
+          "support": 1
+        },
+        {
+          "text": "W",
+          "recall": 0.9666666666666667,
+          "support": 30
+        },
+        {
+          "text": "Te quiero",
+          "recall": 1.0,
+          "support": 28
+        }
+      ]
+    }
+  ]
+}

@@ -171,7 +171,9 @@ function render() {
     const label = document.createElement('span');
     label.textContent = item.text;
     const count = document.createElement('strong');
-    count.textContent = `${item.samples} / ${state.minimum_samples} mín. · recomendado 30–${state.recommended_samples}`;
+    count.textContent = item.synthetic_samples
+      ? `${item.samples} reales + ${item.synthetic_samples} generadas · ${item.total_samples} en total`
+      : `${item.samples} / ${state.minimum_samples} mín. · recomendado 30–${state.recommended_samples}`;
     if (item.samples > 0 && !p.model?.labels.some((x) => x.id === item.id)) {
       const status = document.createElement('small');
       status.className = 'pending-label';
@@ -207,6 +209,13 @@ function render() {
     ? 'Una toma pendiente quedará fuera del entrenamiento.'
     : `${drafts.length} tomas pendientes quedarán fuera del entrenamiento.`;
   $('start-camera').disabled = busy || cameraStarting;
+  const cameraTraining = $('camera-training-status');
+  cameraTraining.hidden = !busy;
+  const cameraTrainingMessage = busy
+    ? 'El entrenamiento está en curso. La cámara se habilitará automáticamente cuando termine.'
+    : '';
+  if (cameraTraining.textContent !== cameraTrainingMessage) cameraTraining.textContent = cameraTrainingMessage;
+  $('camera-training-link').hidden = !busy || !state.user?.studio_admin;
 
   $('camera-device').disabled = busy || cameraStarting || savingDraft;
   $('refresh-cameras').disabled = cameraListing || cameraStarting;
@@ -587,6 +596,10 @@ async function refreshCameras() {
 // Solicita permiso, abre la cámara seleccionada y crea su sesión de procesamiento en el servidor.
 async function startCamera() {
   if (session || cameraStarting) return;
+  if (state?.job?.state === 'running') {
+    notice('Espera a que termine el entrenamiento para activar la cámara.', true);
+    return;
+  }
   if (!$('shared-camera-consent').checked) {
     const dialog = $('camera-consent-dialog');
     $('camera-consent-description').textContent = state?.user?.local
@@ -783,6 +796,7 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
       session,
       image: canvas.toDataURL('image/jpeg', 0.82).split(',')[1],
       confirmation_ack: lastConfirmationId,
+      expected_label: $('expected-label').value || null,
       show_hand_rig: $('show-hand-rig').checked,
       mode: mode === 'test' && $('snapshot-mode').checked ? 'preview' : mode,
       strict: localStorage.getItem('sena-confirmation') === 'strict',
@@ -1177,6 +1191,8 @@ async function trainModel() {
       epochs,
       labels: selectedTrainingClasses(profile()).map((x) => x.id),
       strategy: $('training-strategy').value,
+      synthetic_mode: $('training-data-mode').value,
+      synthetic_ratio: Number($('training-synthetic-ratio').value) || 1,
     });
     notice(
       'Entrenamiento iniciado. El progreso aparecerá debajo; puedes dejar esta página abierta.',

@@ -54,7 +54,7 @@ function animateHomeOverview() {
   update(performance.now());
 }
 const trainingChoices = new Map();
-const ADMIN_VIEWS = new Set(['dataset', 'training', 'deletreo']);
+const ADMIN_VIEWS = new Set(['dataset', 'training', 'deletreo', 'synthetic']);
 const headings = {
   home: ['ESTUDIO', 'Resumen del estudio', 'Estado del modelo activo.'],
   recognition: ['CÁMARA', 'Probar modelo', 'Realiza una seña del vocabulario entrenado.'],
@@ -62,6 +62,7 @@ const headings = {
   deletreo: ['EXPERIMENTAL', 'Deletreo', 'Combina letras confirmadas para escribir palabras en español.'],
   dataset: ['EJEMPLOS', 'Dataset', 'Graba, nombra y revisa las tomas de cada seña.'],
   training: ['MODELO', 'Entrenamiento', 'Configura una versión y consulta su evaluación.'],
+  synthetic: ['DATOS', 'Generador de Dataset Sintético', 'Crea variaciones de una seña a partir de fotos o videos.'],
   settings: ['PREFERENCIAS', 'Configuración', 'Ajustes de cámara, apariencia y reconocimiento.'],
 };
 const labelsByView = {
@@ -71,6 +72,7 @@ const labelsByView = {
   deletreo: 'Deletreo',
   dataset: 'Dataset',
   training: 'Entrenamiento',
+  synthetic: 'Generador sintético',
   settings: 'Configuración',
 };
 // Crea un elemento de interfaz con texto seguro y clase opcional.
@@ -164,6 +166,7 @@ async function navigateStudio(view) {
   notice('');
   if (state) render();
   if (view === 'training' && state) await loadVersions();
+  if (view === 'synthetic' && typeof syntheticOpen === 'function') syntheticOpen();
 }
 const spellingWords = [
   'HOLA', 'ADIÓS', 'GRACIAS', 'SÍ', 'NO', 'BIEN', 'AGUA', 'COMIDA', 'AYUDA',
@@ -398,8 +401,17 @@ function renderStudio() {
   filterVocabulary();
   const classes = $('train-classes');
   classes.replaceChildren();
+  const dataMode = $('training-data-mode');
+  if (dataMode.dataset.profile !== language) {
+    let preference;
+    try { preference = localStorage.getItem(`sena.training-data-mode.${language}`); } catch (_) {}
+    dataMode.value = ['real', 'mixed', 'synthetic'].includes(preference) ? preference
+      : p.labels.some(item => item.synthetic_samples > 0) ? 'mixed' : 'real';
+    dataMode.dataset.profile = language;
+  }
+  $('training-ratio-wrap').hidden = dataMode.value !== 'mixed';
   const chosen = trainingChoices.get(language);
-  for (const item of p.labels.filter((x) => x.samples > 0)) {
+  for (const item of p.labels.filter((x) => x.samples > 0 || x.synthetic_samples > 0)) {
     const row = node('div', undefined, 'train-class'),
       label = node('label'),
       checkbox = document.createElement('input');
@@ -415,7 +427,9 @@ function renderStudio() {
       render();
     });
     label.append(checkbox, node('span', item.text));
-    row.append(label, node('span', `${item.samples} / ${state.minimum_samples} mín.`));
+    row.append(label, node('span', item.synthetic_samples
+      ? `${item.samples} reales · ${item.synthetic_samples} generadas`
+      : `${item.samples} / ${state.minimum_samples} mín.`));
     classes.append(row);
   }
   const curve =
@@ -766,7 +780,14 @@ function renderVersions() {
         'span',
         `Cobertura ${test.coverage === undefined ? '—' : (test.coverage * 100).toFixed(1) + ' %'}`,
       ),
+      node('span', `Prueba real ${version.test_accuracy === undefined ? '—' : (version.test_accuracy * 100).toFixed(1) + ' %'}`),
     );
+    const synthetic = version.synthetic;
+    const data = !synthetic || synthetic.mode === 'real' ? 'Solo tomas reales'
+      : synthetic.mode === 'synthetic' ? `Solo sintéticas (${synthetic.total}) · experimental`
+        : `Reales + ${synthetic.total} sintéticas`;
+    const minutes = version.training_seconds ? ` · entrenado en ${Math.max(1, Math.round(version.training_seconds / 60))} min` : '';
+    card.append(node('p', `${data}${minutes}`, 'help'));
     card.append(
       metrics,
       node('p', version.provenance?.note || 'Histórico: sin agrupación documentada.'),
