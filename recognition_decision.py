@@ -4,10 +4,12 @@ Geometry is evidence of novelty, not a second mandatory static classifier.
 New policies jointly calibrate its gates with the temporal network on held-out
 calibration data. Historical policies keep their original decisions.
 """
+import os
+
 import numpy as np
 
 from recognition_analysis import accepted_mask
-from recognition_features import (hand_descriptor, temporal_descriptor, nearest_distance,
+from recognition_features import (held_pose_parts, hand_descriptor, temporal_descriptor, nearest_distance,
                                   hand_guard_accept, temporal_guard_accept, temporal_guard_score, regions)
 
 
@@ -45,7 +47,42 @@ def evidence(points, predicted, metadata, confidence=0.):
     if temporal:
         allow_held = confidence >= .98 and result['hand'] <= 1.
         result['temporal'] = temporal_guard_score(points, predicted, temporal, allow_held=allow_held)
+        if result['temporal'] > 1. and hand and confidence >= HELD_SHAPE_CONFIDENCE:
+            held = held_shape_score(points, predicted, metadata)
+            if held is not None:
+                result['temporal'] = held
     return result
+
+
+# Postura sostenida (A, F, G…): con la mano quieta, su «trayectoria» es igual a
+# la de cualquier otra letra quieta, así que comparar trayectorias con las
+# rivales la rechazaba justo mientras se sostenía la seña. En ese caso decide la
+# forma: la mano debe parecerse claramente más a la seña propuesta que a
+# cualquier otra (eso separa A de T). Solo aplica a clases cuyos ejemplos
+# terminan quietos casi siempre; las señas con movimiento (J, Ñ, K) no cambian.
+HELD_SHAPE_RATIO = float(os.environ.get('SENA_HELD_SHAPE_RATIO', '.9'))
+HELD_SHAPE_CONFIDENCE = .90
+HELD_STILL_FRACTION = .40
+
+
+def held_shape_score(points, predicted, metadata):
+    """Puntuación temporal para una postura quieta, o ``None`` si no aplica."""
+    if HELD_SHAPE_RATIO <= 0:
+        return None
+    temporal, hand = metadata.get('temporal_guard'), metadata.get('hand_guard')
+    if hand.get('version') != 'finger-contrast-v2' or len(hand['classes']) < 2:
+        return None
+    if not temporal['classes'][int(predicted)].get('rival_classes'):
+        return None
+    own, still, fraction = held_pose_parts(points, predicted, temporal)
+    if not still or fraction < HELD_STILL_FRACTION or own > 1.:
+        return None
+    recent = hand_descriptor(points[len(points)//2:], True, hand.get('descriptor_version'))
+    distances = [nearest_distance(recent, item['references']) for item in hand['classes']]
+    competitor = min(d for j, d in enumerate(distances) if j != predicted)
+    if distances[predicted] / max(competitor, 1e-8) > HELD_SHAPE_RATIO:
+        return None
+    return own
 
 
 # Calcula las evidencias geométricas de todas las secuencias evaluadas.

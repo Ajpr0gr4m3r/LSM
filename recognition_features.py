@@ -475,6 +475,41 @@ def temporal_guard_score(points,predicted,guard,allow_held=True):
     return score
 
 
+def _tail_is_still(descriptor, limit):
+    """Muñeca y puntas casi inmóviles en la segunda mitad de la ventana."""
+    descriptor = np.asarray(descriptor)
+    if descriptor.size != 782:
+        return False
+    blocks = descriptor.reshape(2, 391)
+    visible = blocks[:, -1] >= .8
+    if not visible.any():
+        return False
+    tail = blocks[:, :192].reshape(2, 16, 6, 2)[visible, 8:]
+    return float(np.max(np.linalg.norm(np.ptp(tail, axis=1), axis=-1))) <= limit
+
+
+_STILL_FRACTION = {}
+
+
+def still_reference_fraction(item):
+    """Fracción de ejemplos aprendidos de la clase que terminan con la mano quieta."""
+    key = id(item)
+    if key not in _STILL_FRACTION:
+        limit = item.get('held_motion_limit', .12)
+        refs = item.get('references')
+        refs = [] if refs is None else refs
+        _STILL_FRACTION[key] = (float(np.mean([_tail_is_still(r, limit) for r in refs])) if len(refs) else 0., item)
+    return _STILL_FRACTION[key][0]
+
+
+def held_pose_parts(points, predicted, guard):
+    """(distancia propia normalizada, ventana quieta, fracción quieta de la clase)."""
+    item = guard['classes'][int(predicted)]
+    descriptor = temporal_descriptor(points, guard['preprocessing'], guard.get('descriptor_version'))
+    own = nearest_distance(descriptor, item['references']) / max(item['max_distance'], 1e-8)
+    return own, _tail_is_still(descriptor, item.get('held_motion_limit', .12)), still_reference_fraction(item)
+
+
 # Acepta la trayectoria solamente cuando su puntuación permanece dentro del límite calibrado.
 def temporal_guard_accept(points,predicted,guard):
     return temporal_guard_score(points,predicted,guard) <= 1.
