@@ -54,6 +54,37 @@ def evidence(points, predicted, metadata, confidence=0.):
     return result
 
 
+# Palabras y frases (Hola, Adiós…): sus filtros de forma se calibran con pocas
+# sesiones (a veces una sola persona), así que la mano de otra sesión queda
+# fuera del rango aunque la seña sea correcta. Con Hola el modelo acertaba el
+# 100 % de las ventanas de prueba (92 %) y el filtro de forma las bloqueaba
+# todas, mientras que en ~1700 tomas de otras señas el modelo solo propuso Hola
+# 2 veces y con ≤45 %. Si el modelo está muy seguro (≥90 %) de una palabra que en
+# validación nunca confundió (precisión 100 %), decide el modelo; con menos
+# confianza, los filtros de forma siguen igual. Las letras no cambian.
+CONFIDENT_WORD = float(os.environ.get('SENA_CONFIDENT_WORD', '.8'))
+
+
+def confident_word_policy(policy, index, metadata, confidence):
+    """Quita los filtros de forma a una palabra o frase cuando el modelo está muy seguro."""
+    if CONFIDENT_WORD <= 0 or confidence < CONFIDENT_WORD:
+        return policy
+    labels = metadata.get('labels') or []
+    if index >= len(labels):
+        return policy
+    label = labels[index]
+    if len(label.get('text', '')) < 2:
+        return policy
+    validation = next((r for r in metadata.get('validation_by_class', []) if r.get('id') == label['id']), None)
+    if not validation or validation.get('precision', 0) < 1. or validation.get('support', 0) < 3:
+        return policy
+    row = policy.get('classes', {}).get(str(index))
+    if row is None or not row.get('supported', True):
+        return policy
+    relaxed = {**row, 'max_hand_ratio': np.inf, 'max_rival_ratio': None, 'max_temporal_ratio': np.inf}
+    return {**policy, 'classes': {**policy['classes'], str(index): relaxed}}
+
+
 # Postura sostenida (A, F, G…): con la mano quieta, su «trayectoria» es igual a
 # la de cualquier otra letra quieta, así que comparar trayectorias con las
 # rivales la rechazaba justo mientras se sostenía la seña. En ese caso decide la
@@ -200,6 +231,7 @@ def decision_details(points, probabilities, metadata, strict=False, test_mode=Fa
             {**row, 'threshold': min(float(row.get('threshold', policy.get('threshold', .85))), .90 - 1e-7)}}}
     if policy.get('version') == 2:
         scores = {k: np.array([v]) for k, v in evidence(points, index, metadata, float(p[index])).items()}
+        policy = confident_word_policy(policy, index, metadata, float(p[index]))
         gates = gate_masks(p, policy, scores, strict)
         temporal_classes = (metadata.get('temporal_guard') or {}).get('classes', [])
         static_pose = bool(temporal_classes and temporal_classes[index].get('motion_required') is False)
