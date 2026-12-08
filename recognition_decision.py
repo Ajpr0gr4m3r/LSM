@@ -4,6 +4,7 @@ Geometry is evidence of novelty, not a second mandatory static classifier.
 New policies jointly calibrate its gates with the temporal network on held-out
 calibration data. Historical policies keep their original decisions.
 """
+import json
 import os
 
 import numpy as np
@@ -52,6 +53,46 @@ def evidence(points, predicted, metadata, confidence=0.):
             if held is not None:
                 result['temporal'] = held
     return result
+
+
+# Frases habilitadas a mano (models/<lengua>/confirm_overrides.json): tienen
+# tan pocas tomas de validación que la calibración no puede darles soporte,
+# pero en las tomas reservadas el modelo nunca las propuso por error. Se
+# confirman con su propio umbral y margen; los filtros de forma y movimiento,
+# calibrados con casi nada, no se aplican.
+_OVERRIDES = {}
+
+
+def _confirm_overrides(language):
+    from sign_languages import model_dir
+    path = model_dir(language) / 'confirm_overrides.json'
+    try:
+        stamp = path.stat().st_mtime_ns
+    except OSError:
+        return {}
+    cached = _OVERRIDES.get(language)
+    if not cached or cached[0] != stamp:
+        try:
+            data = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            data = {}
+        cached = (stamp, {k: v for k, v in data.items() if isinstance(v, dict)})
+        _OVERRIDES[language] = cached
+    return cached[1]
+
+
+def phrase_override_policy(policy, index, metadata):
+    labels = metadata.get('labels') or []
+    if index >= len(labels) or not metadata.get('language'):
+        return policy
+    override = _confirm_overrides(metadata['language']).get(labels[index]['id'])
+    row = policy.get('classes', {}).get(str(index))
+    if not override or row is None:
+        return policy
+    relaxed = {**row, 'supported': True, 'threshold': float(override.get('threshold', .6)),
+               'margin': float(override.get('margin', .25)), 'max_hand_ratio': np.inf,
+               'max_rival_ratio': None, 'max_temporal_ratio': np.inf}
+    return {**policy, 'classes': {**policy['classes'], str(index): relaxed}}
 
 
 # Palabras y frases (Hola, Adiós…): sus filtros de forma se calibran con pocas
@@ -220,6 +261,8 @@ def decision_details(points, probabilities, metadata, strict=False, test_mode=Fa
     p = np.asarray(probabilities); index = int(p.argmax())
     policy = metadata.get('decision_policy') or {'threshold': metadata.get('decision_threshold', .85),
                                                 'margin': metadata.get('decision_margin', .15)}
+    if policy.get('version') == 2:
+        policy = phrase_override_policy(policy, index, metadata)
     row = policy.get('classes', {}).get(str(index), {})
     if row.get('supported') is False:
         return dict(accepted=False, code='unsupported_class',
