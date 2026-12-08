@@ -1018,5 +1018,10 @@
     "id": "custom_e9eff701f5e24ea7a815079fdc856805",
     "text": "Buen provecho",
     "meaning": "Buen provecho"
+  },
+  {
+    "id": "custom_fd365c314dc8442d9ca22483142d2492",
+    "text": "Hola, ¿cómo estás?",
+    "meaning": "Hola, ¿cómo estás?"
   }
 ]

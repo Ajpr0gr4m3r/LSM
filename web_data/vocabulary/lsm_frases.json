@@ -208,5 +208,30 @@
     "id": "custom_ae12c01ba83a4a3d986a1cc31348829f",
     "text": "Cuídate",
     "meaning": "Cuídate"
+  },
+  {
+    "id": "custom_21bcfa974b2d4c6ca94d750ca63a5666",
+    "text": "¿Cómo estás?",
+    "meaning": "¿Cómo estás?"
+  },
+  {
+    "id": "custom_05d29e9d29c84078ab8f5cb8d08265fb",
+    "text": "Yo",
+    "meaning": "Yo"
+  },
+  {
+    "id": "custom_498bf84405c1428a90459c40c3af9298",
+    "text": "Tú",
+    "meaning": "Tú"
+  },
+  {
+    "id": "custom_26b223b3792b4b15b038c06c731f475c",
+    "text": "Bien",
+    "meaning": "Bien"
+  },
+  {
+    "id": "custom_a0efdab48a0d4003b9b3c6ed0c8a92d8",
+    "text": "Mal",
+    "meaning": "Mal"
   }
 ]

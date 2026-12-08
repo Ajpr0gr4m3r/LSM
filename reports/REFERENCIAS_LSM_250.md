@@ -1,0 +1,184 @@
+# Lotes de referencias de LSM
+
+Cada lote completo contiene 250 secuencias sintéticas con la etiqueta y la huella de su toma de origen.
+
+## lsm
+
+- **Gracias** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/GRA/GRA-16.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/GRA/GRA-19.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/GRA/GRA-9.mp4)
+- **Me llamo** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **Sí** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **No** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/NO/NO-16.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/NO/NO-22.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/NO/NO-1.mp4)
+- **X** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/X/X-14.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/X/X-17.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/X/X-12.mp4)
+- **Y** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/Y/Y-16.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/Y/Y-14.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/Y/Y-10.mp4)
+- **Z** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/Z/Z-16.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/Z/Z-15.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/Z/Z-17.mp4)
+- **Perdón** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/perdon/perdon_001.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/perdon/perdon_002.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/perdon/perdon_005.npy\`
+- **Él** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/el/el_013.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/el/el_006.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/el/el_009.npy\`
+- **Cómo** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/como/como_009.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/como/como_012.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/como/como_015.npy\`
+- **Dónde** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/donde/donde_018.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/donde/donde_007.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/donde/donde_014.npy\`
+- **Cuándo** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/cuando/cuando_010.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/cuando/cuando_007.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/cuando/cuando_013.npy\`
+- **Querer** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/querer/querer_007.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_05/querer/querer_01.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/querer/querer_010.npy\`
+- **Tener** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/tener/tener_003.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_05/tener/tener_01.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/tener/tener_001.npy\`
+- **Comer** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/comer/comer_009.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/comer/comer_003.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/comer/comer_001.npy\`
+- **Saber** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/saber/saber_006.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/saber/saber_002.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_05/saber/saber_01.npy\`
+- **Ayudar** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/ayudar/ayudar_009.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/ayudar/ayudar_007.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/ayudar/ayudar_012.npy\`
+- **Hoy** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/hoy/hoy_009.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_05/hoy/hoy_07.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/hoy/hoy_006.npy\`
+- **Ahora** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/ahora/ahora_012.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/ahora/ahora_007.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/ahora/ahora_010.npy\`
+- **Casa** · 250 variantes de tres tomas
+  - [Clip 1](https://doi.org/10.5281/zenodo.23744039) · `Interprete_04/casa/casa_011.npy\`
+  - [Clip 2](https://doi.org/10.5281/zenodo.23744039) · `Interprete_03/casa/casa_013.npy\`
+  - [Clip 3](https://doi.org/10.5281/zenodo.23744039) · `Interprete_02/casa/casa_018.npy\`
+- **¿Cómo estás?** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/CME/CME-1.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/CME/CME-15.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/CME/CME-3.mp4)
+
+Pendientes de completar con tres tomas verificadas
+
+
+## lsm_frases
+
+- **Hola** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **Buenos días** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **Buenas tardes** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **Mucho gusto** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **¿Cómo te llamas?** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **Me llamo** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **Sí** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **No** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/NO/NO-16.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/NO/NO-22.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/NO/NO-1.mp4)
+- **Gracias** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/GRA/GRA-16.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/GRA/GRA-19.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/GRA/GRA-9.mp4)
+- **Adiós** · 250 variantes de tres tomas
+  - Toma 1 del Dataset local
+  - Toma 2 del Dataset local
+  - Toma 3 del Dataset local
+- **¿Cómo estás?** · 250 variantes de tres tomas
+  - [Clip 1](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/CME/CME-3.mp4)
+  - [Clip 2](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/CME/CME-15.mp4)
+  - [Clip 3](https://raw.githubusercontent.com/RexTime007/MSL-video-corpus/main/CME/CME-1.mp4)
+
+Pendientes de completar con tres tomas verificadas
+
+- Hola, ¿cómo estás?
+- Buenas noches
+- Bienvenido
+- ¿Cuántos años tienes?
+- ¿Dónde vives?
+- Soy sordo
+- Soy oyente
+- Estoy aprendiendo lengua de señas
+- Estoy bien
+- Estoy mal
+- Más o menos
+- ¿Y tú?
+- No sé
+- De nada
+- Por favor
+- No entiendo
+- ¿Puedes repetir?
+- Más despacio, por favor
+- Escríbelo, por favor
+- ¿Qué significa?
+- Necesito ayuda
+- ¿Dónde está el baño?
+- Tengo hambre
+- Tengo sed
+- Me duele
+- Llama a una ambulancia
+- ¿Qué hora es?
+- ¿Cuánto cuesta?
+- Hasta luego
+- Nos vemos mañana
+- Que tengas buen día
+- Cuídate
+
+## Referencias de consulta
+
+- [Hola, ¿cómo estás? con tres variantes, Intérpretes en Formación](https://www.youtube.com/watch?v=NvDRqhC65Is)
+- [Corpus de 249 palabras de Cervantes y Cervantes](https://data.mendeley.com/datasets/6rj76z6y3n/1)
+- [Abecedario de la UABCS](https://biblio.uabcs.mx/recursosedu/lsm/)
+- [Frases y palabras básicas en LSM de la Secretaría de Educación de Tamaulipas](https://www.youtube.com/watch?v=vdghhXHlS4s)
+- [Saludos y expresiones de José Ramírez](https://www.youtube.com/watch?v=VI7aB6ELCcM)
+- [Artículo que documenta las etiquetas de MSL-video-corpus](https://www.scielo.org.mx/scielo.php?lng=es&nrm=iso&pid=S2007-97532025000100001&script=sci_arttext)
