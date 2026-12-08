@@ -414,6 +414,15 @@ async function addAlphabet(scope, extras = false) {
 // Muestra estado, época y métricas del trabajo real de entrenamiento.
 function renderJob() {
   const job = state.job;
+  const versionStatus = $('model-version-pending');
+  const savingModel = job?.language === language && job.state === 'running';
+  const versionMessage = savingModel
+    ? job.epoch >= job.epochs
+      ? 'Las épocas terminaron. Seña está evaluando el modelo y lo añadirá a esta lista al guardar los resultados.'
+      : `Entrenamiento en curso · ${job.epoch || 0} de ${job.epochs} épocas completadas. La versión aparecerá después de la evaluación.`
+    : '';
+  versionStatus.hidden = !savingModel;
+  if (versionStatus.textContent !== versionMessage) versionStatus.textContent = versionMessage;
   $('job-panel').hidden = !job;
   if (!job) return;
   const code = state.profiles.find((p) => p.id === job.language)?.code || '';
@@ -438,12 +447,16 @@ function renderJob() {
       ? `Validación: ${(100 * (job.metrics.val_accuracy || 0)).toFixed(1)}% · F1: ${job.metrics.val_macro_f1 == null ? '—' : (100 * job.metrics.val_macro_f1).toFixed(1) + '%'} · Peor letra: ${job.metrics.val_min_recall == null ? '—' : (100 * job.metrics.val_min_recall).toFixed(1) + '%'} · Pérdida: ${(job.metrics.val_loss || 0).toFixed(3)}`
       : 'Preparando el modelo…';
   const fingerprint = `${job.id}:${job.state}`;
-  if (lastJobState && fingerprint !== lastJobState && job.state === 'completed')
+  if (lastJobState && fingerprint !== lastJobState && job.state === 'completed') {
+    if (job.language === language && typeof loadVersions === 'function' && currentView === 'training') {
+      void loadVersions();
+    }
     notice(
       job.activated === false
         ? job.message
         : 'Entrenamiento terminado. Abre “Probar modelo” y activa la cámara para comprobarlo.',
     );
+  }
   if (lastJobState && fingerprint !== lastJobState && job.state === 'failed')
     notice(job.message, true);
   lastJobState = fingerprint;
