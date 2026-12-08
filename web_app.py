@@ -46,6 +46,39 @@ TIMED_WINDOW = os.environ.get('SENA_TIMED_WINDOW', '1') != '0'
 # Por debajo de esto los cuadros están demasiado separados para reconstruir
 # el movimiento de una toma; se graba como antes (contando cuadros) y se avisa.
 MIN_CAPTURE_FPS = 3.
+# Al señar a velocidad natural la mano se desenfoca y MediaPipe la pierde unos
+# cuadros. Antes, más de 2 cuadros sin mano (o 0.55 s) borraban la ventana y, con
+# una frase real («Hola, ¿cómo estás?»), la ventana nunca llegaba a llenarse.
+# Ahora una pérdida de hasta HAND_GAP_SECONDS no borra nada: el cuadro se guarda
+# sin mano y la mano se reconstruye entre los cuadros donde sí se vio.
+HAND_GAP_SECONDS = float(os.environ.get('SENA_HAND_GAP', '1.0'))
+# Ventana mínima para intentar reconocer (segundos de manos visibles). El resto
+# de la ventana de 3 s se rellena sosteniendo la primera postura, igual que las
+# variantes de seña rápida del entrenamiento. 0 = esperar la ventana completa.
+# Solo para modelos entrenados con variantes de seña rápida (metadata
+# «speed_augmentation»); con los anteriores se espera la ventana completa.
+MIN_WINDOW_SECONDS = float(os.environ.get('SENA_MIN_WINDOW', '1.5'))
+HANDS = ((366, 429), (429, 492))
+
+
+def fill_hand_gaps(frames, times, max_gap=HAND_GAP_SECONDS):
+    """Interpola cada mano en huecos cortos entre dos cuadros donde sí se vio.
+
+    No inventa manos: un hueco al principio, al final o más largo que
+    ``max_gap`` se deja vacío, y una mano que nunca se vio sigue en cero.
+    """
+    frames = np.array(frames, dtype=np.float32, copy=True)
+    times = np.asarray(times, dtype=np.float64)
+    for start, end in HANDS:
+        seen = np.flatnonzero(np.any(frames[:, start:end] != 0, axis=1))
+        for before, after in zip(seen[:-1], seen[1:]):
+            if after - before < 2 or times[after] - times[before] > max_gap:
+                continue
+            span = times[after] - times[before]
+            for index in range(before + 1, after):
+                weight = (times[index] - times[before]) / max(span, 1e-9)
+                frames[index, start:end] = (1 - weight) * frames[before, start:end] + weight * frames[after, start:end]
+    return frames
 
 
 def timed_history(frames, times, step):
@@ -244,8 +277,8 @@ class Session:
                 self.tracking_gap_start = now
             self.tracking_gap_frames += 1
         if self.tracking_gap_start is not None:
-            expired = (self.tracking_gap_frames > 2
-                       or now - self.tracking_gap_start >= .55)
+            expired = (now - self.tracking_gap_start >= HAND_GAP_SECONDS if TIMED_WINDOW and HAND_GAP_SECONDS > 0
+                       else self.tracking_gap_frames > 2 or now - self.tracking_gap_start >= .55)
             if expired:
                 self.frames.clear()
                 self.frame_times.clear()
@@ -1171,6 +1204,12 @@ class Runtime:
         usable = hands and (quality['usable'] or not session.quality_gate)
         tracking_phase = session.update_recognition_tracking(hands, usable, now)
         if not usable:
+            if TIMED_WINDOW and HAND_GAP_SECONDS > 0 and tracking_phase == 'tracking-gap':
+                # Se conserva el tiempo y el cuerpo; la mano se reconstruye después.
+                blank = np.array(points, dtype=np.float32, copy=True)
+                blank[366:492] = 0
+                session.frames.append(blank)
+                session.frame_times.append(now)
             output['buffer'] = min(len(session.frames) // session.stride, SEQUENCE_LENGTH)
             output['phase'] = tracking_phase
             output['rejection_code'] = 'capture_quality'
@@ -1182,11 +1221,15 @@ class Runtime:
         if TIMED_WINDOW:
             covered = int((session.frame_times[-1] - session.frame_times[0]) / step + 1e-6) + 1
             output['buffer'] = min(covered, SEQUENCE_LENGTH)
-            ready = covered >= SEQUENCE_LENGTH
+            bundle = self.load_model(session.language)
+            minimum = SEQUENCE_LENGTH
+            if MIN_WINDOW_SECONDS > 0 and bundle and bundle[1].get('speed_augmentation'):
+                minimum = min(SEQUENCE_LENGTH, int(round(MIN_WINDOW_SECONDS / step)) + 1)
+            ready = covered >= minimum
         else:
             output['buffer'] = min(len(session.frames) // session.stride, SEQUENCE_LENGTH)
             ready = len(session.frames) >= SEQUENCE_LENGTH * session.stride
-        bundle = self.load_model(session.language)
+            bundle = self.load_model(session.language)
         if not bundle or not ready:
             return output
         model, metadata = bundle
@@ -1210,9 +1253,12 @@ class Runtime:
         session.last_inference = now
         # Mismo muestreo que la captura, terminando en el fotograma más reciente.
         if TIMED_WINDOW:
-            history = timed_history(session.frames, session.frame_times, step)
+            history = timed_history(fill_hand_gaps(session.frames, session.frame_times),
+                                    session.frame_times, step)
         else:
             history = np.stack(session.frames)[::-1][::session.stride][::-1]
+        if len(history) < SEQUENCE_LENGTH:
+            history = np.concatenate([np.repeat(history[:1], SEQUENCE_LENGTH - len(history), 0), history])
         raw_sequence = history[-SEQUENCE_LENGTH:]
         stage = time.perf_counter()
         sequence = prepare_sequence(raw_sequence, metadata.get('preprocessing'))
