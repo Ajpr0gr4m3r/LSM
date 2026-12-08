@@ -63,3 +63,37 @@ class SenaSpeechQueue {
     }
   }
 }
+
+// A probability is not a confirmed sign. This gate only controls provisional
+// speech; it never changes model thresholds, accuracy statistics or history.
+class SenaCandidateSpeech {
+  constructor({threshold = .6, windows = 3, stableMs = 250, releaseMs = 400} = {}) {
+    Object.assign(this, {threshold, windows, stableMs, releaseMs});
+    this.reset();
+  }
+  reset() {
+    this.id = null; this.count = 0; this.since = 0; this.absentSince = null; this.lastId = null;
+  }
+  update(result, now, provisional = true) {
+    if (result.inference_skipped || result.phase === 'tracking-gap') return null;
+    if (!result.hands && !result.confirmed) {
+      this.absentSince ??= now;
+      this.id = null; this.count = 0;
+      if (now - this.absentSince >= this.releaseMs) this.lastId = null;
+      return null;
+    }
+    this.absentSince = null;
+    const sign = result.confirmed || (provisional && (result.candidate || result.proposed_candidate));
+    const confidence = Number(result.confirmed_confidence ?? result.confidence);
+    const blocked = ['hand', 'rival', 'temporal', 'capture_quality'].includes(result.rejection_code);
+    if (!sign?.id || !Number.isFinite(confidence) || confidence < this.threshold || confidence > 1 || (blocked && !result.confirmed)) {
+      this.id = null; this.count = 0;
+      return null;
+    }
+    if (sign.id !== this.id) { this.id = sign.id; this.count = 0; this.since = now; }
+    this.count++;
+    if (this.lastId === sign.id || (!result.confirmed && (this.count < this.windows || now - this.since < this.stableMs))) return null;
+    this.lastId = sign.id;
+    return {sign, confidence, provisional: !result.confirmed};
+  }
+}

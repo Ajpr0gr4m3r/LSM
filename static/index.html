@@ -17,6 +17,8 @@
     <script defer src="/static/synthetic.js"></script>
     <script defer src="/static/accounts.js"></script>
     <script defer src="/static/conversation.js"></script>
+    <script defer src="/static/translator.js"></script>
+    <script defer src="/static/learning.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Ir al contenido</a>
@@ -42,6 +44,8 @@
             <svg class="icon" aria-hidden="true">
               <use href="/static/vendor/lucide.svg#scan"></use></svg
             ><span>Probar modelo</span></button
+          ><button type="button" data-view="translator" aria-current="false"><svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#hand"></use></svg><span>Traductor</span></button
+          ><button type="button" data-view="learning" aria-current="false"><svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#layout-dashboard"></use></svg><span>Aprendizaje</span></button
           ><button type="button" data-view="conversation" aria-label="Conversación" aria-current="false">
             <svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#circle-help"></use></svg>
             <span>Conversación</span></button
@@ -348,6 +352,8 @@
                     </div>
                   </div>
                   <p id="recognition-vocabulary" class="help"></p>
+                  <label class="check-row"><input id="speech-provisional" type="checkbox" checked> Leer coincidencias estables desde el 60 %</label>
+                  <p id="speech-live-status" class="help" role="status">La lectura puede ser provisional. No cambia las confirmaciones del modelo.</p>
                   <div class="history-card">
                     <div class="card-heading">
                       <h3>Señas confirmadas</h3>
@@ -389,8 +395,8 @@
                       </label>
                       <label for="transcript-voice">Leer en voz alta
                         <select id="transcript-voice">
-                          <option value="sentence" selected>Cada frase completa</option>
-                          <option value="sign">Cada seña</option>
+                          <option value="sentence">Cada frase completa</option>
+                          <option value="sign" selected>Cada seña</option>
                           <option value="off">No leer</option>
                         </select>
                       </label>
@@ -413,6 +419,50 @@
                 </svg>
                 La imagen se procesa en el servidor y no se almacena.</span
               ><span>Solo reconoce las señas de tu modelo activo.</span>
+            </div>
+          </section>
+          <section id="view-translator" class="view" hidden>
+            <div class="mode-tabs" role="group" aria-label="Dirección de traducción">
+              <button id="translator-to-voice" type="button" class="primary" aria-pressed="true">Seña a voz</button>
+              <button id="translator-to-sign" type="button" class="secondary" aria-pressed="false">Voz a seña</button>
+            </div>
+            <div id="translator-sign-pane" class="recognition-grid instrument">
+              <div id="translator-camera"><div class="desk-label"><span>01 / CÁMARA</span><h2>Haz una seña</h2></div></div>
+              <aside id="translator-results"></aside>
+            </div>
+            <div id="translator-voice-pane" class="card translator-voice" hidden>
+              <h2>Di o escribe lo que quieres expresar</h2>
+              <p class="help">Se reproducen las palabras o frases con demostración disponible. Las que faltan quedan señaladas; no se sustituyen por deletreo.</p>
+              <label for="translator-input">Mensaje</label>
+              <textarea id="translator-input" rows="3" maxlength="300" placeholder="Hola, ¿cómo estás?"></textarea>
+              <div class="input-row"><button id="translator-microphone" type="button" class="secondary">Usar micrófono</button><button id="translator-translate" type="button" class="primary">Mostrar señas</button><button id="translator-stop" type="button" class="text-button">Detener</button></div>
+              <p id="translator-status" class="help" role="status">El micrófono solo se activa al pulsar. El reconocimiento de voz depende de tu navegador y puede necesitar internet.</p>
+              <div id="translator-quick" class="chips" aria-label="Mensajes rápidos"></div>
+              <p id="translator-missing" class="help" role="status"></p>
+              <video id="translator-video" controls muted playsinline preload="none" hidden></video>
+              <p id="translator-current" aria-live="polite"></p>
+              <p id="translator-credit" class="help"></p>
+              <div id="translator-sequence" class="chips" aria-label="Señas disponibles"></div>
+            </div>
+          </section>
+          <section id="view-learning" class="view" hidden>
+            <div class="learning-grid">
+              <article class="card"><p class="eyebrow">01 · NÚMEROS EN LSM</p><h2>Del uno al diez</h2>
+                <p class="help">Elige un número para escucharlo. La lección de referencia muestra cómo se expresa en LSM.</p>
+                <div id="learning-numbers" class="number-grid"></div>
+                <button id="learning-open-video" type="button" class="secondary">Ver lección en LSM</button>
+                <div id="learning-video" class="learning-video" hidden></div>
+                <p class="help">Referencia: <a href="https://www.youtube.com/watch?v=j4N7CqYAM9o" target="_blank" rel="noopener noreferrer">LearningFrom · Números del 1 al 10 en LSM</a>.</p>
+              </article>
+              <article class="card"><p class="eyebrow">02 · PRACTICA</p><h2>Sumas y restas</h2>
+                <label for="learning-operation">Operación</label><select id="learning-operation"><option value="add">Sumas</option><option value="subtract">Restas</option><option value="mixed">Mezcladas</option></select>
+                <p class="help">Resultados entre 0 y 10. Puedes repetir los ejercicios sin límite.</p>
+                <p id="learning-question" class="math-question" aria-live="polite"></p>
+                <form id="learning-answer-form"><label for="learning-answer">Tu respuesta</label><div class="input-row"><input id="learning-answer" type="number" inputmode="numeric" min="0" max="10" step="1" required autocomplete="off"><button class="primary" type="submit">Comprobar</button></div></form>
+                <p id="learning-feedback" role="status" class="help"></p>
+                <p id="learning-score" class="mini-badge">0 aciertos de 0 ejercicios</p>
+                <div class="input-row"><button id="learning-next" type="button" class="secondary">Otro ejercicio</button><button id="learning-read" type="button" class="text-button">Escuchar ejercicio</button></div>
+              </article>
             </div>
           </section>
           <section id="view-deletreo" class="view" hidden>

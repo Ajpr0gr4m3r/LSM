@@ -20,6 +20,13 @@ variante a la regla.
 """
 from sign_languages import language_info, labels_for, register_label
 
+BASIC_DIALOGUE = [
+    '¿De dónde eres?', 'Soy de México', '¿Podemos hablar?', '¿Tienes un momento?',
+    '¿Me entiendes?', 'Entiendo', 'No sé lengua de señas', 'Gracias por tu ayuda',
+    '¿Puedes escribirlo?', '¿Quieres agua?', 'Quiero agua', 'Estoy cansado',
+    'Necesito descansar', 'Todo bien', '¿Dónde está la salida?', 'Hasta pronto',
+]
+
 # ── Palabras y frases por categoría ─────────────────────────────────────────
 # Cada categoría: id estable, título visible y entradas (texto de salida).
 CATEGORIES = [
@@ -54,7 +61,7 @@ CATEGORIES = [
         'Sí', 'No', 'Tal vez', 'No sé', 'Más', 'Menos', 'Mucho', 'Poco', 'Otra vez', 'También',
         'Pero', 'Con', 'Sin', 'Igual', 'Diferente', 'Listo']},
     {'id': 'numeros', 'title': 'Números', 'kind': 'palabra', 'entries': [
-        'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez']},
+        'Cero', 'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez']},
     {'id': 'emergencias', 'title': 'Emergencias', 'kind': 'palabra', 'entries': [
         'Ayuda', 'Emergencia', 'Policía', 'Ambulancia', 'Incendio', 'Peligro', 'Accidente']},
     {'id': 'frases', 'title': 'Frases completas', 'kind': 'frase', 'entries': [
@@ -88,6 +95,10 @@ PHRASE_CATEGORIES = [
     {'id': 'despedidas', 'title': 'Despedidas', 'kind': 'frase', 'entries': [
         'Adiós', 'Hasta luego', 'Nos vemos mañana', 'Que tengas buen día', 'Cuídate']},
 ]
+
+# New labels remain explicitly untrained until real recordings are collected.
+CATEGORIES.append({'id': 'dialogo_basico', 'title': 'Más conversación básica', 'kind': 'frase', 'entries': BASIC_DIALOGUE})
+PHRASE_CATEGORIES.append({'id': 'dialogo_basico', 'title': 'Más conversación básica', 'kind': 'frase', 'entries': BASIC_DIALOGUE})
 
 # ── Frases compuestas: secuencia de señas (orden LSM) → español escrito ──────
 # Se prueba primero la secuencia más larga. Pon variantes de orden habituales.

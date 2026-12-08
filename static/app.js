@@ -751,6 +751,7 @@ async function startCamera() {
 }
 // Cancela cuentas atrás y tandas, apaga pistas y libera la sesión de cámara remota.
 async function stopCamera() {
+  if (typeof resetAccessibleSpeech === 'function') resetAccessibleSpeech();
   const consentDialog = $('camera-consent-dialog');
   if (consentDialog.open) consentDialog.close();
   if (typeof resetSpellingPause === 'function') resetSpellingPause();
@@ -942,6 +943,7 @@ function showPrediction(result) {
     return;
   }
   if (result.phase === 'tracking-gap') return;
+  if (typeof handleAccessibleSpeech === 'function') handleAccessibleSpeech(result);
   const trial = $('expected-label').value;
   if (trial && !result.inference_skipped && (result.rejection_code || result.candidate)) {
     const proposed = result.alternatives?.[0]?.text || result.candidate?.text || '—';
@@ -996,7 +998,7 @@ function showPrediction(result) {
     $('speak').disabled = !('speechSynthesis' in window);
     // En conversación continua la voz lee la frase completa al cerrarla (configurable).
     const speakEachSign = typeof transcriptSpeaksEachSign !== 'function' || transcriptSpeaksEachSign();
-    if ('speechSynthesis' in window && speakEachSign) speak();
+    if ('speechSynthesis' in window && speakEachSign && typeof handleAccessibleSpeech !== 'function') speak();
     if (typeof transcriptAddSign === 'function') transcriptAddSign(result.confirmed, result.confirmed_confidence ?? result.confidence);
     else if (typeof publishRecognizedSign === 'function') void publishRecognizedSign(result.confirmed.text, result.confirmed_confidence ?? result.confidence);
     renderHistory();

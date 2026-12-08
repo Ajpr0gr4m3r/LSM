@@ -2763,3 +2763,18 @@ html[data-reduce-motion="true"] *::after { transition:none !important; }
   color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .7); pointer-events: none; }
 .synthetic-recorder-live { position: absolute; top: 10px; left: 10px; background: #c0392b; color: #fff;
   font-size: 11px; padding: 3px 8px; letter-spacing: .08em; }
+/* Translation and primary arithmetic reuse the studio's existing surfaces. */
+.mode-tabs { display:flex; gap:.75rem; margin:0 0 1.5rem; flex-wrap:wrap; }
+.translator-voice { max-width:58rem; margin:auto; }
+.translator-voice textarea { width:100%; box-sizing:border-box; margin:.5rem 0 1rem; resize:vertical; }
+#translator-video { display:block; width:100%; max-height:28rem; margin-top:1.25rem; background:#10151c; border-radius:8px; }
+#translator-video[hidden] { display:none; }
+.learning-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
+.learning-grid .card { min-width:0; }
+.number-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.5rem; margin:1rem 0; }
+.number-tile { display:flex; flex-direction:column; align-items:center; gap:.3rem; padding:.75rem .25rem; }
+.number-tile strong { font-size:1.6rem; }
+.number-tile span { font-size:.8rem; }
+.learning-grid .math-question { color:var(--ink); font-weight:600; font-size:clamp(2rem,5vw,3.5rem); margin:1.5rem 0; font-variant-numeric:tabular-nums; }
+.learning-video iframe { width:100%; aspect-ratio:16/9; border:0; margin-top:1rem; }
+@media (max-width:760px) { .learning-grid { grid-template-columns:1fr; } .mode-tabs>button { flex:1; } }

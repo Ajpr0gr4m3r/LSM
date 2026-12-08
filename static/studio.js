@@ -58,6 +58,8 @@ const ADMIN_VIEWS = new Set(['dataset', 'training', 'deletreo', 'synthetic']);
 const headings = {
   home: ['ESTUDIO', 'Resumen del estudio', 'Estado del modelo activo.'],
   recognition: ['CÁMARA', 'Probar modelo', 'Realiza una seña del vocabulario entrenado.'],
+  translator: ['COMUNICACIÓN', 'Traductor', 'Seña a voz y voz a seña con demostraciones disponibles.'],
+  learning: ['APRENDER', 'Aprendizaje', 'Números en LSM, sumas y restas a tu ritmo.'],
   conversation: ['COMUNICACIÓN', 'Sala de conversación', 'Intercambia mensajes escritos y señas desde dos dispositivos.'],
   deletreo: ['EXPERIMENTAL', 'Deletreo', 'Combina letras confirmadas para escribir palabras en español.'],
   dataset: ['EJEMPLOS', 'Dataset', 'Graba, nombra y revisa las tomas de cada seña.'],
@@ -68,6 +70,8 @@ const headings = {
 const labelsByView = {
   home: 'Inicio',
   recognition: 'Probar modelo',
+  translator: 'Traductor',
+  learning: 'Aprendizaje',
   conversation: 'Conversación',
   deletreo: 'Deletreo',
   dataset: 'Dataset',
@@ -137,6 +141,7 @@ async function navigateStudio(view) {
   }
   window.scrollTo({ top: 0, behavior: 'auto' });
   currentView = view;
+  document.dispatchEvent(new CustomEvent('sena:navigate', {detail: {view}}));
   document.documentElement.classList.toggle("home-edition", view === "home");
   mode = view === 'dataset' ? 'train' : 'test';
   const [eyebrow, title, subtitle] = headings[view];
@@ -148,15 +153,16 @@ async function navigateStudio(view) {
   for (const button of document.querySelectorAll('.main-nav [data-view]'))
     button.setAttribute('aria-current', String(button.dataset.view === view));
   $('camera-workspace').hidden = false;
-  const cameraHost = {dataset: 'dataset-camera', deletreo: 'spelling-camera'};
+  const cameraHost = {dataset: 'dataset-camera', deletreo: 'spelling-camera', translator: 'translator-camera'};
   $(cameraHost[view] || 'recognition-camera').append($('camera-workspace'));
+  $(view === 'translator' ? 'translator-results' : 'recognition-results').append($('test-results'));
   if (view === 'deletreo') {
     $('snapshot-mode').checked = false;
     $('spelling-status').textContent = 'Activa la cámara para empezar.';
     renderSpelling();
   }
   $('capture-controls').hidden = view !== 'dataset';
-  $('test-controls').hidden = view !== 'recognition';
+  $('test-controls').hidden = !['recognition', 'translator'].includes(view);
   $('test-results').hidden = false;
   $('training-results').hidden = false;
   $('alphabet-panel').hidden = false;
@@ -167,6 +173,8 @@ async function navigateStudio(view) {
   if (state) render();
   if (view === 'training' && state) await loadVersions();
   if (view === 'synthetic' && typeof syntheticOpen === 'function') syntheticOpen();
+  if (view === 'translator' && typeof translatorOpen === 'function') void translatorOpen();
+  if (view === 'learning' && typeof learningOpen === 'function') learningOpen();
 }
 const spellingWords = [
   'HOLA', 'ADIÓS', 'GRACIAS', 'SÍ', 'NO', 'BIEN', 'AGUA', 'COMIDA', 'AYUDA',

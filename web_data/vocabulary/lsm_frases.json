@@ -233,5 +233,85 @@
     "id": "custom_a0efdab48a0d4003b9b3c6ed0c8a92d8",
     "text": "Mal",
     "meaning": "Mal"
+  },
+  {
+    "id": "custom_de852309fce8434eaec90ca9519b62a9",
+    "text": "¿De dónde eres?",
+    "meaning": "¿De dónde eres?"
+  },
+  {
+    "id": "custom_aff9b57495244e50ada973cb604f950f",
+    "text": "Soy de México",
+    "meaning": "Soy de México"
+  },
+  {
+    "id": "custom_fb9ddcd694764e47beb2b1bd5e26b4fc",
+    "text": "¿Podemos hablar?",
+    "meaning": "¿Podemos hablar?"
+  },
+  {
+    "id": "custom_4c54846aa2c3472bb92ff0f566babfa3",
+    "text": "¿Tienes un momento?",
+    "meaning": "¿Tienes un momento?"
+  },
+  {
+    "id": "custom_1470359197f8438fb0756596cebab519",
+    "text": "¿Me entiendes?",
+    "meaning": "¿Me entiendes?"
+  },
+  {
+    "id": "custom_968db3fc5a184f9e8d3ed5047b332187",
+    "text": "Entiendo",
+    "meaning": "Entiendo"
+  },
+  {
+    "id": "custom_97fc57edea0c4db9a867c4c8723aa9d2",
+    "text": "No sé lengua de señas",
+    "meaning": "No sé lengua de señas"
+  },
+  {
+    "id": "custom_f3623fa53f224807b1af27aa9511e95c",
+    "text": "Gracias por tu ayuda",
+    "meaning": "Gracias por tu ayuda"
+  },
+  {
+    "id": "custom_a86eae3694a04d7f8a01627420215800",
+    "text": "¿Puedes escribirlo?",
+    "meaning": "¿Puedes escribirlo?"
+  },
+  {
+    "id": "custom_c955dcbd5a874948aa1666b0262ff78d",
+    "text": "¿Quieres agua?",
+    "meaning": "¿Quieres agua?"
+  },
+  {
+    "id": "custom_b2f8cf4868754393b8d34a9fcfe1d0ab",
+    "text": "Quiero agua",
+    "meaning": "Quiero agua"
+  },
+  {
+    "id": "custom_6a53890cdfbc455caff4f3fec4ae0981",
+    "text": "Estoy cansado",
+    "meaning": "Estoy cansado"
+  },
+  {
+    "id": "custom_43770b29579b40cdb4dfd48170c4d340",
+    "text": "Necesito descansar",
+    "meaning": "Necesito descansar"
+  },
+  {
+    "id": "custom_3ce41640d5e3495c823633bdaef8ef66",
+    "text": "Todo bien",
+    "meaning": "Todo bien"
+  },
+  {
+    "id": "custom_109f694e232f41bbb1413d9b660b02cf",
+    "text": "¿Dónde está la salida?",
+    "meaning": "¿Dónde está la salida?"
+  },
+  {
+    "id": "custom_e53f99e2c898403d953e15ce530f3037",
+    "text": "Hasta pronto",
+    "meaning": "Hasta pronto"
   }
 ]

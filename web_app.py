@@ -1517,11 +1517,44 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Set-Cookie', self.session_cookie)
             self.session_cookie = None
         self.send_header('Referrer-Policy', 'no-referrer')
-        self.send_header('Permissions-Policy', 'camera=(self), microphone=()')
+        self.send_header('Permissions-Policy', 'camera=(self), microphone=(self)')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(data)
+
+    def send_public_video(self, path):
+        """Range streaming for an allowlisted public demonstration only."""
+        size = path.stat().st_size
+        start, end, status = 0, size-1, 200
+        requested = self.headers.get('Range')
+        if requested:
+            import re
+            match = re.fullmatch(r'bytes=(\d*)-(\d*)', requested)
+            if not match or not any(match.groups()):
+                return self.send_data(416, {'error': 'Rango no válido.'})
+            if match[1]:
+                start = int(match[1]); end = min(int(match[2]) if match[2] else end, end)
+            else:
+                start = max(0, size-int(match[2]))
+            if start > end or start >= size:
+                self.send_response(416); self.send_header('Content-Range', f'bytes */{size}')
+                self.send_header('Content-Length', '0'); self.end_headers(); return
+            status = 206
+        self.send_response(status)
+        self.send_header('Content-Type', 'video/mp4')
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Length', str(end-start+1))
+        self.send_header('Cache-Control', 'private, max-age=3600')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        if status == 206: self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+        self.end_headers()
+        with path.open('rb') as stream:
+            stream.seek(start); remaining = end-start+1
+            while remaining:
+                chunk = stream.read(min(65536, remaining))
+                if not chunk: break
+                self.wfile.write(chunk); remaining -= len(chunk)
 
     def reject_post_access(self, route, status, code, message):
         if route == '/api/session':
@@ -1566,6 +1599,12 @@ class Handler(BaseHTTPRequestHandler):
         if route == '/api/state':
             with RUNTIME.lock:
                 return self.send_data(200, team_access.shared_state(RUNTIME, auth['user'], auth['csrf']))
+        if route.startswith('/api/translator/media/'):
+            from sign_media import resolve_media
+            try:
+                return self.send_public_video(resolve_media(route.rsplit('/', 1)[-1]))
+            except (ValueError, OSError):
+                return self.send_data(404, {'error': 'Video no disponible.'})
         files = {'/': ('index.html', 'text/html; charset=utf-8'),
                  '/static/speech.js': ('speech.js', 'text/javascript; charset=utf-8'),
                  '/static/accounts.js': ('accounts.js', 'text/javascript; charset=utf-8'),
@@ -1577,6 +1616,8 @@ class Handler(BaseHTTPRequestHandler):
                  '/static/transcript.js': ('transcript.js', 'text/javascript; charset=utf-8'),
                  '/static/synthetic.js': ('synthetic.js', 'text/javascript; charset=utf-8'),
                  '/static/continuous.js': ('continuous.js', 'text/javascript; charset=utf-8'),
+                 '/static/translator.js': ('translator.js', 'text/javascript; charset=utf-8'),
+                 '/static/learning.js': ('learning.js', 'text/javascript; charset=utf-8'),
                  '/static/app.js': ('app.js', 'text/javascript; charset=utf-8'),
                  '/static/styles.css': ('styles.css', 'text/css; charset=utf-8')}
         if route.startswith('/static/vendor/'):
@@ -1633,7 +1674,13 @@ class Handler(BaseHTTPRequestHandler):
             route = urlsplit(self.path).path
             if route.startswith('/api/auth/'):
                 return self.send_data(200, team_access.auth_post(self, route, payload, ACCOUNTS, RUNTIME, auth))
-            if (route not in ('/api/admin/unlock', '/api/admin/lock', '/api/close')
+            if route == '/api/translator/catalog':
+                # Public references need no model or camera lock. Building this
+                # lazy index must not freeze recognition for another visitor.
+                team_access.authorize(RUNTIME, auth['user'], route, payload)
+                from sign_media import public_catalog
+                return self.send_data(200, public_catalog())
+            if (route not in ('/api/admin/unlock', '/api/admin/lock', '/api/close', '/api/translator/catalog')
                     and not RUNTIME.startup_models_ready.wait(timeout=10)):
                 return self.send_data(503, {'error': 'El modelo aún se está preparando. Inténtalo en unos segundos.',
                                             'code': 'model_preparing'})
