@@ -43,6 +43,9 @@ RECENT_VOTES = int(os.environ.get('SENA_RECENT_VOTES', '0'))
 # CPU lenta), contar 30 cuadros cubría hasta 9 s y tardaba lo mismo en llenarse.
 # Ahora la ventana siempre cubre el mismo tiempo, remuestreada a 10 fps.
 TIMED_WINDOW = os.environ.get('SENA_TIMED_WINDOW', '1') != '0'
+# Por debajo de esto los cuadros están demasiado separados para reconstruir
+# el movimiento de una toma; se graba como antes (contando cuadros) y se avisa.
+MIN_CAPTURE_FPS = 3.
 
 
 def timed_history(frames, times, step):
@@ -1084,25 +1087,59 @@ class Runtime:
                     raise ValueError('No se pudo iniciar una toma válida. Revisa la luz y el encuadre y vuelve a grabar.')
                 return output
             output['phase'] = 'capturing'
-            capture['seen'] = capture.get('seen', 0) + 1
-            if (capture['seen'] - 1) % session.stride:
-                # Perfil de frases: este fotograma solo marca el paso del tiempo.
+            if TIMED_WINDOW:
+                # La toma cubre siempre el mismo tiempo (3 s; 6 s en frases),
+                # remuestreada a 10 fps. Antes contaba cuadros: en una computadora
+                # lenta una toma de 3 s duraba 6–10 s y el movimiento quedaba
+                # guardado a otra velocidad que el resto, lo que confunde al
+                # modelo justo en las señas con movimiento y en las frases.
+                step = session.stride / CAPTURE_FPS
+                capture.setdefault('times', []).append(now)
+                capture['quality_bad'] = capture.get('quality_bad', 0) + int(not quality['usable'])
+                capture['points'].append(points)
+                capture['hands'] += int(hands)
+                received = len(capture['points'])
+                span = capture['times'][-1] - capture['times'][0]
+                fps = (received - 1) / span if span > 0 else None
+                sparse = fps is not None and fps < MIN_CAPTURE_FPS
+                if sparse:
+                    # Demasiado pocos cuadros para reconstruir el movimiento:
+                    # se conserva el conteo de cuadros y se avisa.
+                    output['captured'] = len(capture['points'][::session.stride])
+                else:
+                    output['captured'] = min(int(span / step + 1e-6) + 1, SEQUENCE_LENGTH)
+                if output['captured'] < SEQUENCE_LENGTH:
+                    return output
+                if sparse:
+                    sequence = capture['points'][::session.stride][:SEQUENCE_LENGTH]
+                    output['capture_warning'] = (f'La computadora procesó solo {fps:.1f} cuadros por segundo; '
+                                                 'esta toma puede quedar más lenta que las demás.')
+                else:
+                    sequence = timed_history(capture['points'], capture['times'], step)[-SEQUENCE_LENGTH:]
+                provenance = {**(session.provenance or {}), 'capture_fps': round(fps, 2) if fps else None}
+            else:
+                capture['seen'] = capture.get('seen', 0) + 1
+                if (capture['seen'] - 1) % session.stride:
+                    # Perfil de frases: este fotograma solo marca el paso del tiempo.
+                    output['captured'] = len(capture['points'])
+                    return output
+                capture['quality_bad'] = capture.get('quality_bad', 0) + int(not quality['usable'])
+                capture['points'].append(points)
+                capture['hands'] += int(hands)
                 output['captured'] = len(capture['points'])
-                return output
-            capture['quality_bad'] = capture.get('quality_bad', 0) + int(not quality['usable'])
-            capture['points'].append(points)
-            capture['hands'] += int(hands)
-            output['captured'] = len(capture['points'])
-            if len(capture['points']) == SEQUENCE_LENGTH:
-                session.capture = None
-                if capture['hands'] < SEQUENCE_LENGTH * .8:
-                    raise ValueError('Las manos no fueron visibles en suficientes fotogramas. Repite la seña.')
-                if session.quality_gate and capture['quality_bad'] > SEQUENCE_LENGTH * .2:
-                    raise ValueError('La toma perdió calidad o parte de las manos. Repite con buena luz y los dedos dentro del encuadre.')
-                if session.quality_gate and sequence_quality(capture['points'])['boundary_warning']:
-                    output['capture_warning'] = 'La toma terminó con movimiento. Revisa que la seña esté completa antes de integrarla.'
-                output['draft_id'] = save_draft(session.language, capture['points'], session.provenance)
-                session.reset()
+                if len(capture['points']) < SEQUENCE_LENGTH:
+                    return output
+                received, sequence, provenance = SEQUENCE_LENGTH, capture['points'], session.provenance
+            session.capture = None
+            if capture['hands'] < received * .8:
+                raise ValueError('Las manos no fueron visibles en suficientes fotogramas. Repite la seña.')
+            if session.quality_gate and capture['quality_bad'] > received * .2:
+                raise ValueError('La toma perdió calidad o parte de las manos. Repite con buena luz y los dedos dentro del encuadre.')
+            if session.quality_gate and sequence_quality(sequence)['boundary_warning']:
+                output['capture_warning'] = ' '.join(filter(None, [output.get('capture_warning'),
+                    'La toma terminó con movimiento. Revisa que la seña esté completa antes de integrarla.']))
+            output['draft_id'] = save_draft(session.language, sequence, provenance)
+            session.reset()
             return output
         if payload.get('mode') != 'test':
             return output
@@ -1338,14 +1375,13 @@ def synthetic_route(route, payload):
     if route == '/api/synthetic/dataset-options':
         from synthetic_seeds import seed_options
         bundle = model_metadata(language)
-        return {'options': seed_options(bundle[1]) if bundle else []}
+        return {'options': seed_options(bundle[1] if bundle else None, language)}
     if route == '/api/synthetic/dataset-source':
         if RUNTIME.training():
             raise ValueError('Espera a que termine el entrenamiento.')
-        bundle = RUNTIME.load_model(language)
-        if not bundle:
-            raise ValueError('Entrena y activa un modelo antes de elegir una toma validada.')
-        return STUDIO.add_dataset_source(language, payload.get('label_id'), bundle)
+        # Sin modelo activo también se puede: las señas con suficientes tomas
+        # reales usan su toma más representativa.
+        return STUDIO.add_dataset_source(language, payload.get('label_id'), RUNTIME.load_model(language))
     if route == '/api/synthetic/source':
         return STUDIO.add_source(language, payload.get('name'), payload.get('type'), payload.get('data'),
                                  payload.get('mirror', True), payload.get('frames'), payload.get('lighting', False))

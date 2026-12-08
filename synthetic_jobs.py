@@ -77,11 +77,12 @@ class SyntheticStudio:
         return self.public_source(self.sources[source_id])
 
     def add_dataset_source(self, language, label_id, bundle):
-        from synthetic_seeds import seed_options
+        from synthetic_seeds import SEED_MIN_SAMPLES, seed_options
         language_info(language)
-        if label_id not in {row['id'] for row in seed_options(bundle[1])}:
-            raise ValueError('Elige una seña del modelo activo.')
-        label = next(row for row in bundle[1]['labels'] if row['id'] == label_id)
+        options = {row['id']: row for row in seed_options(bundle[1] if bundle else None, language)}
+        if label_id not in options:
+            raise ValueError(f'Elige una seña del modelo activo o con al menos {SEED_MIN_SAMPLES} tomas reales.')
+        label = options[label_id]
         with self.lock:
             if sum(s['language'] == language for s in self.sources.values()) >= MAX_SOURCES:
                 raise ValueError('Quita un original antes de añadir otra toma.')
@@ -102,6 +103,7 @@ class SyntheticStudio:
             hands_present = [np.any(sequence[:, region] != 0, axis=1) for region in generator.HANDS]
             source.update(state='ready', sequence=sequence, digest=digest(sequence),
                           static=False, confidence=confidence, name=source['label_text'] + ' · mejor toma disponible',
+                          representative=not any(r['id'] == source['label_id'] for r in (bundle[1]['labels'] if bundle else [])),
                           frames_read=len(sequence), frames_with_hands=int(np.logical_or(*hands_present).sum()),
                           hands=[bool(np.any(sequence[:, region])) for region in generator.HANDS],
                           preview=_compact_frames(sequence), motion=generator.motion_extent(sequence),
@@ -159,7 +161,8 @@ class SyntheticStudio:
     @staticmethod
     def public_source(source):
         keys = ('id', 'name', 'kind', 'state', 'progress', 'warnings', 'error', 'static', 'hands',
-                'frames_read', 'frames_with_hands', 'preview', 'motion', 'confidence', 'label_text', 'lighting_profiles')
+                'frames_read', 'frames_with_hands', 'preview', 'motion', 'confidence', 'label_text', 'lighting_profiles',
+                'representative')
         return {k: source.get(k) for k in keys}
 
     def remove_source(self, source_id):

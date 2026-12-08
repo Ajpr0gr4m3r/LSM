@@ -111,10 +111,11 @@ async function syntheticLoadDatasetOptions() {
     if (selectedLanguage !== syntheticLanguage()) return;
     syntheticDatasetOptions = data.options;
     select.replaceChildren(makeOption('', 'Elige una seña · mayor validación primero'),
-      ...data.options.map(row => makeOption(row.id, row.text)));
+      ...data.options.map(row => makeOption(row.id, row.in_model === false
+        ? `${row.text} · ${row.samples} tomas · aún no en el modelo` : row.text)));
     $('synthetic-dataset-info').textContent = data.options.length
       ? 'Elige una seña para ver sus resultados de validación.'
-      : 'No hay un modelo activo con señas disponibles. Entrena un modelo primero.';
+      : 'Aún no hay señas disponibles: graba al menos 40 tomas de una seña o entrena un modelo.';
   } catch (error) {
     select.replaceChildren(makeOption('', 'No se pudieron consultar las señas'));
     $('synthetic-dataset-info').textContent = error.message;
@@ -123,9 +124,10 @@ async function syntheticLoadDatasetOptions() {
 $('synthetic-dataset-label').addEventListener('change', () => {
   const row = syntheticDatasetOptions.find(item => item.id === $('synthetic-dataset-label').value);
   $('synthetic-dataset-add').disabled = !row;
-  $('synthetic-dataset-info').textContent = row
-    ? `${row.precision == null ? "Sin dato" : Math.round(row.precision * 100) + " %"} de precisión de validación · ${row.accepted} aceptadas · ${row.support} ejemplos de validación.`
-    : 'Elige una seña para ver sus resultados de validación.';
+  $('synthetic-dataset-info').textContent = !row ? 'Elige una seña para ver sus resultados de validación.'
+    : row.in_model === false
+      ? `${row.samples} tomas reales · aún no está en el modelo: se usará su toma más representativa.`
+      : `${row.precision == null ? "Sin dato" : Math.round(row.precision * 100) + " %"} de precisión de validación · ${row.accepted} aceptadas · ${row.support} ejemplos de validación.`;
 });
 $('synthetic-dataset-add').addEventListener('click', async () => {
   const row = syntheticDatasetOptions.find(item => item.id === $('synthetic-dataset-label').value);
@@ -148,7 +150,9 @@ function sourceDescription(source) {
   if (source.kind === 'dataset') {
     if (source.state === 'processing') return 'Buscando la toma con mayor puntuación…';
     if (source.state === 'error') return source.error;
-    return `Dataset real · mejor puntuación disponible ${Math.round(source.confidence * 100)} %`;
+    return source.representative
+      ? 'Dataset real · toma más representativa de la seña'
+      : `Dataset real · mejor puntuación disponible ${Math.round(source.confidence * 100)} %`;
   }
   if (source.state === 'processing') return source.kind !== 'image'
     ? `Procesando video… ${Math.round((source.progress || 0) * 100)} %` : 'Detectando manos…';
