@@ -44,6 +44,28 @@ def camera(stream, fps):
     return [(t, stream[min(int(t * 10 + 1e-6), len(stream) - 1)]) for t in times]
 
 
+def natural(points, speed=1., dropout=0., seed=0):
+    """La seña como la haría alguien a velocidad natural: 1 s con las manos
+    abajo, la toma ``speed`` veces más rápida y, opcionalmente, ráfagas de
+    cuadros donde MediaPipe pierde la mano (desenfoque al moverla rápido)."""
+    points = np.asarray(points, dtype=np.float32)
+    count = max(8, int(round(len(points) / speed)))
+    positions = np.linspace(0, len(points) - 1, count)
+    fast = points[np.round(positions).astype(int)].copy()
+    if dropout:
+        rng = np.random.default_rng(seed)
+        index = 0
+        while index < len(fast):
+            if rng.random() < dropout / 3:
+                width = int(rng.integers(2, 6))
+                fast[index:index + width, 366:492] = 0
+                index += width
+            index += 1
+    rest = np.repeat(points[:1], 10, 0).copy()
+    rest[:, 366:492] = 0
+    return list(rest) + list(fast), len(rest) / 10.
+
+
 def run(runtime, session_class, language, stream, fps=10.):
     session = session_class(language)
     rows = []
@@ -72,7 +94,7 @@ def summarize(data):
     for take in held:
         confirmed = [(w['t'], w['confirmed']) for w in take['windows'] if w and w['confirmed']]
         if confirmed and confirmed[0][1] == take['labels'][0]:
-            good += 1; delays.append(confirmed[0][0])
+            good += 1; delays.append(confirmed[0][0] - take.get('offset', 0.))
         elif confirmed:
             bad += 1
     reached = false = 0
@@ -104,6 +126,8 @@ def main():
     parser.add_argument('--version', help='Versión a evaluar (por defecto, la activa)')
     parser.add_argument('--fps', type=float, default=10., help='Cuadros por segundo que procesa la computadora')
     parser.add_argument('--hold', type=float, default=2.5, help='Segundos que se sostiene la postura final')
+    parser.add_argument('--speed', type=float, default=0., help='Simula señar N veces más rápido, partiendo con las manos abajo')
+    parser.add_argument('--dropout', type=float, default=0., help='Fracción aproximada de cuadros donde se pierde la mano')
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
 
@@ -113,21 +137,27 @@ def main():
     from studio_services import model_dir
     runtime = web_app.RUNTIME
     manifest = model_dir(args.language) / 'current.json'
-    original = manifest.read_text()
+    version = args.version or json.loads(manifest.read_text(encoding='utf-8'))['version']
     if args.version:
-        manifest.write_text(json.dumps({**json.loads(original), 'version': args.version}))
-    try:
-        bundle = runtime.load_model(args.language)
-    finally:
-        manifest.write_text(original)
+        # Se carga la versión pedida en memoria; el modelo activo (current.json)
+        # nunca se modifica, así que pueden correr varias evaluaciones a la vez.
+        def pinned(language, **_):
+            path = model_dir(language) / args.version
+            return path, json.loads((path / 'metadata.json').read_text(encoding='utf-8'))
+        web_app.model_metadata = pinned
+    bundle = runtime.load_model(args.language)
     runtime.load_model = lambda language: bundle
     _, metadata = bundle
     rows = load_split(metadata, args.split, args.language, args.limit)
     takes = []
     for number, (label, points) in enumerate(rows):
-        takes.append({'kind': 'sostenida', 'labels': [label['id']], 'boundaries': [0],
+        offset = 0.
+        stream = list(points)
+        if args.speed or args.dropout:
+            stream, offset = natural(points, args.speed or 1., args.dropout, seed=number)
+        takes.append({'kind': 'sostenida', 'labels': [label['id']], 'boundaries': [0], 'offset': offset,
                       'windows': run(runtime, web_app.Session, args.language,
-                                     list(points) + hold(points, int(args.hold * 10)), args.fps)})
+                                     stream + hold(points, int(args.hold * 10)), args.fps)})
         if number % 25 == 0:
             print(f'{number}/{len(rows)} tomas', flush=True)
     rng = random.Random(7)
@@ -138,7 +168,7 @@ def main():
         stream = list(pa) + hold(pa, 10) + list(pb) + hold(pb, int(args.hold * 10))
         takes.append({'kind': 'transicion', 'labels': [a['id'], b['id']], 'boundaries': [0, len(pa) + 10],
                       'windows': run(runtime, web_app.Session, args.language, stream, args.fps)})
-    data = {'version': metadata.get('version'), 'split': args.split, 'fps': args.fps,
+    data = {'version': version, 'split': args.split, 'fps': args.fps, 'speed': args.speed, 'dropout': args.dropout,
                      'labels': [l['id'] for l in metadata['labels']],
             'texts': {l['id']: l['text'] for l in metadata['labels']}, 'takes': takes}
     with open(args.out, 'wb') as handle:

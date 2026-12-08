@@ -65,8 +65,9 @@ class FrameTimingTests(unittest.TestCase):
         self.assertEqual(session.update_recognition_tracking(True, True, 10.4), 'observing')
         self.assertEqual(len(session.frames), 2)
 
+        # Más de HAND_GAP_SECONDS (1 s) sin mano borra la ventana; antes bastaban 0.55 s.
         session.update_recognition_tracking(False, False, 11)
-        session.update_recognition_tracking(True, True, 11.6)
+        session.update_recognition_tracking(True, True, 12.1)
         self.assertFalse(session.frames)
         self.assertIsNone(session.stable_label)
         self.assertEqual(session.stable_count, 0)

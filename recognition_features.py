@@ -173,8 +173,26 @@ def hand_descriptor(points, contrastive=False, descriptor_version=None):
 
 
 # Promedia las distancias a las referencias más próximas para reducir el efecto de una sola muestra.
+_REFERENCE_ARRAYS = {}
+
+
+def _reference_array(references):
+    """Las referencias llegan como listas del metadata.json; convertirlas en cada
+    comparación costaba ~50 ms por ventana. Se convierten una sola vez."""
+    if isinstance(references, np.ndarray):
+        return references
+    key = id(references)
+    cached = _REFERENCE_ARRAYS.get(key)
+    if cached is None or cached[0] is not references:
+        if len(_REFERENCE_ARRAYS) > 20000:
+            _REFERENCE_ARRAYS.clear()
+        cached = (references, np.asarray(references, dtype=np.float64))
+        _REFERENCE_ARRAYS[key] = cached
+    return cached[1]
+
+
 def nearest_distance(descriptor, references):
-    distances = np.sqrt(np.mean((np.asarray(references) - descriptor) ** 2, axis=1))
+    distances = np.sqrt(np.mean((_reference_array(references) - descriptor) ** 2, axis=1))
     return float(np.mean(np.sort(distances)[:min(3, len(distances))]))
 
 

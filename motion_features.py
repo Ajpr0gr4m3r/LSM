@@ -111,6 +111,34 @@ def augment_timing(points, targets):
     return np.concatenate(outputs),np.concatenate([targets]*3)
 
 
+# Señas hechas más rápido: la persona real no ocupa los 3 s de la toma.
+def augment_speed(points, targets, seed=42, low=.45, high=.72):
+    """Una variante por toma, comprimida en el tiempo (1.4–2.2× más rápida) y
+    colocada al final de la ventana: así se ve la ventana justo cuando alguien
+    termina una seña a velocidad natural. El inicio se rellena sosteniendo la
+    postura inicial y al final hay 0–3 cuadros quietos. Nunca invierte el
+    recorrido ni mezcla tomas; una mano ausente sigue ausente.
+    """
+    from recognition_features import regions
+    rng = np.random.default_rng(seed)
+    varied = np.empty_like(points)
+    for i, sequence in enumerate(points):
+        length = len(sequence)
+        count = max(8, int(round(length * rng.uniform(low, high))))
+        hold = int(rng.integers(0, 4))
+        positions = np.linspace(0, length - 1, count)
+        low_i = np.floor(positions).astype(int); high_i = np.ceil(positions).astype(int)
+        alpha = (positions - low_i)[:, None]
+        fast = sequence[low_i] * (1 - alpha) + sequence[high_i] * alpha
+        for original, region in zip(regions(sequence), regions(fast)):
+            present = np.any(original[..., :3] != 0, axis=-1)
+            valid = present[low_i] & present[high_i]
+            region[..., :3] = np.where(valid[..., None], region[..., :3], 0)
+        front = length - count - hold
+        varied[i] = np.concatenate([np.repeat(fast[:1], max(front, 0), 0), fast, np.repeat(fast[-1:], hold, 0)])[-length:]
+    return varied, targets.copy()
+
+
 # Comprueba el filtro temporal con variantes congeladas, invertidas o recortadas; no mide precisión global.
 def motion_challenges(points, targets, profile, guard, labels):
     """Synthetic trajectory checks on held-out recordings, not unknown-sign FAR.

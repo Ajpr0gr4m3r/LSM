@@ -16,7 +16,7 @@ from recognition_features import (prepare_sequence, augment_training, augment_vi
                                   fit_temporal_guard, temporal_guard_accept, calibrate_decision)
 from dataset_tools import TRAIN_SUPPORT_TARGET, training_provenance, grouped_split, persistent_split
 from posture_vote import apply_vote, fit_vote, load_vote
-from motion_features import fit_motion_profile, augment_timing, motion_challenges
+from motion_features import fit_motion_profile, augment_timing, augment_speed, motion_challenges
 from validation_protocol import calibration_split, validation_support
 from recognition_decision import batch_evidence, calibrate_joint_policy, policy_allowed, rejection_report, decision_details
 from recognition_features import ADAPTIVE_PREPROCESSING, CHEST_PREPROCESSING, DISCRIMINATIVE_PREPROCESSING, augment_articulation, augment_robust
@@ -86,6 +86,10 @@ def write_json(path, payload):
     temp = path.with_suffix('.tmp')
     temp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
     os.replace(temp, path)
+
+
+# Variantes de seña rápida (ver motion_features.augment_speed).
+SPEED_AUGMENT = os.environ.get('SENA_SPEED_AUGMENT', '1') != '0'
 
 
 # Tamaño de lote para estrategias de lotes simples (configurable para medir).
@@ -217,6 +221,15 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             status['message'] = (f'Preparando variantes de entrenamiento: {round(done / len(view_points) * 100)} % '
                                  f'({sum(len(p) for p in parts_x):,} listas).')
             write_json(progress_path, status)
+        if SPEED_AUGMENT:
+            # Una variante rápida por toma original (no por cada punto de vista):
+            # suficiente para aprender señas más veloces sin disparar la memoria.
+            for start in range(0, len(train), 400):
+                fast_points, fast_y = augment_speed(raw[train][start:start + 400], onehot[train][start:start + 400],
+                                                    seed=start)
+                parts_x.append(np.stack([prepare_sequence(sequence, preprocessing) for sequence in fast_points]).astype(np.float32))
+                parts_y.append(np.asarray(fast_y, dtype=np.float32))
+                del fast_points, fast_y
         X_fit = np.concatenate(parts_x) if len(parts_x) > 1 else parts_x[0]
         y_fit = np.concatenate(parts_y) if len(parts_y) > 1 else parts_y[0]
         del parts_x, parts_y
@@ -444,7 +457,8 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             'test_accuracy': float(np.mean(pred == y[test])), 'report': report,
             'preprocessing': preprocessing, 'architecture': 'compact-bilstm-articulation-v6',
             'training_recovery':recovery, 'strategy': strategy, 'synthetic': synthetic_summary,
-            'training_seconds': round(time.time() - training_started), 'timings': timings, 'posture_vote':vote, 'temperature':temperature, 'decision_policy':policy,
+            'training_seconds': round(time.time() - training_started), 'timings': timings,
+            'speed_augmentation': {'factor': [.45, .72], 'variants_per_original_take': 1} if SPEED_AUGMENT else None, 'posture_vote':vote, 'temperature':temperature, 'decision_policy':policy,
             'decision_input': 'single-window-v1', 'validation_protocol': protocol,
             'recognition_diagnostics': {
                 'validation': rejection_report(val_probs, y[validation], labels, policy, val_scores),

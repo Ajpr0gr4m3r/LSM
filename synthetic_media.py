@@ -57,9 +57,11 @@ class Detector:
         import web_app
         self.runtime = web_app.RUNTIME
         self.session = web_app.Session(language)
-        self.session.holistic = mp.solutions.holistic.Holistic(
+        self.static = static
+        self._new_tracker = lambda: mp.solutions.holistic.Holistic(
             static_image_mode=static, model_complexity=1,
             min_detection_confidence=.5, min_tracking_confidence=.5)
+        self.session.holistic = self._new_tracker()
         self.clock = 1000.
 
     def __call__(self, image, mirror=True):
@@ -67,6 +69,9 @@ class Detector:
         from utils import extract_keypoints, hands_detected, mediapipe_detection
         from capture_quality import landmark_quality
         view = cv2.flip(image, 1) if mirror else image.copy()
+        if self.session.holistic is None:
+            # La recuperación de manos reinicia el rastreador cuando se atora.
+            self.session.holistic = self._new_tracker()
         _, results = mediapipe_detection(view, self.session.holistic)
         self.clock += 1 / CAPTURE_FPS
         results, _ = self.runtime.recover_hand_tracking(self.session, view, results, self.clock)

@@ -1,0 +1,61 @@
+import os
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '3')
+
+from motion_features import augment_speed  # noqa: E402
+from recognition_features import _reference_array, nearest_distance  # noqa: E402
+from web_app import fill_hand_gaps  # noqa: E402
+
+
+# Señar a velocidad natural: manos perdidas por desenfoque y señas más rápidas.
+class NaturalSpeedTests(unittest.TestCase):
+    def test_short_hand_loss_is_rebuilt_between_seen_frames(self):
+        frames = np.ones((6, 492), np.float32)
+        frames[:, 366:429] = np.arange(6)[:, None]
+        frames[0, 366:429] = 10
+        frames[2:4, 366:429] = 0  # la mano se perdió dos cuadros
+        times = np.arange(6) * .1
+        filled = fill_hand_gaps(frames, times)
+        np.testing.assert_allclose(filled[2, 366:429], 2, rtol=1e-5)
+        np.testing.assert_allclose(filled[3, 366:429], 3, rtol=1e-5)
+        np.testing.assert_array_equal(filled[:, 429:492], frames[:, 429:492])  # la otra mano no cambia
+
+    def test_long_or_unclosed_gaps_are_never_invented(self):
+        frames = np.ones((25, 492), np.float32)
+        frames[1:20, 366:429] = 0   # 1.9 s sin mano: demasiado largo
+        frames[22:, 429:492] = 0    # al final: aún no reaparece
+        filled = fill_hand_gaps(frames, np.arange(25) * .1, max_gap=1.)
+        self.assertFalse(np.any(filled[1:20, 366:429]))
+        self.assertFalse(np.any(filled[22:, 429:492]))
+
+    def test_fast_variant_keeps_order_and_ends_in_the_window(self):
+        points = np.zeros((2, 30, 492), np.float32)
+        points[:, :, 0] = np.arange(30)
+        points[:, :, 366:429] = 1
+        targets = np.eye(2, dtype=np.float32)
+        fast, y = augment_speed(points, targets, seed=1)
+        self.assertEqual(fast.shape, points.shape)
+        np.testing.assert_array_equal(y, targets)
+        for sequence in fast[:, :, 0]:
+            self.assertTrue(np.all(np.diff(sequence) >= 0))  # nunca invierte el recorrido
+            self.assertEqual(sequence[0], 0)                 # empieza sosteniendo la postura inicial
+            self.assertEqual(sequence[-1], 29)               # termina al final de la seña
+            self.assertGreater(np.sum(sequence == 0), 5)     # la seña ocupa menos tiempo
+
+    def test_references_are_converted_once_with_the_same_result(self):
+        references = np.random.default_rng(0).random((5, 8)).tolist()
+        descriptor = np.full(8, .5)
+        first = nearest_distance(descriptor, references)
+        self.assertIs(_reference_array(references), _reference_array(references))
+        expected = np.mean(np.sort(np.sqrt(np.mean((np.asarray(references) - descriptor) ** 2, axis=1)))[:3])
+        self.assertAlmostEqual(first, float(expected))
+
+
+if __name__ == '__main__':
+    unittest.main()
