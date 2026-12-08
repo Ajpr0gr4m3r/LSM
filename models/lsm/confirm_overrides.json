@@ -9,5 +9,10 @@
     "text": "¿Cómo estás?",
     "threshold": 0.55,
     "margin": 0.25
+  },
+  "custom_106eaf73078c49a8ad9092a4765d6e69": {
+    "text": "¿Cómo te llamas?",
+    "threshold": 0.6,
+    "margin": 0.25
   }
 }
