@@ -1,0 +1,13 @@
+{
+  "_nota": "Frases con pocas tomas de validación que el modelo nunca propuso por error en las tomas reservadas (validación y prueba, 7ec5480d). Se confirman con confianza y margen claros aunque la calibración las marque sin soporte. Quitar una entrada la vuelve a bloquear.",
+  "custom_fd365c314dc8442d9ca22483142d2492": {
+    "text": "Hola, ¿cómo estás?",
+    "threshold": 0.55,
+    "margin": 0.25
+  },
+  "custom_76965ae7e4d946e69603654e1b3e9f46": {
+    "text": "¿Cómo estás?",
+    "threshold": 0.55,
+    "margin": 0.25
+  }
+}
