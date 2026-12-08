@@ -59,3 +59,40 @@ class NaturalSpeedTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+# Modo rápido: en una computadora lenta se omite lo no indispensable.
+class LightModeTests(unittest.TestCase):
+    def test_slow_processing_turns_light_mode_on_and_fast_turns_it_off(self):
+        import web_app
+        from unittest.mock import patch
+        runtime = web_app.Runtime()
+        sid = runtime.new_session('lsm')
+        session = runtime.session(sid)
+        slow = {'timings_ms': {}}
+        with patch.object(runtime, '_process_frame', return_value=slow), \
+             patch('web_app.time.perf_counter', side_effect=[0., .4, 1., 1.4, 2., 2.4]):
+            for _ in range(3):
+                result = runtime._frame({'session': sid})
+        self.assertTrue(session.light_mode)
+        self.assertTrue(result['light_mode'])
+        ticks = [x for i in range(30) for x in (i * 1., i * 1. + .01)]
+        with patch.object(runtime, '_process_frame', return_value={'timings_ms': {}}), \
+             patch('web_app.time.perf_counter', side_effect=ticks):
+            for _ in range(30):
+                runtime._frame({'session': sid})
+        self.assertFalse(session.light_mode)
+
+    def test_light_mode_keeps_holistic_hands_without_extra_detectors(self):
+        import types
+        import web_app
+        from unittest.mock import patch
+        runtime = web_app.Runtime()
+        session = web_app.Session('lsm')
+        session.light_mode = True
+        result = types.SimpleNamespace()
+        with patch('utils.hands_detected', return_value=True), \
+             patch('utils.extract_keypoints', return_value=np.zeros(492, np.float32)), \
+             patch('web_app.landmark_quality', return_value={'usable': True}), \
+             patch.object(runtime, 'refine_downward_hand', side_effect=AssertionError('no debe afinar')):
+            self.assertEqual(runtime.recover_hand_tracking(session, None, result, 10.), (result, False))
