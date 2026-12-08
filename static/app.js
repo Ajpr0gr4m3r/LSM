@@ -822,7 +822,12 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
       $('quality-status').dataset.quality = quality.usable ? 'good' : 'poor';
       $('quality-message').textContent = quality.message;
     }
-    $('frame-latency').textContent = `${Math.round(performance.now() - started)} ms`;
+    // Total del navegador y, aparte, lo que tardó el servidor: si el total es mucho
+    // mayor, el cuello de botella está en el navegador o en la red, no en el modelo.
+    const serverMs = result.timings_ms?.total;
+    $('frame-latency').textContent = `${Math.round(performance.now() - started)} ms`
+      + (serverMs != null ? ` · servidor ${Math.round(serverMs)} ms` : '')
+      + (result.light_mode ? ' · modo rápido' : '');
     if (result.phase === 'capture-interrupted') {
       recording = false;
       countdown = false;

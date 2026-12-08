@@ -58,6 +58,14 @@ HAND_GAP_SECONDS = float(os.environ.get('SENA_HAND_GAP', '1.0'))
 # Solo para modelos entrenados con variantes de seña rápida (metadata
 # «speed_augmentation»); con los anteriores se espera la ventana completa.
 MIN_WINDOW_SECONDS = float(os.environ.get('SENA_MIN_WINDOW', '1.5'))
+# Modo rápido para computadoras lentas. Con ~550 ms por cuadro la app ve menos
+# de 2 cuadros por segundo y un saludo (la mano va y viene ~2 veces por segundo)
+# ni siquiera se alcanza a ver. Si el procesamiento promedio supera este límite,
+# se omite lo que no es indispensable: afinar con detectores extra una mano que
+# MediaPipe ya encontró y los reintentos de ventanas rechazadas. Se sale del
+# modo cuando el promedio baja de LIGHT_MODE_EXIT_MS. 0 = nunca.
+LIGHT_MODE_MS = float(os.environ.get('SENA_LIGHT_MS', '150'))
+LIGHT_MODE_EXIT_MS = LIGHT_MODE_MS * .4
 HANDS = ((366, 429), (429, 492))
 
 
@@ -229,6 +237,8 @@ class Session:
         self.owner_id = None
         self.holistic = None
         self.detail_regions = {}
+        self.processing_ms = 0.
+        self.light_mode = False
         self.detail_detectors = {}
         self.detail_crops = {}
         self.inverted_detector = None
@@ -765,6 +775,8 @@ class Runtime:
         from utils import hands_detected, mediapipe_detection, extract_keypoints
         if hands_detected(result) and landmark_quality(extract_keypoints(result))['usable']:
             item.last_hand_seen = now
+            if getattr(item, 'light_mode', False):
+                return result, False
             refined = self.refine_downward_hand(item, mirrored, result)
             return refined, refined is not result
         if item.detail_regions:
@@ -1043,8 +1055,16 @@ class Runtime:
         started = time.perf_counter()
         try:
             result = self._process_frame(payload)
-            result.setdefault('timings_ms', {})['total'] = round((time.perf_counter()-started)*1000, 2)
-            result['latency_ms'] = round(result['timings_ms']['total'])
+            total = (time.perf_counter()-started)*1000
+            result.setdefault('timings_ms', {})['total'] = round(total, 2)
+            result['latency_ms'] = round(total)
+            session.processing_ms = total if not session.processing_ms else .8 * session.processing_ms + .2 * total
+            if LIGHT_MODE_MS > 0:
+                if not session.light_mode and session.processing_ms > LIGHT_MODE_MS:
+                    session.light_mode = True
+                elif session.light_mode and session.processing_ms < LIGHT_MODE_EXIT_MS:
+                    session.light_mode = False
+            result['light_mode'] = session.light_mode
             return result
         finally:
             session.last_frame = time.monotonic()
@@ -1284,7 +1304,7 @@ class Runtime:
         timings['decision'] = round((time.perf_counter()-stage)*1000, 2)
         stage = time.perf_counter()
         from recognition_runtime import motion_retry_needed
-        motion_retry = not general or motion_retry_needed(probs, metadata)
+        motion_retry = (not general or motion_retry_needed(probs, metadata)) and not session.light_mode
         # Un reintento puede reforzar la lectura original, pero un desacuerdo
         # entre manos/ángulos debe esperar una nueva ventana estable.
         original_index = int(np.argmax(probs))
@@ -1293,7 +1313,7 @@ class Runtime:
             label['id'] == session.last_confirmed and label['text'].casefold() == 'j'
             for label in metadata['labels']
         )
-        if not general and not details['accepted'] and original_label == 'i' and not held_j:
+        if not general and not details['accepted'] and original_label == 'i' and not held_j and not session.light_mode:
             retry = self.retry_i_with_other_hand(raw_sequence, model, metadata, strict)
             if retry is not None and int(np.argmax(retry[0])) == original_index:
                 probs, details = retry
@@ -1307,7 +1327,7 @@ class Runtime:
             if retry is not None:
                 probs, details = retry
                 output['temporal_window'] = 'extended'
-        if not details['accepted'] and metadata.get('decision_input') == 'single-window-v1':
+        if not details['accepted'] and metadata.get('decision_input') == 'single-window-v1' and not session.light_mode:
             retry = self.retry_viewpoint(raw_sequence, probs, model, metadata, strict)
             if retry is not None:
                 probs, details = retry
