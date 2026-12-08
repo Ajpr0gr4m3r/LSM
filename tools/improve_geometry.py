@@ -57,6 +57,8 @@ def main():
     parser.add_argument('--base-version')
     parser.add_argument('--json',type=Path,required=True)
     parser.add_argument('--activate',action='store_true')
+    parser.add_argument('--selected-only', choices=('extra_leaf1', 'extra_leaf3', 'forest_leaf2'),
+                        help='Refit one previously selected configuration without repeating the search.')
     args=parser.parse_args()
     from sign_languages import model_dir, pipeline_spec
     from web_dataset import validate_identifier
@@ -94,6 +96,8 @@ def main():
     options=[('extra_leaf1',ExtraTreesClassifier,dict(min_samples_leaf=1,max_features=.5)),
              ('extra_leaf3',ExtraTreesClassifier,dict(min_samples_leaf=3,max_features=.5)),
              ('forest_leaf2',RandomForestClassifier,dict(min_samples_leaf=2,max_features=.3))]
+    if args.selected_only:
+        options=[option for option in options if option[0] == args.selected_only]
     selected=None; experiments=[]
     for name,algorithm,params in options:
         estimator=algorithm(n_estimators=256,class_weight='balanced',n_jobs=2,random_state=42,**params)
@@ -141,11 +145,15 @@ def main():
         decision_threshold=policy['threshold'],decision_margin=policy['margin'],auto_activate=False,activated=False,
         geometry_expert_training={'base_version':base,'selection':'validation-only; >=3 repairs, zero observed losses per correction gate',
             'selected':name,'experiments':experiments,'train_samples':len(yt),'feature_version':FEATURE_VERSION},
-        validation_decisions=validation,validation_by_class=validation['by_class'],
+        validation_evaluation=validation,validation_decisions=validation,validation_by_class=validation['by_class'],
         test_evaluation=test,test_decisions=test,test_accuracy=test['accuracy'],report=test['report'],
         confusion_matrix=test['confusion_matrix'],model_comparison=validation_gate,
         independent_test_comparison=test_gate,history=original.get('history',[]))
     candidate['geometry_expert_training']['independent_calibration']=False
+    # Accepted events changed after fusion. The parent's intervals refer to a
+    # different classifier and must not be presented as this candidate's support.
+    candidate.pop('evaluation_support', None)
+    candidate['evaluation_support_note']='See fused test_evaluation.by_class for observed counts; parent acceptance intervals are not reused.'
     candidate['recognition_diagnostics'] = {
         'validation':rejection_report(fused,yv,metadata['labels'],policy,scores),
         'test':rejection_report(after,ytest,metadata['labels'],policy,after_scores)}

@@ -1,0 +1,42 @@
+{
+  "candidate": "7ec5480d2cbc4730a5b3b92fe8a6eec7",
+  "active_version": "e37b70049b994ea2a938c02fe1049fd2",
+  "release_eligible": false,
+  "all_signs_meet_85": false,
+  "catalog_classes": 216,
+  "without_recordings": 159,
+  "test_samples": 895,
+  "baseline_accuracy": 0.7083798882681565,
+  "candidate_accuracy": 0.7955307262569833,
+  "candidate_macro_f1": 0.7585581632600398,
+  "latency": {
+    "baseline_version": "e37b70049b994ea2a938c02fe1049fd2",
+    "candidate_version": "7ec5480d2cbc4730a5b3b92fe8a6eec7",
+    "clips": 44,
+    "hold_frames": 30,
+    "baseline": {
+      "windows": 1368,
+      "median_ms": 9.938292001606897,
+      "p95_ms": 53.15180395409693
+    },
+    "candidate": {
+      "windows": 1368,
+      "median_ms": 11.11087498429697,
+      "p95_ms": 60.20392289647132
+    },
+    "median_change_percent": 11.798636853299161,
+    "p95_change_percent": 13.26788258864131,
+    "no_observed_slowdown": false,
+    "note": "Replay de puntos en este equipo; excluye cámara, red y MediaPipe. No demuestra rendimiento en otros dispositivos. La exactitud completa se evalúa aparte."
+  },
+  "strict_metric_regressions": [
+    {
+      "text": "P",
+      "metric": "recall",
+      "baseline": 0.6538461538461539,
+      "candidate": 0.6153846153846154
+    }
+  ],
+  "activated": false,
+  "limitation": "Same recordings/sessions may be shared between partitions. No guarantee for new people, lighting, cameras or unknown signs."
+}

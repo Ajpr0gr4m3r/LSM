@@ -1,0 +1,554 @@
+{
+  "baseline_version": "e37b70049b994ea2a938c02fe1049fd2",
+  "candidate_version": "7ec5480d2cbc4730a5b3b92fe8a6eec7",
+  "clips": 44,
+  "hold_frames": 30,
+  "baseline": {
+    "windows": 1368,
+    "median_ms": 9.938292001606897,
+    "p95_ms": 53.15180395409693
+  },
+  "candidate": {
+    "windows": 1368,
+    "median_ms": 11.11087498429697,
+    "p95_ms": 60.20392289647132
+  },
+  "median_change_percent": 11.798636853299161,
+  "p95_change_percent": 13.26788258864131,
+  "no_observed_slowdown": false,
+  "replays": {
+    "baseline": [
+      {
+        "label": "Adiós",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Buenos días",
+        "confirmed": "buenos_dias",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Z",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "S",
+        "confirmed": "custom_06f46692a9b34faaa46757bc0307198d",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "A",
+        "confirmed": "custom_071781edd7cc44b9819463e9af946f3d",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "¿Cómo te llamas?",
+        "confirmed": "custom_106eaf73078c49a8ad9092a4765d6e69",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "G",
+        "confirmed": "custom_193b1d3cc07f4430b4850a0a83cbcba0",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Te quiero",
+        "confirmed": "custom_1c762ffab7f24ecdb6abdc3d0fc8f0bf",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "H",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Tú",
+        "confirmed": "custom_2094fe43393d4755addb81f557dd922a",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Y",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "V",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "W",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "F",
+        "confirmed": "custom_2cc984dba89e4b7c976061426a68b5aa",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "P",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "R",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Q",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Buenas tardes",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "X",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "¿Cómo estás?",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "D",
+        "confirmed": "custom_8812c954569447e784a7dd7b644d0d23",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "O",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "L",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "K",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Mal",
+        "confirmed": "custom_9a81943fe1754be2b5587dd25abfde5d",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "E",
+        "confirmed": "custom_9dfe35b118c2413fb9d50e5db680afe5",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "C",
+        "confirmed": "custom_a11b0e3c636d4c37b26960943807a593",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "B",
+        "confirmed": "custom_ad6591580eb14cd5b35f9cd533efc97a",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Ñ",
+        "confirmed": "custom_b449fe6d891a4eb4844f650c8a50ddf5",
+        "wrong": false,
+        "first_confirm_frame": 49
+      },
+      {
+        "label": "M",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "J",
+        "confirmed": "custom_d0ed9df7c6d14b7b891a829d793efc1c",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "I",
+        "confirmed": "custom_db181ef558cc41a8a468bd7915c0281a",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "U",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Bien",
+        "confirmed": "custom_dfe88e542668439fbc8a3c4522fc0be0",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "N",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Yo",
+        "confirmed": "custom_e57b0a1f57eb4efa81e0165e9a62f7c1",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "T",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Hola, ¿cómo estás?",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Gracias",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Hola",
+        "confirmed": "hola",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Me llamo",
+        "confirmed": "me_llamo",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Mucho gusto",
+        "confirmed": "mucho_gusto",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "No",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Sí",
+        "confirmed": "si",
+        "wrong": false,
+        "first_confirm_frame": 34
+      }
+    ],
+    "candidate": [
+      {
+        "label": "Adiós",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Buenos días",
+        "confirmed": "buenos_dias",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Z",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "S",
+        "confirmed": "custom_06f46692a9b34faaa46757bc0307198d",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "A",
+        "confirmed": "custom_071781edd7cc44b9819463e9af946f3d",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "¿Cómo te llamas?",
+        "confirmed": "custom_106eaf73078c49a8ad9092a4765d6e69",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "G",
+        "confirmed": "custom_193b1d3cc07f4430b4850a0a83cbcba0",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Te quiero",
+        "confirmed": "custom_1c762ffab7f24ecdb6abdc3d0fc8f0bf",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "H",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Tú",
+        "confirmed": "custom_2094fe43393d4755addb81f557dd922a",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Y",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "V",
+        "confirmed": "custom_2221474eeb174c39904b0d771760fe22",
+        "wrong": false,
+        "first_confirm_frame": 35
+      },
+      {
+        "label": "W",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "F",
+        "confirmed": "custom_2cc984dba89e4b7c976061426a68b5aa",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "P",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "R",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Q",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Buenas tardes",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "X",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "¿Cómo estás?",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "D",
+        "confirmed": "custom_8812c954569447e784a7dd7b644d0d23",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "O",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "L",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "K",
+        "confirmed": "custom_958c287993fa48ebaab53d2f99627913",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Mal",
+        "confirmed": "custom_9a81943fe1754be2b5587dd25abfde5d",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "E",
+        "confirmed": "custom_9dfe35b118c2413fb9d50e5db680afe5",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "C",
+        "confirmed": "custom_a11b0e3c636d4c37b26960943807a593",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "B",
+        "confirmed": "custom_ad6591580eb14cd5b35f9cd533efc97a",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Ñ",
+        "confirmed": "custom_b449fe6d891a4eb4844f650c8a50ddf5",
+        "wrong": false,
+        "first_confirm_frame": 49
+      },
+      {
+        "label": "M",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "J",
+        "confirmed": "custom_d0ed9df7c6d14b7b891a829d793efc1c",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "I",
+        "confirmed": "custom_db181ef558cc41a8a468bd7915c0281a",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "U",
+        "confirmed": "custom_dde7d0a12ac54204810fb168fcbe8a9b",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Bien",
+        "confirmed": "custom_dfe88e542668439fbc8a3c4522fc0be0",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "N",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Yo",
+        "confirmed": "custom_e57b0a1f57eb4efa81e0165e9a62f7c1",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "T",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Hola, ¿cómo estás?",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Gracias",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Hola",
+        "confirmed": "hola",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Me llamo",
+        "confirmed": "me_llamo",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "Mucho gusto",
+        "confirmed": "mucho_gusto",
+        "wrong": false,
+        "first_confirm_frame": 34
+      },
+      {
+        "label": "No",
+        "confirmed": null,
+        "wrong": null,
+        "first_confirm_frame": null
+      },
+      {
+        "label": "Sí",
+        "confirmed": "si",
+        "wrong": false,
+        "first_confirm_frame": 35
+      }
+    ]
+  },
+  "note": "Replay de puntos en este equipo; excluye cámara, red y MediaPipe. No demuestra rendimiento en otros dispositivos. La exactitud completa se evalúa aparte."
+}

@@ -1,0 +1,4136 @@
+{
+  "target": 0.85,
+  "minimum_test_samples": 10,
+  "all_catalog_passes": false,
+  "catalog_classes": 216,
+  "model_classes": 44,
+  "classes_passing": 6,
+  "classes_without_recordings": 159,
+  "classes_without_evaluation": 172,
+  "overall_accuracy": 0.7955307262569833,
+  "by_class": [
+    {
+      "id": "hola",
+      "meaning": "hola",
+      "text": "Hola",
+      "recordings": 175,
+      "test_samples": 26,
+      "precision": 0.5531914893617021,
+      "recall": 1.0,
+      "accepted_recall": 0.6538461538461539,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "gracias",
+      "meaning": "gracias",
+      "text": "Gracias",
+      "recordings": 4,
+      "test_samples": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "por_favor",
+      "meaning": "por favor",
+      "text": "Por favor",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "me_llamo",
+      "meaning": "me llamo",
+      "text": "Me llamo",
+      "recordings": 40,
+      "test_samples": 6,
+      "precision": 0.75,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "precision_bajo_meta"
+      ]
+    },
+    {
+      "id": "mucho_gusto",
+      "meaning": "mucho gusto",
+      "text": "Mucho gusto",
+      "recordings": 33,
+      "test_samples": 13,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "buenos_dias",
+      "meaning": "buenos dias",
+      "text": "Buenos días",
+      "recordings": 68,
+      "test_samples": 10,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.8,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "adios",
+      "meaning": "adios",
+      "text": "Adiós",
+      "recordings": 51,
+      "test_samples": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "si",
+      "meaning": "si",
+      "text": "Sí",
+      "recordings": 29,
+      "test_samples": 4,
+      "precision": 0.8,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "precision_bajo_meta"
+      ]
+    },
+    {
+      "id": "no",
+      "meaning": "no",
+      "text": "No",
+      "recordings": 4,
+      "test_samples": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "ayuda",
+      "meaning": "ayuda",
+      "text": "Ayuda",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "espacio",
+      "text": "Espacio",
+      "meaning": "espacio",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_071781edd7cc44b9819463e9af946f3d",
+      "text": "A",
+      "meaning": "A",
+      "recordings": 246,
+      "test_samples": 30,
+      "precision": 0.7631578947368421,
+      "recall": 0.9666666666666667,
+      "accepted_recall": 0.3,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_ad6591580eb14cd5b35f9cd533efc97a",
+      "text": "B",
+      "meaning": "B",
+      "recordings": 193,
+      "test_samples": 27,
+      "precision": 0.84375,
+      "recall": 1.0,
+      "accepted_recall": 0.9259259259259259,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a11b0e3c636d4c37b26960943807a593",
+      "text": "C",
+      "meaning": "C",
+      "recordings": 200,
+      "test_samples": 28,
+      "precision": 0.9473684210526315,
+      "recall": 0.6428571428571429,
+      "accepted_recall": 0.5714285714285714,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8812c954569447e784a7dd7b644d0d23",
+      "text": "D",
+      "meaning": "D",
+      "recordings": 223,
+      "test_samples": 32,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.96875,
+      "accepted_precision": 1.0,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "custom_9dfe35b118c2413fb9d50e5db680afe5",
+      "text": "E",
+      "meaning": "E",
+      "recordings": 216,
+      "test_samples": 35,
+      "precision": 0.8536585365853658,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 0.9210526315789473,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "custom_2cc984dba89e4b7c976061426a68b5aa",
+      "text": "F",
+      "meaning": "F",
+      "recordings": 170,
+      "test_samples": 19,
+      "precision": 0.95,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "custom_193b1d3cc07f4430b4850a0a83cbcba0",
+      "text": "G",
+      "meaning": "G",
+      "recordings": 179,
+      "test_samples": 15,
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "accepted_recall": 0.8,
+      "accepted_precision": 0.8571428571428571,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1dd9530e21df4a24a7162cca61cb65a3",
+      "text": "H",
+      "meaning": "H",
+      "recordings": 177,
+      "test_samples": 40,
+      "precision": 0.926829268292683,
+      "recall": 0.95,
+      "accepted_recall": 0.4,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_db181ef558cc41a8a468bd7915c0281a",
+      "text": "I",
+      "meaning": "I",
+      "recordings": 203,
+      "test_samples": 16,
+      "precision": 0.5357142857142857,
+      "recall": 0.9375,
+      "accepted_recall": 0.9375,
+      "accepted_precision": 0.75,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_d0ed9df7c6d14b7b891a829d793efc1c",
+      "text": "J",
+      "meaning": "J",
+      "recordings": 163,
+      "test_samples": 61,
+      "precision": 0.9215686274509803,
+      "recall": 0.7704918032786885,
+      "accepted_recall": 0.5901639344262295,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_958c287993fa48ebaab53d2f99627913",
+      "text": "K",
+      "meaning": "K",
+      "recordings": 189,
+      "test_samples": 60,
+      "precision": 0.9714285714285714,
+      "recall": 0.5666666666666667,
+      "accepted_recall": 0.5166666666666667,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_914ea9e4fcb8426ca7c6e87829a1e93d",
+      "text": "L",
+      "meaning": "L",
+      "recordings": 160,
+      "test_samples": 62,
+      "precision": 0.9838709677419355,
+      "recall": 0.9838709677419355,
+      "accepted_recall": 0.8870967741935484,
+      "accepted_precision": 1.0,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "custom_b7b945a893a14096a5a6e91b51da8e14",
+      "text": "M",
+      "meaning": "M",
+      "recordings": 214,
+      "test_samples": 49,
+      "precision": 0.9696969696969697,
+      "recall": 0.6530612244897959,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e10aeaefa2fe445aa4d94ba70ee2ebc8",
+      "text": "N",
+      "meaning": "N",
+      "recordings": 160,
+      "test_samples": 18,
+      "precision": 0.05263157894736842,
+      "recall": 0.05555555555555555,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b449fe6d891a4eb4844f650c8a50ddf5",
+      "text": "Ñ",
+      "meaning": "Ñ",
+      "recordings": 155,
+      "test_samples": 15,
+      "precision": 0.22950819672131148,
+      "recall": 0.9333333333333333,
+      "accepted_recall": 0.9333333333333333,
+      "accepted_precision": 0.6086956521739131,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8ecbfae31d804234920831cd1bacd5c5",
+      "text": "O",
+      "meaning": "O",
+      "recordings": 161,
+      "test_samples": 40,
+      "precision": 1.0,
+      "recall": 0.325,
+      "accepted_recall": 0.275,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_340ad1b059e64de2a0dc4d31fb81a090",
+      "text": "P",
+      "meaning": "P",
+      "recordings": 106,
+      "test_samples": 26,
+      "precision": 0.37209302325581395,
+      "recall": 0.6153846153846154,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_5ff51ace70824c37bf8aa1e54d37da71",
+      "text": "Q",
+      "meaning": "Q",
+      "recordings": 132,
+      "test_samples": 30,
+      "precision": 0.0,
+      "recall": 0.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_54d97b6111704ec19572a72652cf72a6",
+      "text": "R",
+      "meaning": "R",
+      "recordings": 91,
+      "test_samples": 30,
+      "precision": 1.0,
+      "recall": 0.6,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_06f46692a9b34faaa46757bc0307198d",
+      "text": "S",
+      "meaning": "S",
+      "recordings": 120,
+      "test_samples": 30,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "custom_fd1f516cc6e646c1bdeb3938a1559715",
+      "text": "T",
+      "meaning": "T",
+      "recordings": 120,
+      "test_samples": 30,
+      "precision": 0.967741935483871,
+      "recall": 1.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_dde7d0a12ac54204810fb168fcbe8a9b",
+      "text": "U",
+      "meaning": "U",
+      "recordings": 90,
+      "test_samples": 30,
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "accepted_recall": 0.8,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2221474eeb174c39904b0d771760fe22",
+      "text": "V",
+      "meaning": "V",
+      "recordings": 61,
+      "test_samples": 1,
+      "precision": 0.08333333333333333,
+      "recall": 1.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_238ba7999bb348b497aae5454087f623",
+      "text": "W",
+      "meaning": "W",
+      "recordings": 90,
+      "test_samples": 30,
+      "precision": 0.8,
+      "recall": 0.8,
+      "accepted_recall": 0.5666666666666667,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_72a887e121374857ae7529f4cd0b09ce",
+      "text": "X",
+      "meaning": "X",
+      "recordings": 3,
+      "test_samples": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_20b2b6cf0cc04ec28716a73e96e1e2ea",
+      "text": "Y",
+      "meaning": "Y",
+      "recordings": 3,
+      "test_samples": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_03707dc2663f4558821d045e6b6ea0cd",
+      "text": "Z",
+      "meaning": "Z",
+      "recordings": 3,
+      "test_samples": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a128d190582c4171aa46434cb66c0656",
+      "text": "Te amo",
+      "meaning": "Te amo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1c762ffab7f24ecdb6abdc3d0fc8f0bf",
+      "text": "Te quiero",
+      "meaning": "Te quiero",
+      "recordings": 121,
+      "test_samples": 28,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.6428571428571429,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a25e5e3df76e411897cc22a7be66cae4",
+      "text": "Te q",
+      "meaning": "Te q",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_6bbd4d1346264cc2b3e533c5ff30630d",
+      "text": "Buenas tardes",
+      "meaning": "Buenas tardes",
+      "recordings": 52,
+      "test_samples": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente"
+      ]
+    },
+    {
+      "id": "custom_5412ef7ef6c340b699d376f6b57921d0",
+      "text": "Buenas noches",
+      "meaning": "Buenas noches",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_7ef8838e6cf541c580c8ba5b2eec0166",
+      "text": "De nada",
+      "meaning": "De nada",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_03cdb50e2e594ac292b41abf4dd51a11",
+      "text": "Perdón",
+      "meaning": "Perdón",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_ec7c7ae011b6413e863dc5a07e133754",
+      "text": "Con permiso",
+      "meaning": "Con permiso",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e97998ece6f443408b34e2a4294535d0",
+      "text": "Bienvenido",
+      "meaning": "Bienvenido",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_f03b7c58aea5430d817ac0a9db229a75",
+      "text": "Hasta luego",
+      "meaning": "Hasta luego",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_624d222cdd654c94b4b6edabfddfe35c",
+      "text": "Hasta mañana",
+      "meaning": "Hasta mañana",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e57b0a1f57eb4efa81e0165e9a62f7c1",
+      "text": "Yo",
+      "meaning": "Yo",
+      "recordings": 43,
+      "test_samples": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente"
+      ]
+    },
+    {
+      "id": "custom_2094fe43393d4755addb81f557dd922a",
+      "text": "Tú",
+      "meaning": "Tú",
+      "recordings": 40,
+      "test_samples": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 1.0,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente"
+      ]
+    },
+    {
+      "id": "custom_93a7f3b1e8e447dd842388231ab2c6ed",
+      "text": "Él",
+      "meaning": "Él",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_af61bdb296a346bb85a0698909aa340b",
+      "text": "Ella",
+      "meaning": "Ella",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1335797b457e4309ac8e90828512163f",
+      "text": "Nosotros",
+      "meaning": "Nosotros",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_23769bf7531c49af875604b478818c4f",
+      "text": "Ustedes",
+      "meaning": "Ustedes",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_335e9e97f1e34a26859d0a034848be31",
+      "text": "Ellos",
+      "meaning": "Ellos",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_979aeb1ef8194103896bf9e49d95421f",
+      "text": "Nombre",
+      "meaning": "Nombre",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_5579b34ebfc244dcae578f75358c5ca4",
+      "text": "Persona",
+      "meaning": "Persona",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0f80878f2b8345e588ddad3aef20b78a",
+      "text": "Amigo",
+      "meaning": "Amigo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_540dac74d250441cb40980c50d70609f",
+      "text": "Sordo",
+      "meaning": "Sordo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_64bfc24307824c77ae13ca799f886666",
+      "text": "Oyente",
+      "meaning": "Oyente",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b0a34f6a310e429eb69e072f3935edc6",
+      "text": "Intérprete",
+      "meaning": "Intérprete",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_009b3cfc320e438d85dd2e5357da65fc",
+      "text": "Maestro",
+      "meaning": "Maestro",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_c023602721f84c87b5f0f4b7173a38b1",
+      "text": "Alumno",
+      "meaning": "Alumno",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_75b53f4f7c994cc0b14b33b73267fa0d",
+      "text": "Doctor",
+      "meaning": "Doctor",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_3922ea8b75dd45e79b3a19e925aa526e",
+      "text": "Familia",
+      "meaning": "Familia",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e0121a4757bf4ffa9ece97f0ca22ba7a",
+      "text": "Mamá",
+      "meaning": "Mamá",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0a5b97bd89e347f3a910ec0e052dc66a",
+      "text": "Papá",
+      "meaning": "Papá",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_484f380ebad544f499636fb2ccd213b8",
+      "text": "Hermano",
+      "meaning": "Hermano",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_3791b0b497db45778a4d02ab5c968b93",
+      "text": "Hermana",
+      "meaning": "Hermana",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_65c40a23175b4374a97c4e956a4e9503",
+      "text": "Hijo",
+      "meaning": "Hijo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_7a076571b1e4489db470a6e2e7fc3595",
+      "text": "Hija",
+      "meaning": "Hija",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2150e21cff59424fa2a69b9b5e25b96e",
+      "text": "Abuelo",
+      "meaning": "Abuelo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b566292c13f44ba3a5078f91bae9a1a3",
+      "text": "Abuela",
+      "meaning": "Abuela",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_bbe519421ab04b4d890a1d8f0db528bb",
+      "text": "Esposo",
+      "meaning": "Esposo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_41161b23fc7049a78610086ec42895fe",
+      "text": "Esposa",
+      "meaning": "Esposa",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_bf6efe6f7e0f43d085e2dd1fb433128c",
+      "text": "Bebé",
+      "meaning": "Bebé",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8412f0a6bf2943b5a068f5b57a763479",
+      "text": "Qué",
+      "meaning": "Qué",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_dd8666d4120a4bb9a5b71bc12bd3a345",
+      "text": "Quién",
+      "meaning": "Quién",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0ce12cd06f204b088a0a2ed8ac488fd9",
+      "text": "Cómo",
+      "meaning": "Cómo",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_3016b9c582414878b3b59b9c14bd61f1",
+      "text": "Dónde",
+      "meaning": "Dónde",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8db13cdfa7f54b91bf26d242117f5669",
+      "text": "Cuándo",
+      "meaning": "Cuándo",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_c6830cf269554a3c94676fb047f561ba",
+      "text": "Por qué",
+      "meaning": "Por qué",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_18b21aeebcb04bbab8bbfde2007d5d9c",
+      "text": "Cuánto",
+      "meaning": "Cuánto",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_53e24987f877400ba253148e2f020d5e",
+      "text": "Cuál",
+      "meaning": "Cuál",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8fa363df15bf42f6a611e5db52f67121",
+      "text": "Querer",
+      "meaning": "Querer",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8f2a346cb75541b29df815a895a6cf46",
+      "text": "Necesitar",
+      "meaning": "Necesitar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b4b6382912314d0da1fe38c4c6624045",
+      "text": "Tener",
+      "meaning": "Tener",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_84f9d93611274a3e9ef0fe2161dd0f26",
+      "text": "Ir",
+      "meaning": "Ir",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_073edda9bc90425484041120cba114ad",
+      "text": "Venir",
+      "meaning": "Venir",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_bbb9e9d49c784933b386f09fc49a1f6b",
+      "text": "Comer",
+      "meaning": "Comer",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2337b5af04de43f0bfb75a57358ca881",
+      "text": "Beber",
+      "meaning": "Beber",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_92bfab5180a742c0bb1dcc8f3d8d5a3c",
+      "text": "Dormir",
+      "meaning": "Dormir",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_782bc22e8866452bb65a049a533ebec3",
+      "text": "Trabajar",
+      "meaning": "Trabajar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_9b95ec66543e46caad8a2afca44645a3",
+      "text": "Estudiar",
+      "meaning": "Estudiar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a452561e0bc546e1adeebe6beaa3ee52",
+      "text": "Aprender",
+      "meaning": "Aprender",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_880b1b2d32a84070b4cea424bc9383cd",
+      "text": "Entender",
+      "meaning": "Entender",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1a3443f1e8914ed7a102b4ecaa2c8417",
+      "text": "Saber",
+      "meaning": "Saber",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2e983da074ae4a3fb359985f683fbe82",
+      "text": "Conocer",
+      "meaning": "Conocer",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_6bab64377df74640aeae3fc57edc36bf",
+      "text": "Ayudar",
+      "meaning": "Ayudar",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_5a6d0068d6e5496b9b9b4fb062f6f80c",
+      "text": "Hablar",
+      "meaning": "Hablar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_17d3d2c137b649a09bfb0b1f56137a71",
+      "text": "Ver",
+      "meaning": "Ver",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2e8d33b0c40342188f10b4adce500023",
+      "text": "Esperar",
+      "meaning": "Esperar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_37282f70840440b383b9a9b5b8ac202f",
+      "text": "Llamar",
+      "meaning": "Llamar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8175e37f444a4d42a4cb4969b0084169",
+      "text": "Vivir",
+      "meaning": "Vivir",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_7596846a55b44f038f9a17c3b95d9fd7",
+      "text": "Gustar",
+      "meaning": "Gustar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_9c4e25dccb0f486d8a76627015cad82c",
+      "text": "Poder",
+      "meaning": "Poder",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_397f688e294c4eacadb8639325661eea",
+      "text": "Hacer",
+      "meaning": "Hacer",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_34f268476ef04bc79bd251774c5cc7bc",
+      "text": "Jugar",
+      "meaning": "Jugar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_6e345148016c4344bc4dea4d264ad714",
+      "text": "Pagar",
+      "meaning": "Pagar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_bd2127044e484130b900fdbc13cc0d05",
+      "text": "Comprar",
+      "meaning": "Comprar",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_dfe88e542668439fbc8a3c4522fc0be0",
+      "text": "Bien",
+      "meaning": "Bien",
+      "recordings": 50,
+      "test_samples": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.875,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente"
+      ]
+    },
+    {
+      "id": "custom_9a81943fe1754be2b5587dd25abfde5d",
+      "text": "Mal",
+      "meaning": "Mal",
+      "recordings": 40,
+      "test_samples": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.8333333333333334,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_99ea1bb5b8c04d0eba25dfbba4b1dbca",
+      "text": "Feliz",
+      "meaning": "Feliz",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_f856eb3c6fb24395bcb5e1c0dd573e50",
+      "text": "Triste",
+      "meaning": "Triste",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_de43be2b14724daba87142b2db5c05ec",
+      "text": "Enojado",
+      "meaning": "Enojado",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_752f3ac8989347a8a4c8c432c4ff53f5",
+      "text": "Cansado",
+      "meaning": "Cansado",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0810967a8615426f8dac7cfe2e9da65b",
+      "text": "Enfermo",
+      "meaning": "Enfermo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_9b59ee2e1a20421ab1ecdd049bfbb999",
+      "text": "Preocupado",
+      "meaning": "Preocupado",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_f674d4ea431141048e31b08617b9c08f",
+      "text": "Nervioso",
+      "meaning": "Nervioso",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_81fb652370d84baea567f3b2bc06e384",
+      "text": "Tranquilo",
+      "meaning": "Tranquilo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_88c29c49bb084fbd83e4c24af39a6cfb",
+      "text": "Hambre",
+      "meaning": "Hambre",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a4e94388e0144b5fb6c47b99b0e83881",
+      "text": "Sed",
+      "meaning": "Sed",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_43802c22a7654ed691243204a9799085",
+      "text": "Dolor",
+      "meaning": "Dolor",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_5b998c5ca5814f78a9ff5efa81950947",
+      "text": "Miedo",
+      "meaning": "Miedo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_71377bb4b32f472fa3cc5f5d061e030a",
+      "text": "Hoy",
+      "meaning": "Hoy",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a0f1c29cdcfc43dfb0ac6bfadb3d18bd",
+      "text": "Mañana",
+      "meaning": "Mañana",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_4254719ade964f2d80d6dd0871b2b371",
+      "text": "Ayer",
+      "meaning": "Ayer",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_c62c8aa8e75f4925b23e3ad2ef7a669b",
+      "text": "Ahora",
+      "meaning": "Ahora",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_00fbcc9c52ca4b5d9a301274ac309cd0",
+      "text": "Después",
+      "meaning": "Después",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_fc346218ae394e87b32170d7a780e766",
+      "text": "Antes",
+      "meaning": "Antes",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1c373ab9cf584ad7a18e685a928d492b",
+      "text": "Siempre",
+      "meaning": "Siempre",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e33d24e6026c4b93954b6fad87f3880e",
+      "text": "Nunca",
+      "meaning": "Nunca",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_272e408c2e2949289db8244bfc6a8091",
+      "text": "Día",
+      "meaning": "Día",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e0eb0969a2c346d1833314029fd5cd69",
+      "text": "Noche",
+      "meaning": "Noche",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_202c192fab2b4055ac979223f89a5b51",
+      "text": "Semana",
+      "meaning": "Semana",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_47754e2aa915404391130e27f4655f00",
+      "text": "Mes",
+      "meaning": "Mes",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e58ccba4df5b49c9a55fc4bca52fafc7",
+      "text": "Año",
+      "meaning": "Año",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_782ca5478e0a43e1ada8a0e7e57edd8e",
+      "text": "Hora",
+      "meaning": "Hora",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_13cee507a5ff4e2cbed1f4fafcbdf741",
+      "text": "Edad",
+      "meaning": "Edad",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_ca068ba282f04a38ad4ade0d39016d7f",
+      "text": "Casa",
+      "meaning": "Casa",
+      "recordings": 3,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1991a31f00414c8dbc2e57d9f216512e",
+      "text": "Escuela",
+      "meaning": "Escuela",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_58f8083e7b26429583deb00e79866d83",
+      "text": "Trabajo",
+      "meaning": "Trabajo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b644bd89c5a3438f86ef459b7818c787",
+      "text": "Hospital",
+      "meaning": "Hospital",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8c6aefa10ef542ddab5de075eee25a9d",
+      "text": "Baño",
+      "meaning": "Baño",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_4c3c61331e63420ab77fb948ed42fb75",
+      "text": "Tienda",
+      "meaning": "Tienda",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_fa94c2e0ac3448168b57b2d5545b3daa",
+      "text": "Restaurante",
+      "meaning": "Restaurante",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_86ea32026c6b4bccb1f01b2348af129d",
+      "text": "Parque",
+      "meaning": "Parque",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_29eca8a260af417a84749c2f64e2faae",
+      "text": "Banco",
+      "meaning": "Banco",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_9a64de7d786746f5810c2d3e10491f99",
+      "text": "Farmacia",
+      "meaning": "Farmacia",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a457753504274632a3cfe1602a3db8c0",
+      "text": "Mercado",
+      "meaning": "Mercado",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1ec2d6c7914f4cefb460e931a8a7ecd7",
+      "text": "Agua",
+      "meaning": "Agua",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a27c4ccc31da4da89460d19406703ea5",
+      "text": "Comida",
+      "meaning": "Comida",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_f008eb1acaeb4df786beaaf485e47333",
+      "text": "Dinero",
+      "meaning": "Dinero",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_7f7a67e0e2bc4c41a19eedf45be224a5",
+      "text": "Teléfono",
+      "meaning": "Teléfono",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_520754dc296b4489ab61dfacb307d5d4",
+      "text": "Medicina",
+      "meaning": "Medicina",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1431167185f0409fb59f052e1476213e",
+      "text": "Ropa",
+      "meaning": "Ropa",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_277b14fa6b9645ac8c8f9f4936c1104d",
+      "text": "Libro",
+      "meaning": "Libro",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_253f92c545df46e79ca5c368be0b7901",
+      "text": "Computadora",
+      "meaning": "Computadora",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2defc601269c41dc82bd1f605e2e9e76",
+      "text": "Coche",
+      "meaning": "Coche",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_aa749cf66d43420683e91b892058433f",
+      "text": "Camión",
+      "meaning": "Camión",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e219ec03656349f6b492bb1934a93f18",
+      "text": "Tal vez",
+      "meaning": "Tal vez",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0df18421bfe24333aa0f70f2380b0575",
+      "text": "No sé",
+      "meaning": "No sé",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_ad97d7d062714d269ecc81d7fd1ce72c",
+      "text": "Más",
+      "meaning": "Más",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1608a9ffe28e4561bf85fd77c522e4ab",
+      "text": "Menos",
+      "meaning": "Menos",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_72b3ea8ce593498db7e55ea115e71410",
+      "text": "Mucho",
+      "meaning": "Mucho",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a490157608144682a9c9fd17e15d0f51",
+      "text": "Poco",
+      "meaning": "Poco",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0b1abbfe6de74d9484fe14d0d39ad5c8",
+      "text": "Otra vez",
+      "meaning": "Otra vez",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_ed849b928f6947eeab1d5cdc0be1e908",
+      "text": "También",
+      "meaning": "También",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_bc576280baf54ea9be05ede61f28a1d7",
+      "text": "Pero",
+      "meaning": "Pero",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_cc5cbbd8c2fd4864be2b498635bbdcc8",
+      "text": "Con",
+      "meaning": "Con",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0d862bbb418f4409ada90b6be889f290",
+      "text": "Sin",
+      "meaning": "Sin",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_f3e38b0c5ae14a2abf8ff5a961afd975",
+      "text": "Igual",
+      "meaning": "Igual",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b9c45ed95c1745b7a0216766ff2dfe14",
+      "text": "Diferente",
+      "meaning": "Diferente",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2ff06589ebfd4c369daee38c9954f608",
+      "text": "Listo",
+      "meaning": "Listo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_ca0e93372be0469baaa9a4219857ca1a",
+      "text": "Uno",
+      "meaning": "Uno",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_3cc79676736140c6a612796d65ac69b8",
+      "text": "Dos",
+      "meaning": "Dos",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_3365c6316b1d466d899c20287c2a522d",
+      "text": "Tres",
+      "meaning": "Tres",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_f5431709861e49c4ae030e8dbe4db03a",
+      "text": "Cuatro",
+      "meaning": "Cuatro",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8d2f76edb48749e6a50f1441c34dc2c8",
+      "text": "Cinco",
+      "meaning": "Cinco",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_cc950a8862a740adab7105332a1abd9b",
+      "text": "Seis",
+      "meaning": "Seis",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b2c789163fe2408e93e0de8aac87203d",
+      "text": "Siete",
+      "meaning": "Siete",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_cdee557de6e7444691b056c703069fc6",
+      "text": "Ocho",
+      "meaning": "Ocho",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_d7b26e40d67b4c03a0b89cf0f075e570",
+      "text": "Nueve",
+      "meaning": "Nueve",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_54ca0f868f4d4739ad4d53b7741f0ff4",
+      "text": "Diez",
+      "meaning": "Diez",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_a6f76dbffc7843eea7c57c2de9abc1e6",
+      "text": "Emergencia",
+      "meaning": "Emergencia",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_cfbf4cf3c1bd480a8d964ee20d99c126",
+      "text": "Policía",
+      "meaning": "Policía",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_989584844e7645c39f149b7dde34cc50",
+      "text": "Ambulancia",
+      "meaning": "Ambulancia",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_ae296741f0864e1590c443eab9c6384a",
+      "text": "Incendio",
+      "meaning": "Incendio",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_57525c2528ca49ada1627839bb171e48",
+      "text": "Peligro",
+      "meaning": "Peligro",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_3a4b1b060cbe49ef907b27b9ebf71b91",
+      "text": "Accidente",
+      "meaning": "Accidente",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_76965ae7e4d946e69603654e1b3e9f46",
+      "text": "¿Cómo estás?",
+      "meaning": "¿Cómo estás?",
+      "recordings": 3,
+      "test_samples": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8c697c8f00a74869bdb9365e417a51ce",
+      "text": "Estoy bien",
+      "meaning": "Estoy bien",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_106eaf73078c49a8ad9092a4765d6e69",
+      "text": "¿Cómo te llamas?",
+      "meaning": "¿Cómo te llamas?",
+      "recordings": 80,
+      "test_samples": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.8333333333333334,
+      "accepted_precision": 1.0,
+      "passed": false,
+      "reasons": [
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_1f545549d8bb4e9a84c369f1155c0c70",
+      "text": "¿Cuántos años tienes?",
+      "meaning": "¿Cuántos años tienes?",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_3fc9ba0dbc534939a1f80a1985c05a5a",
+      "text": "¿Dónde está el baño?",
+      "meaning": "¿Dónde está el baño?",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_cb683816faec45f9a032649730f5590b",
+      "text": "No entiendo",
+      "meaning": "No entiendo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_8d80a1eeb855408da119a675b7435059",
+      "text": "¿Puedes repetir?",
+      "meaning": "¿Puedes repetir?",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_d6f6623f985042fb9c0e8d6c6babc105",
+      "text": "Más despacio, por favor",
+      "meaning": "Más despacio, por favor",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_6ffa68c189f04348848e11fe970fe98c",
+      "text": "Soy sordo",
+      "meaning": "Soy sordo",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_bc3c4da4905a455187dab33e928e9c1d",
+      "text": "Necesito ayuda",
+      "meaning": "Necesito ayuda",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_85eaa00c28d74f5c8016a227c394e96f",
+      "text": "Necesito un intérprete",
+      "meaning": "Necesito un intérprete",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_7d4c13cbc8234130a70eeb676f54567f",
+      "text": "Llama a una ambulancia",
+      "meaning": "Llama a una ambulancia",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b051ce64f97244cdb149c8a6befef3a3",
+      "text": "Me duele",
+      "meaning": "Me duele",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_4fd37ed358ab4ce8be47cdc8a877336f",
+      "text": "Tengo hambre",
+      "meaning": "Tengo hambre",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_2c171a072d1f4678aef79433699577f9",
+      "text": "Tengo sed",
+      "meaning": "Tengo sed",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0efe799ed17e420cb456b4d9d4db4e26",
+      "text": "¿Qué hora es?",
+      "meaning": "¿Qué hora es?",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_619f73b8185e44b9a1f7fbdfbce257f6",
+      "text": "¿Cuánto cuesta?",
+      "meaning": "¿Cuánto cuesta?",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b90a10261f084b6baea9ff4b9a9a8304",
+      "text": "Nos vemos mañana",
+      "meaning": "Nos vemos mañana",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_0a2483e01a0144c280acd622c8f1742d",
+      "text": "Que tengas buen día",
+      "meaning": "Que tengas buen día",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_b409376d178049a2ad22e99d6a097f9e",
+      "text": "¿Me ayudas?",
+      "meaning": "¿Me ayudas?",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_23cdaabbfd50403bb28209e182c7ead0",
+      "text": "Lo siento",
+      "meaning": "Lo siento",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_f55442dcb91646968583a1e94dff6d67",
+      "text": "Escríbelo, por favor",
+      "meaning": "Escríbelo, por favor",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_00aaf560a30b4e7e970dbea170a9f113",
+      "text": "Feliz cumpleaños",
+      "meaning": "Feliz cumpleaños",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_e9eff701f5e24ea7a815079fdc856805",
+      "text": "Buen provecho",
+      "meaning": "Buen provecho",
+      "recordings": 0,
+      "test_samples": 0,
+      "precision": null,
+      "recall": null,
+      "accepted_recall": null,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "sin_tomas_reales",
+        "sin_evaluacion_en_este_modelo",
+        "prueba_insuficiente",
+        "precision_bajo_meta",
+        "recall_bajo_meta",
+        "accepted_recall_bajo_meta"
+      ]
+    },
+    {
+      "id": "custom_fd365c314dc8442d9ca22483142d2492",
+      "text": "Hola, ¿cómo estás?",
+      "meaning": "Hola, ¿cómo estás?",
+      "recordings": 3,
+      "test_samples": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "accepted_recall": 0.0,
+      "accepted_precision": null,
+      "passed": false,
+      "reasons": [
+        "prueba_insuficiente",
+        "accepted_recall_bajo_meta"
+      ]
+    }
+  ],
+  "note": "Resultados observados, no garantía. Se exige precisión, recall y recall confirmado por clase; las limitaciones de sesiones/personas de la evaluación original permanecen.",
+  "provenance": {
+    "legacy_samples": 372,
+    "group_count": 602,
+    "split_unit": "clip",
+    "person_independent": false,
+    "note": "Exploratorio por tomas: reserva histórica inmutable; las clases nuevas pueden compartir sesión o persona. No demuestra generalización a personas nuevas.",
+    "session_independent": false
+  },
+  "version": "7ec5480d2cbc4730a5b3b92fe8a6eec7"
+}

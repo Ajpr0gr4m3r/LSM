@@ -1,0 +1,25 @@
+{
+  "version": "df651d05287840019300f7bac79a2806",
+  "language": "lsm",
+  "labels": 44,
+  "base_version": "e37b70049b994ea2a938c02fe1049fd2",
+  "method": "Frozen temporal network plus freshly fitted geometric ExtraTrees classifier",
+  "configuration": "extra_leaf1",
+  "random_seed": 42,
+  "training_samples": 2830,
+  "validation_samples": 939,
+  "test_samples": 895,
+  "test_accuracy": 0.7955307262569833,
+  "macro_f1": 0.7585581632600398,
+  "activated": false,
+  "all_signs_meet_85": false,
+  "load_and_inference_checked": true,
+  "artifact_semantically_identical_to_benchmarked_version": "7ec5480d2cbc4730a5b3b92fe8a6eec7",
+  "latency_report": "reports/joint_geometry_85_latency.json",
+  "limitation": "Exploratorio por tomas: reserva histórica inmutable; las clases nuevas pueden compartir sesión o persona. No demuestra generalización a personas nuevas.",
+  "sha256": {
+    "geometry_forest.npz": "0d041ceb40c8ae6ae9ad8a06c30b6263975eb813b26e350e2d7f09c5ef52e065",
+    "metadata.json": "7913c838f974f7911a49f653a65396a251aad24ded5ffaeaa9d0f63cf0da80fc",
+    "model.keras": "5453b29d4f75f0ac758d151982b29a97065429a6cbcd64d727b50b0df551b7fe"
+  }
+}
