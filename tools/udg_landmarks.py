@@ -48,7 +48,7 @@ def to_sequence(frames):
     # trailing idle frames, retain two context frames, keep internal gaps intact.
     frames = frames[max(0, first-2):min(len(frames), last+3)]
     present = np.any(frames[:, 366:] != 0, axis=1)
-    if len(frames) < 15 or present.mean() < .9:
+    if len(frames) < 15 or present.mean() < .8:
         raise ValueError('Detecciones de manos insuficientes.')
     # Select observed frames, never interpolate through a missing hand.
     return frames[np.round(np.linspace(0, len(frames)-1, 30)).astype(int)].copy()

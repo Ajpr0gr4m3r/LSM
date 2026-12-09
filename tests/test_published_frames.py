@@ -22,3 +22,12 @@ class PublishedFramesTests(unittest.TestCase):
         frames[7:10,366:]=0
         with self.assertRaises(ValueError):
             published_frames_to_sequence(frames)
+
+    def test_same_missing_hand_limit_as_the_camera_importer(self):
+        frames=np.ones((20,492),np.float32)
+        frames[5:9,366:]=0
+        out=published_frames_to_sequence(frames)
+        self.assertTrue(np.any(np.all(out[:,366:]==0,axis=1)))
+        frames[9,366:]=0
+        with self.assertRaises(ValueError):
+            published_frames_to_sequence(frames)

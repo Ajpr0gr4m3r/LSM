@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import base64
+import errno
 import hashlib
 from importlib import import_module
 from collections import deque
@@ -1826,7 +1827,17 @@ def main():
         parser.error('Si combinas --public-url y --phone-origin, ambos deben usar el mismo origen HTTPS.')
     if args.host not in ('127.0.0.1', 'localhost', '::1') and not args.public_url:
         parser.error('Para escuchar fuera de localhost configura --public-url y un proxy HTTPS.')
-    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    try:
+        server = ThreadingHTTPServer((args.host, args.port), Handler)
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE and getattr(error, 'winerror', None) != 10048:
+            raise
+        parser.exit(2,
+            f'\nEl puerto {args.port} ya está ocupado. No se inició otra instancia.\n'
+            f'Si Seña ya está abierta, entra a http://127.0.0.1:{args.port}\n'
+            'Para reiniciarla, cierra la instancia anterior con Ctrl+C en su terminal.\n'
+            'También puedes elegir otro puerto, por ejemplo:\n'
+            f'  "{sys.executable}" web_app.py --port {8766 if args.port != 8766 else 8767}\n\n')
     tunnel = None
     try:
         if args.quick_tunnel:
