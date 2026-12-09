@@ -856,6 +856,12 @@ async function stopCamera() {
 // usa el servidor) y, si falla, vuelve al servidor sin interrumpir la cámara.
 let localTrackingAverage = 0;
 let localTrackingFrames = 0;
+// Promedio de lo que tarda el servidor cuando detecta las manos él mismo.
+let serverTrackingAverage = 0;
+let serverTrackingFrames = 0;
+// Computadora lenta: si el servidor tarda más que esto por cuadro (≈7 cuadros/s),
+// en «Automática» la detección de manos pasa al navegador (usa la tarjeta gráfica).
+const SERVER_SLOW_MS = 130;
 async function localTrackingFrame(canvas) {
   if (!senaLocalTracker.ready) {
     if (!senaLocalTracker.loading && !senaLocalTracker.failed) {
@@ -876,7 +882,11 @@ async function localTrackingFrame(canvas) {
     senaLocalTracker.setLight(localTrackingAverage > 120);
     // Celular de gama baja: si aun con el modelo ligero tarda más de 250 ms por
     // fotograma, el servidor (≈80 ms) da más fotogramas por segundo. Solo en «Automática».
-    if (SenaLocalTracker.preference() === 'auto' && localTrackingFrames >= 20 && localTrackingAverage > 250) {
+    // Si se conoce lo que tarda el servidor, gana el más rápido de los dos.
+    const limit = serverTrackingAverage ? Math.max(serverTrackingAverage, 120) : 250;
+    // Muy lento (más del triple): volver al servidor tras 3 cuadros; si no, tras 12.
+    const needed = localTrackingAverage > 3 * limit ? 3 : 12;
+    if (SenaLocalTracker.preference() === 'auto' && localTrackingFrames >= needed && localTrackingAverage > limit) {
       senaLocalTracker.failed = new Error('este dispositivo tarda demasiado');
       $('local-tracking-status').textContent = `Este dispositivo tarda ${Math.round(localTrackingAverage)} ms por fotograma; se usa el servidor para detectar.`;
     }
@@ -935,9 +945,19 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
     // Total del navegador y, aparte, lo que tardó el servidor: si el total es mucho
     // mayor, el cuello de botella está en el navegador o en la red, no en el modelo.
     const serverMs = result.timings_ms?.total;
+    if (!local && serverMs != null && mode === 'test' && typeof SenaLocalTracker !== 'undefined') {
+      serverTrackingAverage = serverTrackingAverage ? .85 * serverTrackingAverage + .15 * serverMs : serverMs;
+      serverTrackingFrames += 1;
+      if (SenaLocalTracker.preference() === 'auto' && !SenaLocalTracker.promoted && !senaLocalTracker.failed
+          && serverTrackingFrames >= 20 && serverTrackingAverage > SERVER_SLOW_MS) {
+        SenaLocalTracker.promoted = true;
+        $('local-tracking-status').textContent = `El servidor tarda ${Math.round(serverTrackingAverage)} ms por fotograma; la detección de manos pasa a este equipo.`;
+      }
+    }
+    const handsMs = local ? null : (result.timings_ms?.tracking ?? 0) + (result.timings_ms?.recovery ?? 0);
     $('frame-latency').textContent = `${Math.round(performance.now() - started)} ms`
       + (local ? ` · manos en este equipo ${Math.round(local.ms)} ms` : '')
-      + (serverMs != null ? ` · servidor ${Math.round(serverMs)} ms` : '')
+      + (serverMs != null ? ` · servidor ${Math.round(serverMs)} ms` + (handsMs ? ` (manos ${Math.round(handsMs)})` : '') : '')
       + (result.light_mode && !local ? ' · modo rápido' : '');
     if (result.phase === 'capture-interrupted') {
       recording = false;

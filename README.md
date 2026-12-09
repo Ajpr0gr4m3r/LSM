@@ -128,6 +128,26 @@ El enlace es accesible por quien lo conozca y el tráfico pasa por Cloudflare. �
 
 También puedes ejecutar `cloudflared tunnel --url http://127.0.0.1:8765` en otra Terminal y configurar manualmente `--public-url` y `--phone-origin`, pero `--quick-tunnel` automatiza esos pasos.
 
+### Si se traba (pocos cuadros por segundo)
+
+En el Traductor, la etiqueta de latencia dice cuánto tarda cada cuadro, por ejemplo `111 ms · servidor 92 ms (manos 70)`. Seña analiza hasta 10 cuadros por segundo (100 ms por cuadro); la vista de la cámara no se detiene aunque el análisis vaya más lento.
+
+Medido con videos reales en el servidor: la detección de manos, cara y cuerpo de MediaPipe es ≈75 % del tiempo; el modelo de señas, ≈20 ms. Lo que hace Seña para no trabarse:
+
+- **Modo rápido automático:** si el servidor promedia más de 150 ms por cuadro, deja de refinar manos y de repetir lecturas dudosas, y busca una mano perdida como máximo cada 0.3 s. Con eso los picos de ≈45 ms por búsqueda de mano desaparecen.
+- **Detección en el navegador:** en «Automática», si el servidor promedia más de 130 ms, la detección de manos pasa al navegador (usa la tarjeta gráfica) y solo viajan los puntos. Si el navegador resulta más lento, vuelve sola al servidor. Se puede forzar en **Configuración → Cámara y captura → Detección de manos**.
+
+Ajustes (variables de entorno al iniciar `web_app.py`):
+
+| Variable | Por defecto | Efecto |
+|---|---|---|
+| `SENA_LIGHT_MS` | 150 | ms por cuadro para entrar al modo rápido (0 = nunca). |
+| `SENA_LIGHT_RECOVERY` | 0.3 | En modo rápido, cada cuántos segundos buscar una mano perdida (0 = en cada cuadro). |
+| `SENA_WORD_MIN_WINDOW` | 1.0 | Segundos de manos antes de intentar leer una palabra (0 = esperar la ventana completa de 3 s). |
+| `SENA_MIN_WINDOW` | 1.5 | Igual, para modelos entrenados con variantes rápidas. |
+
+Ejemplo en Windows: `$env:SENA_LIGHT_MS=110; .\.venv\Scripts\python.exe web_app.py`.
+
 ### Celulares en la misma red Wi-Fi (escuela, sin internet)
 
 Los celulares necesitan HTTPS para usar la cámara. Sin internet ni Cloudflare, la PC puede servirlo directamente en la red Wi-Fi:

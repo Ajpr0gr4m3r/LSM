@@ -43,6 +43,8 @@ class SenaLocalTracker {
     this.pending = null;
   }
   // «auto»: activo en celulares y tabletas (pantalla táctil sin ratón).
+  // Lo activa app.js en modo automático cuando el servidor tarda demasiado por cuadro.
+  static promoted = false;
   static preference() {
     try { return localStorage.getItem('sena-local-tracking') || 'auto'; } catch (_) { return 'auto'; }
   }
@@ -50,6 +52,8 @@ class SenaLocalTracker {
     const choice = SenaLocalTracker.preference();
     if (choice === 'on') return true;
     if (choice === 'off') return false;
+    // «Automática» en una computadora: pasa a este equipo si el servidor es lento.
+    if (SenaLocalTracker.promoted) return true;
     return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   }
   get ready() { return !!this.holistic && !this.failed; }

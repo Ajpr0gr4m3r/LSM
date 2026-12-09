@@ -81,6 +81,11 @@ WORD_MIN_WINDOW_SECONDS = float(os.environ.get('SENA_WORD_MIN_WINDOW', '1.0'))
 # modo cuando el promedio baja de LIGHT_MODE_EXIT_MS. 0 = nunca.
 LIGHT_MODE_MS = float(os.environ.get('SENA_LIGHT_MS', '150'))
 LIGHT_MODE_EXIT_MS = LIGHT_MODE_MS * .4
+# En modo rápido, los intentos de recuperar una mano perdida (detector de manos en
+# todo el cuadro, girado y sin girar) se hacen como máximo cada este número de
+# segundos. Medido con videos reales: eran ≈14 ms por cuadro en promedio y picos
+# de 45 ms que se sentían como tirones. 0 = en cada cuadro, como en modo normal.
+LIGHT_RECOVERY_SECONDS = float(os.environ.get('SENA_LIGHT_RECOVERY', '0.3'))
 HANDS = ((366, 429), (429, 492))
 
 
@@ -869,6 +874,11 @@ class Runtime:
                 return result, False
             refined = self.refine_downward_hand(item, mirrored, result)
             return refined, refined is not result
+        light = getattr(item, 'light_mode', False)
+        if light and LIGHT_RECOVERY_SECONDS > 0:
+            if now < getattr(item, 'light_recovery_after', 0.):
+                return result, False
+            item.light_recovery_after = now + LIGHT_RECOVERY_SECONDS
         if item.detail_regions:
             recovered = self.refine_downward_hand(item, mirrored, result)
             if recovered is not result:
@@ -1241,10 +1251,12 @@ class Runtime:
         stage = time.perf_counter()
         mirrored = cv2.flip(image, 1)
         _, results = mediapipe_detection(mirrored, session.holistic)
+        tracking_ms = (time.perf_counter()-stage)*1000
+        stage = time.perf_counter()
         results, recovered = self.recover_hand_tracking(session, mirrored, results, now)
         points = extract_keypoints(results)
         hands = hands_detected(results)
-        tracking_ms = (time.perf_counter()-stage)*1000
+        recovery_ms = (time.perf_counter()-stage)*1000
         stage = time.perf_counter()
         output = {'hands': hands, 'tracking_recovered': recovered, 'buffer': min(len(session.frames) // session.stride, SEQUENCE_LENGTH), 'captured': 0, 'draft_id': None,
                   'candidate': None, 'confirmed': None, 'confidence': 0, 'stability': 0,
@@ -1262,6 +1274,7 @@ class Runtime:
         quality['image_scope'] = visual['scope']
         output.update(quality=quality, phase='waiting', alternatives=[], latency_ms=0)
         output['timings_ms'] = {'decode': round(decode_ms, 2), 'tracking': round(tracking_ms, 2),
+                                'recovery': round(recovery_ms, 2),
                                 'quality': round((time.perf_counter()-stage)*1000, 2)}
         if interrupted:
             # La toma parcial no se guarda ni se reinicia a espaldas del usuario.
