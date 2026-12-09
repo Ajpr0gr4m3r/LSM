@@ -35,6 +35,8 @@ jobs:
       - run: python -m unittest discover -s tests -p test_keras_portability.py
       - run: python -m unittest discover -s tests -p test_vocabulary_catalog.py
       - run: python -m unittest discover -s tests -p test_synthetic.py
+      - run: python -m unittest discover -s tests -p test_short_human_import.py
+      - run: python -m unittest discover -s tests -p test_human_video_import.py
       - run: python -m unittest discover -s tests -p test_synthetic_batches.py
       - run: python -m unittest discover -s tests -p test_synthetic_scenarios.py
       - run: python -m unittest discover -s tests -p test_recognition_stability.py

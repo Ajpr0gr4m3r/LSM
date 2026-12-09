@@ -237,6 +237,17 @@ def sequence_from_frames(frames, rigs, hands_seen, stride=1):
     if hand_ratio < .8:
         warnings.append(f'Las manos se perdieron en {round((1 - hand_ratio) * 100)} % del tramo; revisa luz y encuadre.')
     n = len(active)
+    if n < SEQUENCE_LENGTH:
+        # El contexto de reposo puede no contener manos. No repetir ese cuadro
+        # vacío al rellenar una ejecución corta: conservar solo sus extremos
+        # observados, manteniendo intactos todos los huecos internos.
+        tracked = np.any(active[:, 366:] != 0, axis=1)
+        if not tracked.any():
+            raise MediaError('No quedaron manos detectadas al muestrear el video.')
+        start, end = np.flatnonzero(tracked)[[0, -1]]
+        active = active[start:end + 1]
+        rig_active = rig_active[start:end + 1]
+        n = len(active)
     if n < SEQUENCE_LENGTH // 2:
         raise MediaError(f'El tramo con manos dura {n / CAPTURE_FPS * stride:.1f} s; se necesitan al menos '
                          f'{SEQUENCE_LENGTH / 2 / CAPTURE_FPS * stride:.1f} s.')

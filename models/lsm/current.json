@@ -1,1 +1,5 @@
-{"version": "df651d05287840019300f7bac79a2806"}
+{
+  "version": "df651d05287840019300f7bac79a2806",
+  "requires_retraining": true,
+  "reason": "Se borraron ejemplos de una seña entrenada. Reentrena para actualizar el vocabulario; el modelo anterior está desactivado."
+}
