@@ -65,6 +65,14 @@ HAND_GAP_SECONDS = float(os.environ.get('SENA_HAND_GAP', '1.0'))
 # Solo para modelos entrenados con variantes de seña rápida (metadata
 # «speed_augmentation»); con los anteriores se espera la ventana completa.
 MIN_WINDOW_SECONDS = float(os.environ.get('SENA_MIN_WINDOW', '1.5'))
+# Palabras y frases con modelos SIN variantes rápidas: esos modelos esperaban la
+# ventana completa (3 s de manos visibles). Un «Hola» a velocidad natural dura
+# ~1.5 s y la persona baja las manos: la ventana se borraba sin llenarse y Hola
+# no se confirmaba nunca (0 de 52 tomas). Desde 1 s de manos se intenta leer,
+# pero SOLO se aceptan palabras y frases; una letra (J, H…) al inicio de su
+# movimiento se parece a otra (I, G), así que las letras esperan la ventana
+# completa como antes. 0 = desactivado.
+WORD_MIN_WINDOW_SECONDS = float(os.environ.get('SENA_WORD_MIN_WINDOW', '1.0'))
 # Modo rápido para computadoras lentas. Con ~550 ms por cuadro la app ve menos
 # de 2 cuadros por segundo y un saludo (la mano va y viene ~2 veces por segundo)
 # ni siquiera se alcanza a ver. Si el procesamiento promedio supera este límite,
@@ -1377,13 +1385,19 @@ class Runtime:
             output['buffer'] = min(covered, SEQUENCE_LENGTH)
             bundle = self.load_model(session.language)
             minimum = SEQUENCE_LENGTH
+            words_only = False
             if MIN_WINDOW_SECONDS > 0 and bundle and bundle[1].get('speed_augmentation'):
                 minimum = min(SEQUENCE_LENGTH, int(round(MIN_WINDOW_SECONDS / step)) + 1)
+            elif WORD_MIN_WINDOW_SECONDS > 0 and bundle and session.stride == 1:
+                # Solo el perfil de señas sueltas; las frases de ≈6 s esperan su ventana.
+                minimum = min(SEQUENCE_LENGTH, int(round(WORD_MIN_WINDOW_SECONDS / step)) + 1)
+                words_only = covered < SEQUENCE_LENGTH
             ready = covered >= minimum
         else:
             output['buffer'] = min(len(session.frames) // session.stride, SEQUENCE_LENGTH)
             ready = len(session.frames) >= SEQUENCE_LENGTH * session.stride
             bundle = self.load_model(session.language)
+            words_only = False
         if not bundle or not ready:
             return output
         model, metadata = bundle
@@ -1432,6 +1446,10 @@ class Runtime:
             # Preserve the decision behavior of previously saved models.
             session.probabilities.append(probs)
             probs = np.mean(session.probabilities, axis=0)
+        if words_only and len(metadata['labels'][int(np.argmax(probs))].get('text', '')) < 2:
+            # Ventana parcial que parece una letra: esperar la ventana completa.
+            output['phase'] = 'observing'
+            return output
         strict = payload.get('strict') is True
         general = metadata.get('recognition_runtime') == 'general-temporal-v1'
         details = decision_details(raw_sequence, probs, metadata, strict=strict, test_mode=not general)
