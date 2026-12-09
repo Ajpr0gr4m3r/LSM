@@ -83,7 +83,10 @@ class SenaCandidateSpeech {
       return null;
     }
     this.absentSince = null;
-    const sign = result.confirmed || (provisional && (result.candidate || result.proposed_candidate));
+    // Nunca se lee una propuesta rechazada (la seña «más parecida»): solo la
+    // confirmada o, si se activa la lectura provisional, una que ya pasó todos
+    // los filtros y espera estabilidad.
+    const sign = result.confirmed || (provisional && result.candidate);
     const confidence = Number(result.confirmed_confidence ?? result.confidence);
     const blocked = ['hand', 'rival', 'temporal', 'capture_quality'].includes(result.rejection_code);
     if (!sign?.id || !Number.isFinite(confidence) || confidence < this.threshold || confidence > 1 || (blocked && !result.confirmed)) {

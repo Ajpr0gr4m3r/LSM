@@ -9,7 +9,14 @@ FINGER_PREPROCESSING = 'stable-finger-geometry-v4'
 DISCRIMINATIVE_PREPROCESSING = 'articulation-motion-v5'
 CHEST_PREPROCESSING = 'chest-location-v6'
 ADAPTIVE_PREPROCESSING = 'adaptive-articulation-v7'
+# v7 + cercanía de dedos y palma a puntos anatómicos (barbilla, mejillas, frente…).
+ANATOMY_PREPROCESSING = 'adaptive-anatomy-v8'
 CHEST_CHANNELS = 13
+ANATOMY_ANCHORS = ('barbilla', 'boca', 'nariz', 'frente', 'mejilla izquierda', 'mejilla derecha',
+                   'sien izquierda', 'sien derecha', 'oreja izquierda', 'oreja derecha', 'cuello',
+                   'hombro izquierdo', 'hombro derecho', 'pecho', 'otra mano')
+ANATOMY_HAND_POINTS = ('pulgar', 'índice', 'palma')
+ANATOMY_CHANNELS = 2 * (len(ANATOMY_HAND_POINTS) * len(ANATOMY_ANCHORS) + 1)
 
 
 # Devuelve el número de canales esperado por cada versión y rechaza versiones desconocidas.
@@ -59,6 +66,8 @@ def _memo_by_content(maxsize=24):
     return decorate
 
 def feature_dimension(preprocessing):
+    if preprocessing == ANATOMY_PREPROCESSING:
+        return feature_dimension(ADAPTIVE_PREPROCESSING) + ANATOMY_CHANNELS
     if preprocessing in (CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING):
         return feature_dimension(DISCRIMINATIVE_PREPROCESSING) + CHEST_CHANNELS
     if preprocessing == DISCRIMINATIVE_PREPROCESSING:
@@ -91,14 +100,17 @@ def local_hands(points):
 # Aplica exactamente el preprocesamiento indicado por los metadatos del modelo.
 def prepare_sequence(points, preprocessing=HAND_PREPROCESSING):
     feature_dimension(preprocessing)
-    if preprocessing in (DISCRIMINATIVE_PREPROCESSING, CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING):
-        stable = adaptive_landmarks(points) if preprocessing == ADAPTIVE_PREPROCESSING else smooth_landmarks(points)
+    if preprocessing in (DISCRIMINATIVE_PREPROCESSING, CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING, ANATOMY_PREPROCESSING):
+        adaptive = preprocessing in (ADAPTIVE_PREPROCESSING, ANATOMY_PREPROCESSING)
+        stable = adaptive_landmarks(points) if adaptive else smooth_landmarks(points)
         body = normalize_sequence(stable)
         normalize_face(body)
         fingers = np.concatenate([body, local_hands(stable), finger_geometry(stable)], axis=-1)
         features = [fingers, articulation_motion(stable)]
-        if preprocessing in (CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING):
+        if preprocessing in (CHEST_PREPROCESSING, ADAPTIVE_PREPROCESSING, ANATOMY_PREPROCESSING):
             features.append(chest_location(stable))
+        if preprocessing == ANATOMY_PREPROCESSING:
+            features.append(anatomy_contacts(stable))
         return np.concatenate(features, axis=-1)
     if preprocessing is None:
         return np.asarray(points, dtype=np.float32)
@@ -112,6 +124,71 @@ def prepare_sequence(points, preprocessing=HAND_PREPROCESSING):
     if preprocessing in (HAND_PREPROCESSING, STABLE_PREPROCESSING):
         return np.concatenate([body, local_hands(points)], axis=-1)
     return body
+
+
+@_memo_by_content()
+def anatomy_contacts(points):
+    """Cercanía de pulgar, índice y palma de cada mano a puntos del cuerpo.
+
+    El rostro normalizado se expresa respecto a los ojos y pierde dónde está la
+    mano frente a la barbilla o la mejilla; estas columnas lo devuelven. Para
+    cada mano: cercanía = exp(-distancia / 0.3 anchos de hombros) a barbilla,
+    boca, nariz, frente, mejillas, sienes, orejas, cuello, hombros, pecho y la
+    otra palma (≈1 contacto, ≈0.5 cerca, ≈0 espacio neutro o dato ausente),
+    más un indicador de mano presente. La lateralidad se conserva: la mano
+    izquierda y la derecha ocupan columnas distintas y cada lado del rostro
+    tiene su propio punto. Las sienes se aproximan con el extremo de la ceja
+    y el cuello entre hombros y nariz (MediaPipe no los marca).
+    """
+    from config import FACE_KEY_INDICES
+    raw = np.asarray(points, dtype=np.float32)
+    pose, face, left, right = regions(raw)
+    frames = len(raw)
+
+    def face_point(*indices):
+        rows = [FACE_KEY_INDICES.index(i) for i in indices]
+        xy = face[:, rows, :2].mean(axis=1)
+        present = np.all(np.any(face[:, rows, :3] != 0, axis=-1), axis=1)
+        return xy, present
+
+    def pose_point(index):
+        return pose[:, index, :2], pose[:, index, 3] >= .4
+
+    shoulder_l, shoulder_l_ok = pose_point(11)
+    shoulder_r, shoulder_r_ok = pose_point(12)
+    nose_pose, nose_pose_ok = pose_point(0)
+    shoulders_ok = shoulder_l_ok & shoulder_r_ok
+    middle = (shoulder_l + shoulder_r) / 2
+    width = np.linalg.norm(shoulder_r - shoulder_l, axis=-1)
+    cheek_l, cheek_r = face_point(234), face_point(454)
+    face_width = np.linalg.norm(cheek_l[0] - cheek_r[0], axis=-1)
+    # Escala: ancho de hombros; si no se ven, el ancho del rostro (≈0.6 hombros).
+    scale = np.where(shoulders_ok & (width > .03), width, np.where(cheek_l[1] & cheek_r[1], face_width / .6, 0))
+    chest = middle + np.stack([np.zeros(frames), .45 * width], axis=-1)
+    neck = middle + .35 * (nose_pose - middle)
+    anchors = [face_point(152), face_point(13, 14), face_point(4), face_point(10), cheek_l, cheek_r,
+               face_point(70), face_point(300), pose_point(7), pose_point(8),
+               (neck, shoulders_ok & nose_pose_ok), (shoulder_l, shoulder_l_ok), (shoulder_r, shoulder_r_ok),
+               (chest, shoulders_ok)]
+    out = np.zeros((frames, ANATOMY_CHANNELS), np.float32)
+    hands = (left, right)
+    palms = [hand[:, [0, 5, 9, 13, 17], :2].mean(axis=1) for hand in hands]
+    present = [np.any(hand[:, :, :3] != 0, axis=(1, 2)) for hand in hands]
+    per_hand = len(ANATOMY_HAND_POINTS) * len(ANATOMY_ANCHORS) + 1
+    for side, hand in enumerate(hands):
+        other = 1 - side
+        targets = anchors + [(palms[other], present[other])]
+        points_of_hand = (hand[:, 4, :2], hand[:, 8, :2], palms[side])
+        base = side * per_hand
+        column = base
+        for point in points_of_hand:
+            for xy, ok in targets:
+                valid = present[side] & ok & (scale > 0)
+                distance = np.linalg.norm(point - xy, axis=-1) / np.maximum(scale, 1e-6)
+                out[:, column] = np.where(valid, np.exp(-distance / .3), 0)
+                column += 1
+        out[:, base + per_hand - 1] = present[side]
+    return out
 
 
 @_memo_by_content()

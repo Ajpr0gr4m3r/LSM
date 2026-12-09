@@ -175,7 +175,7 @@ async function takePhoneSnapshot() {
     const result=await phoneApi('/api/phone/snapshot',{image});
     if (mark!==phoneSession) return;
     $p('phone-snapshot-result').textContent=result.accepted ? `${result.label.text} · comparación de forma, sin probabilidad temporal.` : result.reason;
-    $p('phone-result').textContent=result.accepted ? result.label.text : 'Foto sin confirmar';
+    $p('phone-result').textContent=result.accepted ? result.label.text : 'Seña no encontrada';
     if (result.conversation) drawPhoneMessages(result.conversation);
   } catch(error) {phoneError(error.message);}
   finally {phoneSnapshotBusy=false;$p('phone-snapshot').disabled=!phoneStream || !$p('phone-snapshot-mode').checked;}

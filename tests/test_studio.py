@@ -189,6 +189,23 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(data.inventory('asl')[0]['samples'],1)
         self.assertTrue(list((self.root/'trash'/'lsm').glob('*/*/*.npz')))
 
+    # Borrar algunas tomas de una seña entrenada no apaga el Traductor; borrar la última sí.
+    def test_deleting_some_samples_keeps_model_active_until_a_sign_is_empty(self):
+        from studio_services import dataset_operation
+        from test_admin import configure
+        configure(self.root/'admin'/'auth.json')
+        runtime=web_app.Runtime()
+        root=langs.model_dir('lsm');version='b'*32;(root/version).mkdir(parents=True)
+        (root/'current.json').write_text(json.dumps({'version':version}))
+        (root/version/'metadata.json').write_text(json.dumps({'language':'lsm','pipeline':langs.pipeline_spec(),'labels':langs.labels_for('lsm')[:2]}))
+        first=Path(data.save_sequence('lsm','hola',self.raw)).stem
+        second=Path(data.save_sequence('lsm','hola',self.raw)).stem
+        payload={'language':'lsm','samples':[first],'confirmed':True,'password':'test-only-password'}
+        dataset_operation(runtime,'/api/dataset/delete',payload)
+        self.assertNotIn('requires_retraining',json.loads((root/'current.json').read_text()))
+        dataset_operation(runtime,'/api/dataset/delete',{**payload,'samples':[second]})
+        self.assertTrue(json.loads((root/'current.json').read_text())['requires_retraining'])
+
     # Prueba automatizada: verifica restore checks removed classes and loads legacy model.
     def test_restore_checks_removed_classes_and_loads_legacy_model(self):
         import tensorflow as tf
