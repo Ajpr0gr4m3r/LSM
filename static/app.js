@@ -170,22 +170,41 @@ function render() {
     row.className = 'sample-row' + (item.samples >= state.minimum_samples ? ' enough' : '');
     const label = document.createElement('span');
     label.textContent = item.text;
-    const count = document.createElement('strong');
-    count.textContent = item.synthetic_samples
-      ? `${item.samples} reales + ${item.synthetic_samples} generadas · ${item.total_samples} en total`
-      : `${item.samples} / ${state.minimum_samples} mín. · recomendado 30–${state.recommended_samples}`;
-    if (item.samples > 0 && !p.model?.labels.some((x) => x.id === item.id)) {
-      const status = document.createElement('small');
-      status.className = 'pending-label';
-      status.textContent = 'Por entrenar';
-      label.append(status);
-    }
-    row.append(label, count);
-    if (item.invalid) {
-      const invalid = document.createElement('small');
-      invalid.textContent = ` ${item.invalid} inválidos`;
-      row.append(invalid);
-    }
+    row.dataset.label = item.id;
+    row.setAttribute("role", "button");
+    row.tabIndex = 0;
+    row.setAttribute(
+      "aria-label",
+      `${item.text}: ${item.samples} reales y ${item.synthetic_samples || 0} sintéticas`,
+    );
+    row.setAttribute("aria-pressed", String(selectedLetter === item.text));
+    const count = document.createElement("strong");
+    count.className = "sample-real-count";
+    count.textContent = item.samples;
+    const generated = document.createElement("span");
+    generated.className = "sample-generated-count";
+    generated.textContent = item.synthetic_samples || 0;
+    const status = document.createElement("small");
+    status.className = "pending-label";
+    status.textContent = p.model?.labels.some((x) => x.id === item.id)
+      ? "En el modelo"
+      : item.samples >= state.minimum_samples
+        ? "Lista para entrenar"
+        : "Pendiente";
+    if (item.invalid) status.textContent += ` · ${item.invalid} inválidas`;
+    label.append(status);
+    row.append(label, count, generated);
+    const select = () => {
+      if (typeof productSelectDataset === "function")
+        productSelectDataset(item);
+    };
+    row.addEventListener("click", select);
+    row.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
     $('sample-list').append(row);
   }
   const populated = selectedTrainingClasses(p);
@@ -265,20 +284,55 @@ function render() {
   const summary = $('model-summary');
   summary.replaceChildren();
   if (p.model && state.user?.studio_admin) {
-    const strong = document.createElement('strong');
-    strong.textContent = `${p.code}: ${p.model.labels.length} señas entrenadas. `;
-    const learned = new Set(p.model.labels.map(label => label.id));
-    const untrained = p.labels.filter(label => label.samples > 0 && !learned.has(label.id));
+    const model = p.model;
+    const metrics = document.createElement("dl");
+    metrics.className = "model-overview-metrics";
+    const percent = (value) =>
+      Number.isFinite(value) ? (100 * value).toFixed(1) + " %" : "Sin dato";
+    const finalEpoch = model.history?.at(-1);
+    for (const [label, value] of [
+      ["Señas", model.labels.length],
+      ["Prueba reservada", percent(model.test_accuracy)],
+      ["Última época · validación", percent(finalEpoch?.val_accuracy)],
+      ["Épocas registradas", model.history?.length || "Sin dato"],
+      ["Ejemplos de prueba", model.split?.test ?? "Sin dato"],
+      [
+        "Última pérdida · validación",
+        Number.isFinite(finalEpoch?.val_loss)
+          ? finalEpoch.val_loss.toFixed(3)
+          : "Sin dato",
+      ],
+    ]) {
+      const entry = document.createElement("div");
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const definition = document.createElement("dd");
+      definition.textContent = value;
+      entry.append(term, definition);
+      metrics.append(entry);
+    }
+    summary.append(metrics);
+    const note = document.createElement("p");
+    note.className = "help";
+    note.textContent =
+      model.evaluation_note ||
+      "Consulta la evaluación y su separación de datos antes de interpretar los resultados.";
+    summary.append(note);
+    const learned = new Set(model.labels.map((label) => label.id));
+    const untrained = p.labels.filter(
+      (label) => label.samples > 0 && !learned.has(label.id),
+    );
     if (untrained.length) {
-      const warning = document.createElement('p');
-      warning.className = 'model-warning';
-      warning.textContent = `Aún no aprendió: ${untrained.map(label => label.text).join(', ')}. Inclúyelas en un nuevo entrenamiento antes de probarlas.`;
+      const warning = document.createElement("details");
+      warning.className = "disclosure model-warning";
+      const title = document.createElement("summary");
+      title.textContent = `${untrained.length} señas con tomas todavía no están en el modelo`;
+      const text = document.createElement("p");
+      text.className = "help";
+      text.textContent = `Aún no aprendió: ${untrained.map((label) => label.text).join(", ")}. Inclúyelas en un nuevo entrenamiento antes de probarlas.`;
+      warning.append(title, text);
       summary.append(warning);
     }
-    summary.append(
-      strong,
-      `Aciertos en prueba reservada: ${(100 * p.model.test_accuracy).toFixed(1)}% (${p.model.split.test} ejemplos). ${p.model.evaluation_note}`,
-    );
   } else if (!p.model) {
     summary.textContent =
       p.model_error ||

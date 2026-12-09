@@ -74,7 +74,7 @@ def collect():
         try:
             b=path.read_bytes();video_hash=hashlib.sha256(b).hexdigest()
             decoded=video_source(b,'lsm');raw=decoded['sequence'];quality=sequence_quality(raw)
-            if quality['usable_ratio']<.9:raise ValueError('Detección insuficiente: '+str(quality))
+            if quality['low_quality']:raise ValueError('Detección insuficiente: '+str(quality))
             person=int(match[2]);participant=f'cicese-glosses-S{person}'
             meta={'origin':'public-video','synthetic':False,'source_url':SOURCE,
                   'source_clip':clip,'source_video_sha256':video_hash,'source_gloss':match[1],

@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="es" data-theme="light" class="studio-edition conversation-disabled">
+<html
+  lang="es"
+  data-theme="light"
+  class="studio-edition conversation-disabled product-edition"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -7,83 +11,188 @@
     <title>Seña · Equipo</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/static/styles.css" />
-    <script defer src="/static/continuous.js"></script>
-    <script defer src="/static/speech.js"></script>
-    <script defer src="/static/local_tracking.js"></script>
-    <script defer src="/static/app.js"></script>
-    <script defer src="/static/phrases.js"></script>
-    <script defer src="/static/studio.js"></script>
-    <script defer src="/static/vocabulary.js"></script>
-    <script defer src="/static/transcript.js"></script>
-    <script defer src="/static/synthetic.js"></script>
-    <script defer src="/static/accounts.js"></script>
-    <script defer src="/static/conversation.js"></script>
-    <script defer src="/static/translator.js"></script>
-    <script defer src="/static/lessons.js"></script>
-    <script defer src="/static/learning.js"></script>
+    <script defer="" src="/static/continuous.js"></script>
+    <script defer="" src="/static/speech.js"></script>
+    <script defer="" src="/static/local_tracking.js"></script>
+    <script defer="" src="/static/app.js"></script>
+    <script defer="" src="/static/phrases.js"></script>
+    <script defer="" src="/static/studio.js"></script>
+    <script defer="" src="/static/vocabulary.js"></script>
+    <script defer="" src="/static/transcript.js"></script>
+    <script defer="" src="/static/synthetic.js"></script>
+    <script defer="" src="/static/accounts.js"></script>
+    <script defer="" src="/static/conversation.js"></script>
+    <script defer="" src="/static/translator.js"></script>
+    <script defer="" src="/static/lessons.js"></script>
+    <script defer="" src="/static/learning.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Ir al contenido</a>
     <div class="app-layout" id="team-workspace">
-      <aside class="sidebar">
-        <a href="#home" class="brand" aria-label="Seña, inicio"
-          ><span class="brand-mark"
-            ><svg class="icon" aria-hidden="true">
-              <use href="/static/vendor/lucide.svg#hand"></use></svg></span
-          >seña<span class="brand-period">.</span></a
-        ><span class="studio-label">ESTUDIO LSM</span>
+      <aside class="sidebar" id="team-navigation">
+        <div class="sidebar-brand">
+          <a href="#home" class="brand" aria-label="Seña, inicio"
+            ><span class="brand-mark"
+              ><svg class="icon" aria-hidden="true">
+                <use href="/static/vendor/lucide.svg#hand"></use></svg></span
+            >seña<span class="brand-period">.</span></a
+          ><button class="secondary" id="nav-collapse" type="button">
+            <svg class="icon" aria-hidden="true">
+              <use href="/static/vendor/lucide.svg#menu"></use></svg
+            ><span>Contraer menú</span>
+          </button>
+        </div>
         <nav class="main-nav" aria-label="Navegación principal">
-          <button type="button" data-view="home" aria-label="Inicio" aria-current="true">
-            <svg class="icon" aria-hidden="true">
-              <use href="/static/vendor/lucide.svg#layout-dashboard"></use></svg
-            ><span>Inicio</span></button
-          ><button type="button" data-view="translator" aria-current="false"><svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#hand"></use></svg><span>Traductor</span></button
-          ><button type="button" data-view="learning" aria-current="false"><svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#layout-dashboard"></use></svg><span>Aprendizaje</span></button
-          ><button type="button" data-view="conversation" aria-label="Conversación" aria-current="false">
-            <svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#circle-help"></use></svg>
-            <span>Conversación</span></button
-          ><button type="button" data-view="dataset" data-admin-only hidden aria-label="Dataset" aria-current="false">
-            <svg class="icon" aria-hidden="true">
-              <use href="/static/vendor/lucide.svg#database"></use></svg
-            ><span>Dataset</span></button
-          ><button
-            type="button"
-            data-view="training" data-admin-only hidden
-            aria-label="Entrenamiento"
-            aria-current="false"
+          <div class="navigation-group">
+            <p class="navigation-caption">Comunicación</p>
+            <button
+              type="button"
+              data-view="home"
+              aria-label="Inicio"
+              aria-current="true"
+              title="Inicio"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use
+                  href="/static/vendor/lucide.svg#layout-dashboard"
+                ></use></svg
+              ><span>Inicio</span></button
+            ><button
+              type="button"
+              data-view="translator"
+              aria-current="false"
+              title="Traductor"
+              aria-label="Traductor"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/vendor/lucide.svg#hand"></use></svg
+              ><span>Traductor</span></button
+            ><button
+              type="button"
+              data-view="learning"
+              aria-current="false"
+              title="Aprendizaje"
+              aria-label="Aprendizaje"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use
+                  href="/static/vendor/lucide.svg#layout-dashboard"
+                ></use></svg
+              ><span>Aprendizaje</span></button
+            ><button
+              type="button"
+              data-view="conversation"
+              aria-label="Conversación"
+              aria-current="false"
+              title="Conversación"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/vendor/lucide.svg#circle-help"></use>
+              </svg>
+              <span>Conversación</span>
+            </button>
+          </div>
+          <div
+            class="navigation-group laboratory-nav"
+            data-admin-only=""
+            hidden=""
           >
-            <svg class="icon" aria-hidden="true">
-              <use href="/static/vendor/lucide.svg#activity"></use></svg
-            ><span>Entrenamiento</span></button
-          ><button type="button" data-view="synthetic" data-admin-only hidden aria-label="Generador sintético" aria-current="false">
-            <svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#layers"></use></svg
-            ><span>Generador</span></button
-          ><button
+            <p class="navigation-caption">Laboratorio</p>
+            <button
+              type="button"
+              data-view="dataset"
+              data-admin-only=""
+              hidden=""
+              aria-label="Dataset"
+              aria-current="false"
+              title="Dataset"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/vendor/lucide.svg#database"></use></svg
+              ><span>Dataset</span></button
+            ><button
+              type="button"
+              data-view="training"
+              data-admin-only=""
+              hidden=""
+              aria-label="Entrenamiento"
+              aria-current="false"
+              title="Entrenamiento"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/vendor/lucide.svg#activity"></use></svg
+              ><span>Entrenamiento</span></button
+            ><button
+              type="button"
+              data-view="synthetic"
+              data-admin-only=""
+              hidden=""
+              aria-label="Generador"
+              aria-current="false"
+              title="Generador"
+            >
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/vendor/lucide.svg#layers"></use></svg
+              ><span>Generador</span>
+            </button>
+          </div>
+        </nav>
+        <div class="sidebar-language-title" hidden="">
+          PERFIL ACTIVO <span>01</span>
+        </div>
+        <nav id="languages" aria-label="Elegir lengua de señas"></nav>
+        <div class="sidebar-foot">
+          <span>Laboratorio LIA</span><small>Lengua de Señas Mexicana</small>
+        </div>
+        <div class="navigation-utilities">
+          <button
             type="button"
             data-view="settings"
             aria-label="Configuración"
             aria-current="false"
+            title="Configuración"
           >
             <svg class="icon" aria-hidden="true">
               <use href="/static/vendor/lucide.svg#settings-2"></use></svg
-            ><span>Configuración</span>
+            ><span>Configuración</span></button
+          ><button class="secondary" id="nav-appearance" type="button">
+            <svg class="icon" aria-hidden="true">
+              <use href="/static/vendor/lucide.svg#sun"></use></svg
+            ><span>Apariencia</span></button
+          ><button
+            type="button"
+            id="studio-admin-toggle"
+            class="studio-admin-toggle"
+            aria-label="Modo administrador"
+          >
+            Admin
           </button>
-        </nav>
-        <div class="sidebar-language-title">PERFIL ACTIVO <span>01</span></div>
-        <nav id="languages" aria-label="Elegir lengua de señas"></nav>
-        <div class="sidebar-foot">
-          <span class="local-dot"></span
-          ><span>Servidor del equipo<small>Ejemplos compartidos.</small></span
-          ><svg class="icon" aria-hidden="true">
-            <use href="/static/vendor/lucide.svg#shield-check"></use>
-          </svg>
         </div>
       </aside>
+      <button class="secondary" id="nav-scrim" type="button" hidden="">
+        <span>Cerrar menú</span>
+      </button>
       <div class="app-main">
         <header class="app-header">
-          <div class="header-trail">Estudio <span>/</span> <b id="view-breadcrumb">Inicio</b></div>
+          <button
+            class="secondary"
+            id="mobile-menu"
+            type="button"
+            aria-expanded="false"
+            aria-controls="team-navigation"
+          >
+            <svg class="icon" aria-hidden="true">
+              <use href="/static/vendor/lucide.svg#menu"></use></svg
+            ><span>Abrir menú</span>
+          </button>
+          <div class="header-trail">
+            Estudio <span>/</span> <b id="view-breadcrumb">Inicio</b>
+          </div>
           <div class="header-actions">
-            <span id="current-account" class="mini-badge"></span><button id="account-logout" type="button" class="text-button">Salir</button>
+            <span id="current-account" class="mini-badge"></span
+            ><button id="account-logout" type="button" class="text-button">
+              Salir
+            </button>
             <span class="local-chip"
               ><svg class="icon" aria-hidden="true">
                 <use href="/static/vendor/lucide.svg#shield-check"></use>
@@ -102,7 +211,7 @@
             </button>
           </div>
         </header>
-        <main id="main-content">
+        <main id="main-content" tabindex="-1">
           <div class="page-heading">
             <div>
               <p class="eyebrow" id="view-eyebrow">ESTUDIO</p>
@@ -111,86 +220,205 @@
             </div>
             <div class="profile-context">
               <span id="breadcrumb">LSM</span>
-              <div><strong id="language-name"></strong><small id="language-detail"></small></div>
+              <div>
+                <strong id="language-name"></strong
+                ><small id="language-detail"></small>
+              </div>
               <span id="model-badge" class="badge"></span>
             </div>
           </div>
-          <div id="notice" role="status" aria-live="polite" hidden></div>
-          <section id="view-home" class="view folio" aria-labelledby="folio-title">
-            <header class="folio-head">
-              <div class="folio-lead">
-                <p class="folio-caption">Laboratorio LIA · Proyecto Seña</p>
-                <h1 id="folio-title">Atlas de señas</h1>
-                <p id="home-intro" class="home-intro">Comunicar también está en tus manos.</p>
-                <button type="button" class="primary folio-start" data-view="translator">
-                  <svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#hand"></use></svg>
-                  Abrir traductor
-                </button>
-              </div>
-              <div class="folio-cover">
-                <div class="folio-illustration" aria-hidden="true">
-                  <div class="folio-viewfinder">
-                    <svg class="icon folio-hand"><use href="/static/vendor/lucide.svg#hand"></use></svg>
-                  </div>
-                  <span class="folio-sample-mark"></span>
-                  <span class="folio-sample-mark"></span>
-                  <span class="folio-sample-mark"></span>
-                </div>
-                <div class="folio-cover-caption">
-                  <span>Lengua de Señas Mexicana</span>
-                  <div id="profile-grid" class="folio-profiles"></div>
-                </div>
-              </div>
-            </header>
-            <dl id="dashboard-stats" class="folio-counts"></dl>
-            <div class="folio-spread">
-              <section class="folio-plot">
-                <div class="folio-rule"><h2>Muestras por seña</h2></div>
-                <div id="folio-chart" class="folio-chart"></div>
-
-              </section>
-              <section class="folio-directory">
-                <div class="folio-rule"><h2>Herramientas</h2></div>
-                <button type="button" class="folio-action" data-view="settings"><span>Configuración</span><span aria-hidden="true">↗</span></button>
-                <button type="button" class="folio-action" data-view="dataset" data-admin-only hidden><span>Registrar ejemplos</span><span aria-hidden="true">↗</span></button>
-                <button type="button" class="folio-action" data-view="training" data-admin-only hidden><span>Evaluar el modelo</span><span aria-hidden="true">↗</span></button>
-                <p id="next-step" class="folio-note"></p>
-              </section>
+          <div id="notice" role="status" aria-live="polite" hidden=""></div>
+          <section
+            id="view-home"
+            class="view folio"
+            aria-labelledby="folio-title"
+          >
+            <div class="home-heading">
+              <p class="overline">Seña · LIA</p>
+              <h1 id="folio-title">Tu espacio de comunicación</h1>
+              <p id="home-intro">Elige cómo quieres empezar.</p>
             </div>
-            <section class="folio-log" data-admin-only hidden><div class="folio-rule"><h2>Bitácora reciente</h2></div>
-              <div id="recent-activity" class="folio-events"></div>
+            <div class="launch-actions">
+              <button
+                class="launch-action"
+                type="button"
+                data-view="translator"
+              >
+                <svg class="icon" aria-hidden="true">
+                  <use href="/static/vendor/lucide.svg#hand"></use></svg
+                ><span
+                  ><strong>Traductor</strong
+                  ><small>Comunícate con señas, texto o voz.</small></span
+                ><svg class="icon" aria-hidden="true">
+                  <use href="/static/vendor/lucide.svg#chevron-right"></use>
+                </svg></button
+              ><button class="launch-action" type="button" data-view="learning">
+                <svg class="icon" aria-hidden="true">
+                  <use
+                    href="/static/vendor/lucide.svg#layout-dashboard"
+                  ></use></svg
+                ><span
+                  ><strong>Aprendizaje</strong
+                  ><small>Frases para la escuela, el hospital, pedir ayuda y más.</small></span
+                ><svg class="icon" aria-hidden="true">
+                  <use href="/static/vendor/lucide.svg#chevron-right"></use>
+                </svg>
+              </button>
+            </div>
+            <section class="home-model-status">
+              <div class="section-heading">
+                <h2>Vocabulario activo</h2>
+                <span id="home-model-state" class="status-tag"></span>
+              </div>
+              <p id="home-model-detail"></p>
+              <div id="profile-grid" class="folio-profiles"></div>
+            </section>
+            <details class="disclosure home-vocabulary">
+              <summary>Consultar vocabulario del modelo</summary>
+              <label for="home-vocabulary-search">Buscar una seña</label
+              ><input
+                id="home-vocabulary-search"
+                type="search"
+                placeholder="Palabra o letra"
+              />
+              <ul id="home-vocabulary-list" class="chips"></ul>
+            </details>
+            <section class="home-laboratory" data-admin-only="" hidden="">
+              <h2>Resumen del laboratorio</h2>
+              <dl id="dashboard-stats" class="folio-counts"></dl>
+              <div class="home-data-summary">
+                <h2>Dataset</h2>
+                <div id="folio-chart" class="folio-chart"></div>
+                <p id="next-step" class="folio-note"></p>
+              </div>
+              <section class="folio-log" data-admin-only="" hidden="">
+                <div class="folio-rule"><h2>Bitácora reciente</h2></div>
+                <div id="recent-activity" class="folio-events"></div>
+              </section>
             </section>
           </section>
-          <section id="view-recognition" class="view" hidden>
+          <section id="view-recognition" class="view" hidden="">
             <div class="recognition-grid instrument">
-              <div id="recognition-camera"><div class="desk-label"><span>01 / VISOR</span><h2>Cámara de reconocimiento</h2></div>
+              <div id="recognition-camera">
+                <div class="desk-label"><h2>Cámara</h2></div>
                 <div id="camera-workspace" class="camera-column">
-                  <label class="check-row capture-consent"><input id="shared-camera-consent" type="checkbox" /> Permito procesar imágenes de mi cámara en este servidor. Las imágenes no se guardan; las tomas que nombre y guarde compartirán sus puntos de referencia con el equipo.</label>
-                  <div class="camera-panel">
-                    <video id="camera" autoplay playsinline muted hidden></video>
-                    <canvas id="hand-rig" aria-hidden="true" hidden></canvas>
+                  <label class="check-row capture-consent"
+                    ><input id="shared-camera-consent" type="checkbox" />
+                    Permito procesar imágenes de mi cámara en este servidor. Las
+                    imágenes no se guardan; las tomas que nombre y guarde
+                    compartirán sus puntos de referencia con el equipo.</label
+                  >
+                  <div
+                    class="camera-toolbar"
+                    aria-label="Herramientas de cámara"
+                  >
+                    <button class="secondary" id="camera-power" type="button">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="/static/vendor/lucide.svg#camera"></use></svg
+                      ><span>Activar cámara</span></button
+                    ><button
+                      id="camera-rig-toggle"
+                      type="button"
+                      aria-pressed="false"
+                      aria-label="Mostrar rig de cabeza, torso y manos"
+                    >
+                      Rig · apagado</button
+                    ><button class="secondary" id="camera-picker" type="button">
+                      <svg class="icon" aria-hidden="true">
+                        <use
+                          href="/static/vendor/lucide.svg#chevron-down"
+                        ></use></svg
+                      ><span>Cámara</span></button
+                    ><button
+                      class="secondary"
+                      id="camera-mirror"
+                      type="button"
+                      aria-pressed="true"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use
+                          href="/static/vendor/lucide.svg#refresh-cw"
+                        ></use></svg
+                      ><span>Espejo</span></button
+                    ><button
+                      class="secondary"
+                      id="camera-fullscreen"
+                      type="button"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="/static/vendor/lucide.svg#scan"></use></svg
+                      ><span>Ampliar</span></button
+                    ><button
+                      class="secondary"
+                      id="camera-preferences-open"
+                      type="button"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use
+                          href="/static/vendor/lucide.svg#settings-2"
+                        ></use></svg
+                      ><span>Ajustes</span>
+                    </button>
+                  </div>
+                  <div class="camera-panel" id="camera-viewer">
+                    <video
+                      id="camera"
+                      autoplay=""
+                      playsinline=""
+                      muted=""
+                      hidden=""
+                    ></video>
+                    <canvas id="hand-rig" aria-hidden="true" hidden=""></canvas>
                     <div id="camera-placeholder" class="camera-placeholder">
-                      <div class="camera-symbol" aria-hidden="true">◉</div>
                       <h3>Cámara apagada</h3>
                       <p>
-                        Encuadra el rostro, el torso y ambas manos.<br />Busca buena luz y un fondo
-                        tranquilo.
+                        Coloca el rostro, el torso y las manos dentro del
+                        encuadre.
                       </p>
-                      <button id="start-camera" class="primary" aria-describedby="camera-training-status">
+                      <button
+                        id="start-camera"
+                        class="primary"
+                        aria-describedby="camera-training-status"
+                      >
                         Activar cámara
                         <svg class="icon" aria-hidden="true">
                           <use href="/static/vendor/lucide.svg#camera"></use>
                         </svg>
                       </button>
-                      <p id="camera-training-status" role="status" hidden></p>
-                      <button id="camera-training-link" class="ghost" data-view="training" type="button" hidden>Ver avance del entrenamiento</button>
-                      <button class="ghost phone-camera-link" data-view="conversation" type="button">¿No tienes cámara? Usar teléfono</button>
+                      <p
+                        id="camera-training-status"
+                        role="status"
+                        hidden=""
+                      ></p>
+                      <button
+                        id="camera-training-link"
+                        class="ghost"
+                        data-view="training"
+                        type="button"
+                        hidden=""
+                      >
+                        Ver avance del entrenamiento
+                      </button>
+                      <button
+                        class="ghost phone-camera-link"
+                        data-view="conversation"
+                        type="button"
+                      >
+                        ¿No tienes cámara? Usar teléfono
+                      </button>
                     </div>
                     <div class="camera-top">
-                      <span class="camera-label"><i></i> VISTA EN ESPEJO</span>
+                      <span class="camera-label">Vista en espejo</span>
                       <div class="camera-top-right">
-                        <button id="camera-rig-toggle" type="button" aria-pressed="false" aria-label="Mostrar rig de cabeza, torso y manos">Rig · apagado</button>
-                        <output id="batch-counter" class="batch-counter" role="status" aria-live="polite" aria-atomic="true" hidden>0/0</output>
+                        <output
+                          id="batch-counter"
+                          class="batch-counter"
+                          role="status"
+                          aria-live="polite"
+                          aria-atomic="true"
+                          hidden=""
+                          >0/0</output
+                        >
                         <span id="camera-state">Cámara apagada</span>
                       </div>
                     </div>
@@ -207,25 +435,41 @@
                     aria-label="Fotogramas de la secuencia"
                   ></progress>
                   <div class="camera-actions">
-                    <span id="hands-status">Tu mano derecha aparecerá a la derecha.</span
-                    ><button id="retry-camera-connection" class="text-button" type="button" hidden>Reintentar detección</button
-                    ><button id="stop-camera" class="text-button" disabled>Apagar cámara</button>
+                    <span id="hands-status"
+                      >Tu mano derecha aparecerá a la derecha.</span
+                    ><button
+                      id="retry-camera-connection"
+                      class="text-button"
+                      type="button"
+                      hidden=""
+                    >
+                      Reintentar detección</button
+                    ><button id="stop-camera" class="text-button" disabled="">
+                      Apagar cámara
+                    </button>
                   </div>
-                  <div id="capture-controls" hidden>
+                  <div id="capture-controls" hidden="">
                     <div class="capture-steps">
                       <span>1. Graba</span><span>2. Ponle nombre</span
                       ><span>3. Guarda y entrena</span>
                     </div>
-                    <button id="record" class="primary wide" disabled>Grabar una seña</button>
-                    <label for="capture-countdown">Preparación antes de una toma
-                      <select id="capture-countdown"><option value="1">1 segundo · rápido</option><option value="3">3 segundos</option><option value="5">5 segundos</option></select>
+                    <button id="record" class="primary wide" disabled="">
+                      Grabar una seña
+                    </button>
+                    <label for="capture-countdown"
+                      >Preparación antes de una toma
+                      <select id="capture-countdown">
+                        <option value="1">1 segundo · rápido</option>
+                        <option value="3">3 segundos</option>
+                        <option value="5">5 segundos</option>
+                      </select>
                     </label>
-                    <details class="continuous-controls" open>
+                    <details class="continuous-controls" open="">
                       <summary>Grabar ejemplos consecutivos</summary>
                       <p class="help">
-                        Inicia una tanda y repite tu seña cuando termine cada cuenta atrás. La
-                        cámara sigue encendida y cada toma completa queda pendiente para nombrarla
-                        después.
+                        Inicia una tanda y repite tu seña cuando termine cada
+                        cuenta atrás. La cámara sigue encendida y cada toma
+                        completa queda pendiente para nombrarla después.
                       </p>
                       <div class="continuous-settings">
                         <label for="batch-limit"
@@ -245,163 +489,307 @@
                         /></label>
                       </div>
                       <div class="input-row">
-                        <button id="start-batch" class="primary" type="button" disabled>
+                        <button
+                          id="start-batch"
+                          class="primary"
+                          type="button"
+                          disabled=""
+                        >
                           Iniciar grabación consecutiva</button
-                        ><button id="pause-batch" class="secondary" type="button" title="Pausar o continuar con la barra espaciadora" aria-keyshortcuts="Space" disabled>Pausar tanda</button
-                        ><button id="stop-batch" class="secondary" type="button" disabled>
+                        ><button
+                          id="pause-batch"
+                          class="secondary"
+                          type="button"
+                          title="Pausar o continuar con la barra espaciadora"
+                          aria-keyshortcuts="Space"
+                          disabled=""
+                        >
+                          Pausar tanda</button
+                        ><button
+                          id="stop-batch"
+                          class="secondary"
+                          type="button"
+                          disabled=""
+                        >
                           Detener tanda
                         </button>
                       </div>
-                      <p id="batch-status" class="help" role="status" aria-live="polite">
-                        Activa la cámara para iniciar. No necesitas pulsar “Grabar una seña” entre
-                        tomas.
+                      <p
+                        id="batch-status"
+                        class="help"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        Activa la cámara para iniciar. No necesitas pulsar
+                        “Grabar una seña” entre tomas.
                       </p>
-                      <p class="help">Barra espaciadora: pausar o continuar la tanda. El atajo se desactiva mientras escribes.</p>
+                      <p class="help">
+                        Barra espaciadora: pausar o continuar la tanda. El atajo
+                        se desactiva mientras escribes.
+                      </p>
                     </details>
                     <p class="help">
-                      Primero haz tu seña frente a la cámara. Al terminar te pediremos su nombre y
-                      la guardaremos en la lengua seleccionada.
+                      Primero haz tu seña frente a la cámara. Al terminar te
+                      pediremos su nombre y la guardaremos en la lengua
+                      seleccionada.
                     </p>
-                    <form id="name-capture" class="name-capture" hidden>
-                      <span class="small-label">GRABACIÓN COMPLETA · PASO 2</span>
+                    <form id="name-capture" class="name-capture" hidden="">
+                      <span class="small-label"
+                        >GRABACIÓN COMPLETA · PASO 2</span
+                      >
                       <h3>Guardar grabaciones</h3>
                       <p id="draft-language" class="help"></p>
-                      <label id="draft-picker-label" for="draft-picker" hidden
+                      <label
+                        id="draft-picker-label"
+                        for="draft-picker"
+                        hidden=""
                         >Grabaciones pendientes</label
                       >
-                      <select id="draft-picker" hidden></select>
+                      <select id="draft-picker" hidden=""></select>
                       <label for="sign-name">Nombre o significado</label>
                       <input
                         id="sign-name"
                         type="text"
                         maxlength="80"
-                        required
+                        required=""
                         autocomplete="off"
                         list="sign-suggestions"
                         placeholder="Por ejemplo: B, Ñ, agua…"
                       />
                       <datalist id="sign-suggestions"></datalist>
                       <p class="help">
-                        Puedes escribir una seña nueva o repetir un nombre existente para sumar otro
-                        ejemplo.
+                        Puedes escribir una seña nueva o repetir un nombre
+                        existente para sumar otro ejemplo.
                       </p>
                       <div class="input-row">
                         <button id="save-capture" type="submit" class="primary">
                           Guardar e integrar</button
-                        ><button id="discard-capture" type="button" class="text-button">
+                        ><button
+                          id="discard-capture"
+                          type="button"
+                          class="text-button"
+                        >
                           Descartar y repetir
                         </button>
                       </div>
-                      <button id="save-all-captures" type="button" class="secondary wide" hidden>Guardar todas con este nombre</button>
-                      <p id="save-all-description" class="help" hidden>Usa esta opción cuando todas las tomas pendientes sean de la misma palabra o letra.</p>
+                      <button
+                        id="save-all-captures"
+                        type="button"
+                        class="secondary wide"
+                        hidden=""
+                      >
+                        Guardar todas con este nombre
+                      </button>
+                      <p id="save-all-description" class="help" hidden="">
+                        Usa esta opción cuando todas las tomas pendientes sean
+                        de la misma palabra o letra.
+                      </p>
                       <p class="help">
-                        Se añadirá a tu vocabulario y a los ejemplos de entrenamiento. Actualiza el
-                        modelo cuando tengas suficientes ejemplos para reconocerla.
+                        Se añadirá a tu vocabulario y a los ejemplos de
+                        entrenamiento. Actualiza el modelo cuando tengas
+                        suficientes ejemplos para reconocerla.
                       </p>
                     </form>
                   </div>
-                  <div id="test-controls">
-                    <label class="check-row"><input id="snapshot-mode" type="checkbox"> Foto experimental · señas estáticas</label>
-                    <p class="help">Con este modo activo, haz la postura y pulsa Comparar una foto. Se compara la forma de la mano con referencias aprendidas; las señas con movimiento necesitan el modo temporal.</p>
-                    <button id="take-snapshot" class="secondary" type="button" disabled>Comparar una foto</button>
-                    <canvas id="snapshot-preview" class="snapshot-preview" hidden aria-label="Imagen analizada"></canvas>
-                    <p id="snapshot-result" class="help" role="status">La imagen se procesa en memoria y no se guarda.</p>
-                    <label for="expected-label"
-                      >Para comprobar el resultado, ¿qué seña vas a hacer?</label
-                    ><select id="expected-label">
-                      <option value="">Sin seña esperada</option>
-                    </select>
-                    <p class="help">
-                      Espera una confirmación. Baja las manos unos instantes para repetir la misma
-                      seña.
-                    </p>
-                  </div>
+                  <details class="disclosure" id="recognition-tools">
+                    <summary>Práctica y comparación con foto</summary>
+                    <div id="test-controls">
+                      <label class="check-row"
+                        ><input id="snapshot-mode" type="checkbox" /> Foto
+                        experimental · señas estáticas</label
+                      >
+                      <p class="help">
+                        Con este modo activo, haz la postura y pulsa Comparar
+                        una foto. Se compara la forma de la mano con referencias
+                        aprendidas; las señas con movimiento necesitan el modo
+                        temporal.
+                      </p>
+                      <button
+                        id="take-snapshot"
+                        class="secondary"
+                        type="button"
+                        disabled=""
+                      >
+                        Comparar una foto
+                      </button>
+                      <canvas
+                        id="snapshot-preview"
+                        class="snapshot-preview"
+                        hidden=""
+                        aria-label="Imagen analizada"
+                      ></canvas>
+                      <p id="snapshot-result" class="help" role="status">
+                        La imagen se procesa en memoria y no se guarda.
+                      </p>
+                      <label for="expected-label"
+                        >Para comprobar el resultado, ¿qué seña vas a
+                        hacer?</label
+                      ><select id="expected-label">
+                        <option value="">Sin seña esperada</option>
+                      </select>
+                      <p class="help">
+                        Espera una confirmación. Baja las manos unos instantes
+                        para repetir la misma seña.
+                      </p>
+                    </div>
+                  </details>
                 </div>
               </div>
-              <aside id="recognition-results"><div class="desk-label"><span>02 / LECTURA</span><h2>Resultado de la sesión</h2></div>
+              <aside id="recognition-results">
                 <div id="test-results">
-
                   <div class="result-card">
                     <div class="card-heading">
-                      <span class="small-label">RESULTADO EN VIVO</span
-                      ><span id="output-language" class="mini-badge">ESPAÑOL</span>
+                      <span class="small-label">Seña reconocida</span
+                      ><span id="output-language" class="mini-badge"
+                        >ESPAÑOL</span
+                      >
                     </div>
-                    <div id="result-word" class="result-word">Esperando una seña</div>
+                    <div id="result-word" class="result-word">
+                      Esperando una seña
+                    </div>
                     <p id="result-description">
                       Primero necesitas un modelo entrenado para esta lengua.
                     </p>
-                    <div class="confidence-row">
-                      <span>Confianza del modelo</span><strong id="confidence">—</strong>
-                    </div>
-                    <progress
-                      id="confidence-progress"
-                      max="100"
-                      value="0"
-                      aria-label="Confianza"
-                    ></progress>
+                    <details
+                      class="recognition-metrics"
+                      id="recognition-metrics"
+                      open=""
+                    >
+                      <summary>Confianza del modelo</summary>
+                      <div class="confidence-row">
+                        <span>Confianza del modelo</span
+                        ><strong id="confidence">—</strong>
+                      </div>
+                      <progress
+                        id="confidence-progress"
+                        max="100"
+                        value="0"
+                        aria-label="Confianza"
+                      ></progress>
+                    </details>
+
                     <div class="stability-row">
                       <span id="stability">Esperando una secuencia</span
-                      ><button id="speak" class="text-button" disabled>Escuchar ↗</button>
+                      ><button id="speak" class="text-button" disabled="">
+                        Escuchar
+                      </button>
                     </div>
                   </div>
-                  <p id="recognition-vocabulary" class="help"></p>
-                  <label class="check-row"><input id="speech-provisional" type="checkbox" checked> Leer coincidencias estables desde el 60 %</label>
-                  <p id="speech-live-status" class="help" role="status">La lectura puede ser provisional. No cambia las confirmaciones del modelo.</p>
-                  <div class="history-card">
+
+                  <p id="speech-live-status" class="help" role="status">
+                    La lectura puede ser provisional. No cambia las
+                    confirmaciones del modelo.
+                  </p>
+
+                  <div
+                    id="transcript-card"
+                    class="history-card transcript-card"
+                  >
                     <div class="card-heading">
-                      <h3>Señas confirmadas</h3>
-                      <button id="clear-history" class="text-button">Limpiar</button>
-                    </div>
-                    <p id="history-empty" class="help">
-                      Las confirmaciones aparecerán aquí. Esta lista reúne palabras; no traduce
-                      conversaciones completas.
-                    </p>
-                    <div id="history" class="chips"></div>
-                    <div class="practice-summary">
-                      <span>Resultados de la sesión</span
-                      ><strong id="practice-score">0 / 0 aciertos</strong>
-                    </div>
-                    <button id="download" class="secondary" disabled>Descargar sesión ↓</button>
-                  </div>
-                  <div id="transcript-card" class="history-card transcript-card">
-                    <div class="card-heading">
-                      <h3>Conversación continua</h3>
-                      <span id="transcript-duration" class="mini-badge">0:00</span>
+                      <h3>Tu mensaje</h3>
+                      <span id="transcript-duration" class="mini-badge"
+                        >0:00</span
+                      >
                     </div>
                     <p class="help">
-                      Haz varias señas seguidas: Seña las une en una frase en español y la cierra
-                      cuando haces una pausa. No hay límite de tiempo.
+                      Reúne señas confirmadas; la frase no garantiza una
+                      traducción lingüística completa.
                     </p>
                     <span class="small-label">Frase en curso</span>
-                    <p id="transcript-draft" class="transcript-draft" aria-live="polite">—</p>
-                    <div id="transcript-glosses" class="chips" aria-label="Señas de la frase en curso"></div>
-                    <ol id="transcript-list" class="transcript-list" aria-live="polite" aria-label="Frases traducidas"></ol>
-                    <p id="transcript-empty" class="help">Las frases completas aparecerán aquí.</p>
-                    <div class="transcript-settings">
-                      <label for="transcript-pause">Cerrar la frase tras una pausa de
-                        <select id="transcript-pause">
-                          <option value="2000">2 segundos</option>
-                          <option value="3000" selected>3 segundos</option>
-                          <option value="4000">4 segundos</option>
-                          <option value="6000">6 segundos</option>
-                        </select>
-                      </label>
-                      <label for="transcript-voice">Leer en voz alta
-                        <select id="transcript-voice">
-                          <option value="sentence">Cada frase completa</option>
-                          <option value="sign" selected>Cada seña</option>
-                          <option value="off">No leer</option>
-                        </select>
-                      </label>
-                    </div>
+                    <p
+                      id="transcript-draft"
+                      class="transcript-draft"
+                      aria-live="polite"
+                    >
+                      —
+                    </p>
+                    <div
+                      id="transcript-glosses"
+                      class="chips"
+                      aria-label="Señas de la frase en curso"
+                    ></div>
                     <div class="input-row transcript-actions">
-                      <button id="transcript-finish" class="primary" type="button" disabled>Terminar frase</button>
-                      <button id="transcript-undo" class="secondary" type="button" disabled>Quitar última seña</button>
-                      <button id="transcript-copy" class="secondary" type="button" disabled>Copiar</button>
-                      <button id="transcript-download" class="secondary" type="button" disabled>Descargar ↓</button>
-                      <button id="transcript-clear" class="text-button" type="button" disabled>Limpiar</button>
+                      <button
+                        id="transcript-finish"
+                        class="primary"
+                        type="button"
+                        disabled=""
+                      >
+                        Terminar frase
+                      </button>
+                      <button
+                        id="transcript-undo"
+                        class="secondary"
+                        type="button"
+                        disabled=""
+                      >
+                        Quitar última seña
+                      </button>
+
+                      <button
+                        id="transcript-clear"
+                        class="text-button"
+                        type="button"
+                        disabled=""
+                      >
+                        Limpiar
+                      </button>
                     </div>
+                    <details class="disclosure">
+                      <summary>Frases anteriores y exportación</summary>
+                      <ol
+                        id="transcript-list"
+                        class="transcript-list"
+                        aria-live="polite"
+                        aria-label="Frases traducidas"
+                      ></ol>
+                      <p id="transcript-empty" class="help">
+                        Las frases completas aparecerán aquí.
+                      </p>
+                      <button
+                        id="transcript-copy"
+                        class="secondary"
+                        type="button"
+                        disabled=""
+                      >
+                        Copiar</button
+                      ><button
+                        id="transcript-download"
+                        class="secondary"
+                        type="button"
+                        disabled=""
+                      >
+                        Descargar ↓
+                      </button>
+                    </details>
                   </div>
+                  <details class="disclosure" id="model-vocabulary-details">
+                    <summary>Vocabulario y limitaciones del modelo</summary>
+                    <p id="recognition-vocabulary" class="help"></p>
+                  </details>
+                  <details class="disclosure" id="session-details">
+                    <summary>Historial y resultados de la sesión</summary>
+                    <div class="history-card">
+                      <div class="card-heading">
+                        <h3>Señas confirmadas</h3>
+                        <button id="clear-history" class="text-button">
+                          Limpiar
+                        </button>
+                      </div>
+                      <p id="history-empty" class="help">
+                        Las confirmaciones aparecerán aquí. Esta lista reúne
+                        palabras; no traduce conversaciones completas.
+                      </p>
+                      <div id="history" class="chips"></div>
+                      <div class="practice-summary">
+                        <span>Resultados de la sesión</span
+                        ><strong id="practice-score">0 / 0 aciertos</strong>
+                      </div>
+                      <button id="download" class="secondary" disabled="">
+                        Descargar sesión ↓
+                      </button>
+                    </div>
+                  </details>
                 </div>
               </aside>
             </div>
@@ -414,35 +802,131 @@
               ><span>Solo reconoce las señas de tu modelo activo.</span>
             </div>
           </section>
-          <section id="view-translator" class="view" hidden>
+          <section
+            id="view-translator"
+            class="view communication-space"
+            hidden=""
+          >
             <div id="practice-banner" class="practice-banner" hidden role="status" aria-live="polite">
               <div><span class="small-label">RETO</span><p id="practice-text"></p><p id="practice-progress" class="help"></p></div>
               <div class="input-row"><button id="practice-back" type="button" class="secondary">Volver a la lección</button><button id="practice-cancel" type="button" class="text-button">Terminar reto</button></div>
             </div>
-            <div class="mode-tabs" role="group" aria-label="Dirección de traducción">
-              <button id="translator-to-voice" type="button" class="primary" aria-pressed="true">Seña a voz</button>
-              <button id="translator-to-sign" type="button" class="secondary" aria-pressed="false">Voz a seña</button>
+            <p class="view-introduction">
+              Elige cómo quieres comunicarte. Las detecciones provisionales se
+              muestran como tales.
+            </p>
+            <div
+              class="mode-tabs"
+              role="group"
+              aria-label="Dirección de traducción"
+            >
+              <button
+                id="translator-to-voice"
+                type="button"
+                class="primary"
+                aria-pressed="true"
+              >
+                Seña a voz
+              </button>
+              <button
+                id="translator-to-sign"
+                type="button"
+                class="secondary"
+                aria-pressed="false"
+              >
+                Voz a seña
+              </button>
             </div>
             <div id="translator-sign-pane" class="recognition-grid instrument">
-              <div id="translator-camera"><div class="desk-label"><span>01 / CÁMARA</span><h2>Haz una seña</h2></div></div>
+              <div id="translator-camera">
+                <div class="desk-label">
+                  <span>CÁMARA</span>
+                  <h2>Haz una seña</h2>
+                </div>
+              </div>
               <aside id="translator-results"></aside>
             </div>
-            <div id="translator-voice-pane" class="card translator-voice" hidden>
-              <h2>Di o escribe lo que quieres expresar</h2>
-              <p class="help">Se reproducen las palabras o frases con demostración disponible. Las que faltan quedan señaladas; no se sustituyen por deletreo.</p>
-              <label for="translator-input">Mensaje</label>
-              <textarea id="translator-input" rows="3" maxlength="300" placeholder="Hola, ¿cómo estás?"></textarea>
-              <div class="input-row"><button id="translator-microphone" type="button" class="secondary">Usar micrófono</button><button id="translator-translate" type="button" class="primary">Mostrar señas</button><button id="translator-stop" type="button" class="text-button">Detener</button></div>
-              <p id="translator-status" class="help" role="status">El micrófono solo se activa al pulsar. El reconocimiento de voz depende de tu navegador y puede necesitar internet.</p>
-              <div id="translator-quick" class="chips" aria-label="Mensajes rápidos"></div>
-              <p id="translator-missing" class="help" role="status"></p>
-              <video id="translator-video" controls muted playsinline preload="none" hidden></video>
-              <p id="translator-current" aria-live="polite"></p>
-              <p id="translator-credit" class="help"></p>
-              <div id="translator-sequence" class="chips" aria-label="Señas disponibles"></div>
+            <div
+              id="translator-voice-pane"
+              class="card translator-voice"
+              hidden=""
+            >
+              <section class="translation-compose">
+                <h2>Di o escribe lo que quieres expresar</h2>
+                <p class="help">
+                  Se reproducen las palabras o frases con demostración
+                  disponible. Las que faltan quedan señaladas; no se sustituyen
+                  por deletreo.
+                </p>
+                <label for="translator-input">Mensaje</label>
+                <textarea
+                  id="translator-input"
+                  rows="3"
+                  maxlength="300"
+                  placeholder="Hola, ¿cómo estás?"
+                ></textarea>
+                <div class="input-row">
+                  <button
+                    id="translator-microphone"
+                    type="button"
+                    class="secondary"
+                  >
+                    Usar micrófono</button
+                  ><button
+                    id="translator-translate"
+                    type="button"
+                    class="primary"
+                  >
+                    Mostrar señas</button
+                  ><button
+                    id="translator-stop"
+                    type="button"
+                    class="text-button"
+                  >
+                    Detener
+                  </button>
+                </div>
+                <p id="translator-status" class="help" role="status">
+                  El micrófono solo se activa al pulsar. El reconocimiento de
+                  voz depende de tu navegador y puede necesitar internet.
+                </p>
+                <div
+                  id="translator-quick"
+                  class="chips"
+                  aria-label="Mensajes rápidos"
+                ></div>
+                <p id="translator-missing" class="help" role="status"></p>
+              </section>
+              <section class="translation-playback">
+                <div class="translation-empty">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/static/vendor/lucide.svg#hand"></use>
+                  </svg>
+                  <h3>Las señas aparecerán aquí</h3>
+                  <p>
+                    Escribe o di un mensaje para consultar las demostraciones
+                    disponibles.
+                  </p>
+                </div>
+                <video
+                  id="translator-video"
+                  controls=""
+                  muted=""
+                  playsinline=""
+                  preload="none"
+                  hidden=""
+                ></video>
+                <p id="translator-current" aria-live="polite"></p>
+                <p id="translator-credit" class="help"></p>
+                <div
+                  id="translator-sequence"
+                  class="chips"
+                  aria-label="Señas disponibles"
+                ></div>
+              </section>
             </div>
           </section>
-          <section id="view-learning" class="view" hidden>
+          <section id="view-learning" class="view" hidden="">
             <div class="lessons-intro">
               <p class="eyebrow">APRENDE A COMUNICARTE</p>
               <h2>¿Qué quieres decir hoy?</h2>
@@ -461,86 +945,304 @@
               <ul id="lessons-missing" class="chips"></ul>
             </details>
             <h2 class="lessons-more">Más práctica: números y cuentas</h2>
+            <div
+              class="mode-tabs learning-tabs"
+              aria-label="Actividades de aprendizaje"
+            >
+              <button
+                class="primary"
+                type="button"
+                data-learning-panel="learning-numbers-panel"
+                aria-pressed="true"
+                aria-controls="learning-numbers-panel"
+              >
+                Números en LSM</button
+              ><button
+                class="secondary"
+                type="button"
+                data-learning-panel="learning-practice-panel"
+                aria-pressed="false"
+                aria-controls="learning-practice-panel"
+              >
+                Sumas y restas
+              </button>
+            </div>
             <div class="learning-grid">
-              <article class="card"><p class="eyebrow">01 · NÚMEROS EN LSM</p><h2>Del uno al diez</h2>
-                <p class="help">Elige un número para escucharlo. La lección de referencia muestra cómo se expresa en LSM.</p>
+              <article class="card" id="learning-numbers-panel">
+                <p class="eyebrow">NÚMEROS EN LSM</p>
+                <h2>Del uno al diez</h2>
+                <p class="help">
+                  Elige un número para escucharlo. La lección de referencia
+                  muestra cómo se expresa en LSM.
+                </p>
                 <div id="learning-numbers" class="number-grid"></div>
-                <button id="learning-open-video" type="button" class="secondary">Ver lección en LSM</button>
-                <div id="learning-video" class="learning-video" hidden></div>
-                <p class="help">Referencia: <a href="https://www.youtube.com/watch?v=j4N7CqYAM9o" target="_blank" rel="noopener noreferrer">LearningFrom · Números del 1 al 10 en LSM</a>.</p>
+                <p class="help" id="learning-number-status" role="status">
+                  Selecciona un número para escucharlo.
+                </p>
+                <button
+                  id="learning-open-video"
+                  type="button"
+                  class="secondary"
+                >
+                  Ver lección en LSM
+                </button>
+                <div id="learning-video" class="learning-video" hidden=""></div>
+                <p class="help">
+                  Referencia:
+                  <a
+                    href="https://www.youtube.com/watch?v=j4N7CqYAM9o"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >LearningFrom · Números del 1 al 10 en LSM</a
+                  >.
+                </p>
               </article>
-              <article class="card"><p class="eyebrow">02 · PRACTICA</p><h2>Sumas y restas</h2>
-                <label for="learning-operation">Operación</label><select id="learning-operation"><option value="add">Sumas</option><option value="subtract">Restas</option><option value="mixed">Mezcladas</option></select>
-                <p class="help">Resultados entre 0 y 10. Puedes repetir los ejercicios sin límite.</p>
-                <p id="learning-question" class="math-question" aria-live="polite"></p>
-                <form id="learning-answer-form"><label for="learning-answer">Tu respuesta</label><div class="input-row"><input id="learning-answer" type="number" inputmode="numeric" min="0" max="10" step="1" required autocomplete="off"><button class="primary" type="submit">Comprobar</button></div></form>
+              <article class="card" id="learning-practice-panel" hidden="">
+                <p class="eyebrow">PRACTICA</p>
+                <h2>Sumas y restas</h2>
+                <label for="learning-operation">Operación</label
+                ><select id="learning-operation">
+                  <option value="add">Sumas</option>
+                  <option value="subtract">Restas</option>
+                  <option value="mixed">Mezcladas</option>
+                </select>
+                <p class="help">
+                  Resultados entre 0 y 10. Puedes repetir los ejercicios sin
+                  límite.
+                </p>
+                <p
+                  id="learning-question"
+                  class="math-question"
+                  aria-live="polite"
+                ></p>
+                <form id="learning-answer-form">
+                  <label for="learning-answer">Tu respuesta</label>
+                  <div class="input-row">
+                    <input
+                      id="learning-answer"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      max="10"
+                      step="1"
+                      required=""
+                      autocomplete="off"
+                    /><button class="primary" type="submit">Comprobar</button>
+                  </div>
+                </form>
                 <p id="learning-feedback" role="status" class="help"></p>
-                <p id="learning-score" class="mini-badge">0 aciertos de 0 ejercicios</p>
-                <div class="input-row"><button id="learning-next" type="button" class="secondary">Otro ejercicio</button><button id="learning-read" type="button" class="text-button">Escuchar ejercicio</button></div>
+                <p id="learning-score" class="mini-badge">
+                  0 aciertos de 0 ejercicios
+                </p>
+                <div class="input-row">
+                  <button id="learning-next" type="button" class="secondary">
+                    Otro ejercicio</button
+                  ><button id="learning-read" type="button" class="text-button">
+                    Escuchar ejercicio
+                  </button>
+                </div>
               </article>
             </div>
           </section>
-          <section id="view-deletreo" class="view" hidden>
+          <section id="view-deletreo" class="view" hidden="">
             <div class="recognition-grid instrument">
               <div id="spelling-camera">
                 <div class="desk-label"><h2>Cámara</h2></div>
               </div>
-              <article class="card spelling-card" aria-labelledby="spelling-title">
+              <article
+                class="card spelling-card"
+                aria-labelledby="spelling-title"
+              >
                 <h2 id="spelling-title">Arma un mensaje</h2>
-                <p class="help">Haz las letras de una en una. Para repetir una letra, baja la mano un momento. Usa «Espacio» para separar palabras. Cuando dejes de mostrar las manos un momento, Seña leerá lo escrito.</p>
+                <p class="help">
+                  Haz las letras de una en una. Para repetir una letra, baja la
+                  mano un momento. Usa «Espacio» para separar palabras. Cuando
+                  dejes de mostrar las manos un momento, Seña leerá lo escrito.
+                </p>
                 <div class="spelling-output">
                   <span class="small-label">Palabra en curso</span>
-                  <p id="spelling-draft" class="spelling-draft" aria-live="polite">—</p>
+                  <p
+                    id="spelling-draft"
+                    class="spelling-draft"
+                    aria-live="polite"
+                  >
+                    —
+                  </p>
                   <span class="small-label">Mensaje</span>
-                  <p id="spelling-message" aria-live="polite">Tu mensaje aparecerá aquí.</p>
+                  <p id="spelling-message" aria-live="polite">
+                    Tu mensaje aparecerá aquí.
+                  </p>
                 </div>
-                <p id="spelling-status" class="help" role="status">Activa la cámara para empezar.</p>
+                <p id="spelling-status" class="help" role="status">
+                  Activa la cámara para empezar.
+                </p>
                 <div class="input-row spelling-actions">
-                  <button id="spelling-add" class="primary" type="button" disabled>Espacio</button>
-                  <button id="spelling-backspace" class="secondary" type="button" disabled>Borrar letra</button>
-                  <button id="spelling-speak" class="secondary" type="button" disabled>Escuchar</button>
-                  <button id="spelling-clear" class="text-button" type="button" disabled>Limpiar mensaje</button>
+                  <button
+                    id="spelling-add"
+                    class="primary"
+                    type="button"
+                    disabled=""
+                  >
+                    Espacio
+                  </button>
+                  <button
+                    id="spelling-backspace"
+                    class="secondary"
+                    type="button"
+                    disabled=""
+                  >
+                    Borrar letra
+                  </button>
+                  <button
+                    id="spelling-speak"
+                    class="secondary"
+                    type="button"
+                    disabled=""
+                  >
+                    Escuchar
+                  </button>
+                  <button
+                    id="spelling-clear"
+                    class="text-button"
+                    type="button"
+                    disabled=""
+                  >
+                    Limpiar mensaje
+                  </button>
                 </div>
                 <h3 id="spelling-examples-title">Palabras para practicar</h3>
-                <ul id="spelling-examples" class="spelling-examples" aria-labelledby="spelling-examples-title"></ul>
+                <ul
+                  id="spelling-examples"
+                  class="spelling-examples"
+                  aria-labelledby="spelling-examples-title"
+                ></ul>
               </article>
             </div>
           </section>
-          <section id="view-conversation" class="view" hidden>
+          <section id="view-conversation" class="view" hidden="">
             <div class="conversation-layout">
               <article class="card conversation-chat">
-                <div class="card-heading"><div><span class="small-label">MENSAJES TEMPORALES</span><h2>Mensajes</h2></div><span id="conversation-status" class="mini-badge">Sin iniciar</span></div>
-                <div id="conversation-messages" class="conversation-messages" aria-live="polite" aria-relevant="additions text"><p id="conversation-empty" class="help">Crea una sala y envía el primer mensaje.</p></div>
+                <div class="card-heading">
+                  <div>
+                    <span class="small-label">MENSAJES TEMPORALES</span>
+                    <h2>Mensajes</h2>
+                  </div>
+                  <span id="conversation-status" class="mini-badge"
+                    >Sin iniciar</span
+                  >
+                </div>
+                <div
+                  id="conversation-messages"
+                  class="conversation-messages"
+                  aria-live="polite"
+                  aria-relevant="additions text"
+                >
+                  <p id="conversation-empty" class="help">
+                    Crea una sala y envía el primer mensaje.
+                  </p>
+                </div>
                 <form id="conversation-form" class="conversation-form">
-                  <label class="sr-only" for="conversation-input">Escribir un mensaje para la otra persona</label>
-                  <input id="conversation-input" type="text" maxlength="300" autocomplete="off" placeholder="Escribe una respuesta…" disabled>
-                  <button id="send-conversation-message" class="primary" type="submit" disabled>Enviar</button>
+                  <label class="sr-only" for="conversation-input"
+                    >Escribir un mensaje para la otra persona</label
+                  >
+                  <input
+                    id="conversation-input"
+                    type="text"
+                    maxlength="300"
+                    autocomplete="off"
+                    placeholder="Escribe una respuesta…"
+                    disabled=""
+                  />
+                  <button
+                    id="send-conversation-message"
+                    class="primary"
+                    type="submit"
+                    disabled=""
+                  >
+                    Enviar
+                  </button>
                 </form>
-                <p class="help">Las señas solo se reconocen si este perfil tiene un modelo entrenado. El enlace del teléfono permite usar la cámara sin iniciar sesión.</p>
+                <p class="help">
+                  Las señas solo se reconocen si este perfil tiene un modelo
+                  entrenado. El enlace del teléfono permite usar la cámara sin
+                  iniciar sesión.
+                </p>
               </article>
               <article class="card conversation-setup">
                 <span class="small-label">SALA</span>
                 <h2>Conectar un teléfono</h2>
-                <p>Comparte la sala para recibir texto o señas desde otro dispositivo.</p>
-                <label class="check-row conversation-consent"><input id="conversation-consent" type="checkbox" /> Acepto compartir en esta sala los mensajes y las señas que se reconozcan. La sala vence en una hora; no se guardan mensajes ni video.</label>
+                <p>
+                  Comparte la sala para recibir texto o señas desde otro
+                  dispositivo.
+                </p>
+                <label class="check-row conversation-consent"
+                  ><input id="conversation-consent" type="checkbox" /> Acepto
+                  compartir en esta sala los mensajes y las señas que se
+                  reconozcan. La sala vence en una hora; no se guardan mensajes
+                  ni video.</label
+                >
                 <div class="button-row">
-                  <button id="create-conversation" class="primary" type="button">Crear conversación</button>
-                  <button id="close-conversation" class="secondary" type="button" hidden>Terminar conversación</button>
+                  <button
+                    id="create-conversation"
+                    class="primary"
+                    type="button"
+                  >
+                    Crear conversación
+                  </button>
+                  <button
+                    id="close-conversation"
+                    class="secondary"
+                    type="button"
+                    hidden=""
+                  >
+                    Terminar conversación
+                  </button>
                 </div>
-                <p id="conversation-link-status" class="help" role="status">La conversación por texto funciona en esta computadora. Para abrir la cámara del teléfono necesitas una conexión HTTPS privada.</p>
-                <div id="conversation-link-box" class="conversation-link-box" hidden>
-                  <div><strong>Enlace para el teléfono</strong><p id="conversation-expiry" class="help"></p><div class="input-row"><input id="conversation-link" type="url" readonly aria-label="Enlace temporal del teléfono"><button id="copy-conversation-link" class="secondary" type="button">Copiar enlace</button></div></div>
-                  <img id="conversation-qr" alt="Código QR temporal para abrir la conversación en el teléfono" hidden>
+                <p id="conversation-link-status" class="help" role="status">
+                  La conversación por texto funciona en esta computadora. Para
+                  abrir la cámara del teléfono necesitas una conexión HTTPS
+                  privada.
+                </p>
+                <div
+                  id="conversation-link-box"
+                  class="conversation-link-box"
+                  hidden=""
+                >
+                  <div>
+                    <strong>Enlace para el teléfono</strong>
+                    <p id="conversation-expiry" class="help"></p>
+                    <div class="input-row">
+                      <input
+                        id="conversation-link"
+                        type="url"
+                        readonly=""
+                        aria-label="Enlace temporal del teléfono"
+                      /><button
+                        id="copy-conversation-link"
+                        class="secondary"
+                        type="button"
+                      >
+                        Copiar enlace
+                      </button>
+                    </div>
+                  </div>
+                  <img
+                    id="conversation-qr"
+                    alt="Código QR temporal para abrir la conversación en el teléfono"
+                    hidden=""
+                  />
                 </div>
               </article>
-
             </div>
           </section>
-          <section id="view-dataset" class="view" hidden>
+          <section id="view-dataset" class="view" hidden="">
             <div class="dataset-toolbar card">
               <div>
                 <h2>Archivos del dataset</h2>
-                <p>Graba tandas desde 5 tomas. Reúne 30–60 ejemplos variados por seña.</p>
+                <p>
+                  Graba tandas desde 5 tomas. Reúne 30–60 ejemplos variados por
+                  seña.
+                </p>
               </div>
               <div class="button-row">
                 <button id="export-dataset" class="secondary">
@@ -552,12 +1254,16 @@
                   ><svg class="icon" aria-hidden="true">
                     <use href="/static/vendor/lucide.svg#upload"></use>
                   </svg>
-                  Importar ZIP<input id="import-dataset" type="file" accept=".zip" class="sr-only"
+                  Importar ZIP<input
+                    id="import-dataset"
+                    type="file"
+                    accept=".zip"
+                    class="sr-only"
                 /></label>
               </div>
             </div>
             <div class="dataset-grid collection-desk">
-              <div>
+              <div class="dataset-library">
                 <article class="card">
                   <div class="card-heading">
                     <h2>Vocabulario</h2>
@@ -572,50 +1278,80 @@
                       placeholder="Buscar palabra o letra"
                       aria-label="Buscar en el vocabulario"
                   /></label>
+                  <div class="sample-columns">
+                    <span>Seña</span><span>Reales</span><span>Sintéticas</span>
+                  </div>
                   <div id="sample-list"></div>
                 </article>
                 <details class="admin-panel">
                   <summary>Administración · Borrar grabaciones</summary>
                   <p class="help">
-                    Solo el administrador puede borrar los ejemplos guardados de una palabra o letra
-                    de la lengua seleccionada. Se mueven a una carpeta de recuperación. El nombre se
-                    conserva. Si la seña pertenecía al modelo activo, este se desactiva hasta que lo
-                    reentrenes para que no siga reconociéndola.
+                    Solo el administrador puede borrar los ejemplos guardados de
+                    una palabra o letra de la lengua seleccionada. Se mueven a
+                    una carpeta de recuperación. El nombre se conserva. Si la
+                    seña pertenecía al modelo activo, este se desactiva hasta
+                    que lo reentrenes para que no siga reconociéndola.
                   </p>
                   <form id="admin-delete-form">
                     <label for="admin-label">Palabra o letra</label
-                    ><select id="admin-label" required></select>
+                    ><select id="admin-label" required=""></select>
                     <p id="admin-target" class="help"></p>
-                    <label for="admin-password">Contraseña de administrador</label
+                    <label for="admin-password"
+                      >Contraseña de administrador</label
                     ><input
                       id="admin-password"
                       type="password"
                       autocomplete="off"
                       maxlength="256"
-                      required
+                      required=""
                     /><label class="admin-confirm"
-                      ><input id="admin-confirm" type="checkbox" required />Confirmo que quiero
-                      borrar todas las grabaciones guardadas de la palabra o letra
-                      seleccionada.</label
+                      ><input
+                        id="admin-confirm"
+                        type="checkbox"
+                        required=""
+                      />Confirmo que quiero borrar todas las grabaciones
+                      guardadas de la palabra o letra seleccionada.</label
                     ><button id="admin-delete" class="secondary" type="submit">
                       Borrar grabaciones
                     </button>
-                    <p id="admin-message" class="help" role="status" aria-live="polite"></p>
+                    <p
+                      id="admin-message"
+                      class="help"
+                      role="status"
+                      aria-live="polite"
+                    ></p>
                   </form>
                 </details>
               </div>
 
-              <div>
-                <div class="desk-label"><span>CAPTURA</span><h2>Registrar una toma</h2></div><div id="dataset-camera"></div>
+              <div class="dataset-capture">
+                <div class="desk-label">
+                  <span>CAPTURA</span>
+                  <h2>Registrar una toma</h2>
+                </div>
+                <div id="dataset-camera"></div>
+              </div>
+              <aside class="dataset-inspector">
+                <h2>Seña seleccionada</h2>
+                <p id="dataset-selected-name">
+                  Elige una palabra o letra del vocabulario.
+                </p>
+                <p id="dataset-selected-stats" class="selection-stats"></p>
                 <section id="alphabet-panel" class="alphabet-panel">
                   <details>
-                    <summary>Abecedario y caracteres <span id="alphabet-count"></span></summary>
+                    <summary>
+                      Abecedario y caracteres <span id="alphabet-count"></span>
+                    </summary>
                     <h3 id="alphabet-title"></h3>
                     <p id="alphabet-note" class="help"></p>
                     <div class="alphabet-actions">
                       <button id="add-alphabet" class="primary" type="button">
                         Añadir todo el abecedario</button
-                      ><button id="add-all-alphabets" class="secondary" type="button">
+                      ><button
+                        id="add-all-alphabets"
+                        class="secondary"
+                        type="button"
+                      >
                         Registrar abecedario LSM
                       </button>
                     </div>
@@ -627,54 +1363,87 @@
                     ></div>
                     <details id="alphabet-extras">
                       <summary>Variantes escritas adicionales</summary>
-                      <button id="add-alphabet-extras" class="secondary" type="button">
+                      <button
+                        id="add-alphabet-extras"
+                        class="secondary"
+                        type="button"
+                      >
                         Añadir variantes al vocabulario
                       </button>
                       <div id="alphabet-extra-grid" class="alphabet-grid"></div>
                     </details>
                     <p id="alphabet-selection" class="help">
-                      Selecciona una letra para preparar su nombre al terminar la grabación.
+                      Selecciona una letra para preparar su nombre al terminar
+                      la grabación.
                     </p>
-                    <button id="clear-alphabet-selection" class="text-button" type="button">
+                    <button
+                      id="clear-alphabet-selection"
+                      class="text-button"
+                      type="button"
+                    >
                       Volver a grabar señas libres
                     </button>
                     <p class="help">
-                      Añadir letras crea las etiquetas. Para reconocerlas, graba ejemplos de cada
-                      una y entrena. Puedes comenzar con dos letras; las letras sin ejemplos no
-                      bloquean el entrenamiento. Confirma el gesto y sus variantes con una persona
-                      conocedora de esa lengua.
+                      Añadir letras crea las etiquetas. Para reconocerlas, graba
+                      ejemplos de cada una y entrena. Puedes comenzar con dos
+                      letras; las letras sin ejemplos no bloquean el
+                      entrenamiento. Confirma el gesto y sus variantes con una
+                      persona conocedora de esa lengua.
                     </p>
-                    <a id="alphabet-source" target="_blank" rel="noopener noreferrer"
-                      >Referencia de dactilología ↗</a
+                    <a
+                      id="alphabet-source"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Referencia de dactilología</a
                     >
                   </details>
                 </section>
-                <section id="vocabulary-panel" class="alphabet-panel vocabulary-panel">
-                  <details open>
-                    <summary>Palabras y frases <span id="vocabulary-count"></span></summary>
+                <section
+                  id="vocabulary-panel"
+                  class="alphabet-panel vocabulary-panel"
+                >
+                  <details>
+                    <summary>
+                      Palabras y frases <span id="vocabulary-count"></span>
+                    </summary>
                     <h3 id="vocabulary-title">Vocabulario para conversar</h3>
                     <p id="vocabulary-help" class="help"></p>
                     <label for="vocabulary-category">Categoría</label>
                     <select id="vocabulary-category"></select>
                     <div class="alphabet-actions">
-                      <button id="add-vocabulary-category" class="primary" type="button">
+                      <button
+                        id="add-vocabulary-category"
+                        class="primary"
+                        type="button"
+                      >
                         Añadir categoría al vocabulario
                       </button>
                     </div>
                     <p id="vocabulary-progress" class="help"></p>
-                    <div id="vocabulary-grid" class="alphabet-grid vocabulary-grid" aria-label="Palabras, frases y ejemplos"></div>
+                    <div
+                      id="vocabulary-grid"
+                      class="alphabet-grid vocabulary-grid"
+                      aria-label="Palabras, frases y ejemplos"
+                    ></div>
                     <p id="vocabulary-selection" class="help">
-                      Selecciona una palabra o frase para preparar su nombre al terminar la grabación.
+                      Selecciona una palabra o frase para preparar su nombre al
+                      terminar la grabación.
                     </p>
                     <p class="help">
-                      Añadir una categoría solo crea etiquetas: para reconocerlas graba al menos 30
-                      ejemplos variados de cada una y entrena. Valida cada seña con una persona sorda
+                      Añadir una categoría solo crea etiquetas: para
+                      reconocerlas graba al menos 30 ejemplos variados de cada
+                      una y entrena. Valida cada seña con una persona sorda
                       usuaria de LSM o con el diccionario
-                      <a href="https://www.conapred.org.mx/documentos_cedoc/DiccioSenas_ManosVoz_ACCSS.pdf" target="_blank" rel="noopener noreferrer">Manos con voz ↗</a>.
+                      <a
+                        href="https://www.conapred.org.mx/documentos_cedoc/DiccioSenas_ManosVoz_ACCSS.pdf"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Manos con voz</a
+                      >.
                     </p>
                   </details>
                 </section>
-              </div>
+              </aside>
             </div>
             <article class="card audit-card">
               <div class="card-heading">
@@ -699,7 +1468,8 @@
                   </select></label
                 ><label
                   >Participante · usa el mismo código en cada sesión<input
-                    id="capture-participant" readonly
+                    id="capture-participant"
+                    readonly=""
                     maxlength="40"
                     placeholder="Ej. persona-01, sin nombres personales"
                 /></label>
@@ -732,78 +1502,155 @@
                     type="password"
                     autocomplete="off" /></label
                 ><label class="check-label"
-                  ><input id="sample-confirm" type="checkbox" />Confirmo la modificación</label
-                ><button id="move-samples" class="secondary">Reasignar selección</button
-                ><button id="delete-samples" class="danger-button">Retirar selección</button>
+                  ><input id="sample-confirm" type="checkbox" />Confirmo la
+                  modificación</label
+                ><button id="move-samples" class="secondary">
+                  Reasignar selección</button
+                ><button id="delete-samples" class="danger-button">
+                  Retirar selección
+                </button>
               </div>
               <p class="help">
-                Retirar ejemplos conserva una copia recuperable. Modificar una clase entrenada
-                desactiva el modelo hasta reentrenarlo.
+                Retirar ejemplos conserva una copia recuperable. Modificar una
+                clase entrenada desactiva el modelo hasta reentrenarlo.
               </p>
             </article>
           </section>
-          <section id="view-training" class="view" hidden>
+          <section id="view-training" class="view" hidden="">
+            <section class="training-overview">
+              <article class="card active-model-overview">
+                <div class="card-heading">
+                  <h2>Modelo activo</h2>
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/static/vendor/lucide.svg#cpu"></use>
+                  </svg>
+                </div>
+                <div id="model-summary" class="model-summary"></div>
+              </article>
+            </section>
             <div class="training-grid evaluation-desk">
-              <div>
+              <div class="training-setup">
                 <div id="training-results">
                   <div class="training-card">
-                    <span class="small-label">NUEVA VERSIÓN</span>
                     <h3>Preparar versión</h3>
-                    <p class="help">
-                      Puedes grabar tandas desde 5 tomas. Para entrenar y probar, reúne un mínimo de
-                      30 ejemplos por palabra o letra y 2 señas distintas. Recomendamos entre 30 y
-                      60 por palabra o letra, grabados con variaciones de posición, velocidad,
-                      iluminación y personas.
-                    </p>
+                    <details class="disclosure">
+                      <summary>Requisitos y preparación de ejemplos</summary>
+                      <p class="help">
+                        Puedes grabar tandas desde 5 tomas. Para entrenar y
+                        probar, reúne un mínimo de 30 ejemplos por palabra o
+                        letra y 2 señas distintas. Recomendamos entre 30 y 60
+                        por palabra o letra, grabados con variaciones de
+                        posición, velocidad, iluminación y personas.
+                      </p>
+                    </details>
                     <div class="train-settings">
                       <label for="epochs">Épocas máximas</label
-                      ><input id="epochs" type="number" min="5" max="200" value="40" />
+                      ><input
+                        id="epochs"
+                        type="number"
+                        min="5"
+                        max="200"
+                        value="40"
+                      />
                     </div>
-                    <label for="training-strategy">Estrategia</label>
-                    <select id="training-strategy">
-                      <option value="adaptive">Seguimiento adaptable y segmentación · evaluación</option>
-                      <option value="torso" selected>Torso y pecho</option>
-                      <option value="baseline">Referencia compatible</option>
-                      <option value="discriminative">Articulaciones y ejemplos difíciles · experimental</option>
-                      <option value="robust">Distancia, dedos y movimiento · experimental</option>
-                      <option value="trajectory">Trayectoria y velocidad · experimental</option>
-                      <option value="contrastive">Contrastivo · experimental</option>
-                    </select>
-                    <label for="training-data-mode">Datos para entrenar</label>
-                    <select id="training-data-mode">
-                      <option value="real" selected>Solo tomas reales</option>
-                      <option value="mixed">Reales + sintéticas</option>
-                      <option value="synthetic">Solo sintéticas · experimental</option>
-                    </select>
-                    <div id="training-ratio-wrap" hidden>
-                      <label for="training-synthetic-ratio">Sintéticas por cada toma real de entrenamiento</label>
-                      <input id="training-synthetic-ratio" type="number" min="0.1" max="5" step="0.1" value="1" />
-                      <p class="help">1 = misma cantidad de sintéticas que de reales. Valores altos pueden hacer que el modelo dependa de datos artificiales. La evaluación siempre usa tomas reales.</p>
-                    </div>
-                    <details class="training-notes"><summary>Preparación de los ejemplos</summary><p class="help">Para señas a la altura del pecho, encuadra ambos hombros y las manos. Usa la estrategia Torso y pecho. En las señas con movimiento, graba el recorrido completo desde la posición de partida y conserva brevemente la posición final. Una toma debe contener una sola seña.</p>
-                    <p class="help">Cada versión guarda su evaluación. Se mantienen los ejemplos de las clases del modelo activo. Una versión sin evidencia suficiente se guarda para revisión.</p></details>
-                    <button id="train-model" class="primary wide" disabled>
-                      Entrenar modelo ↗
+
+                    <details class="disclosure training-advanced">
+                      <summary>Configuración avanzada</summary>
+                      <label for="training-strategy">Estrategia</label
+                      ><select id="training-strategy">
+                        <option value="adaptive">
+                          Seguimiento adaptable y segmentación · evaluación
+                        </option>
+                        <option value="torso" selected="">Torso y pecho</option>
+                        <option value="baseline">Referencia compatible</option>
+                        <option value="discriminative">
+                          Articulaciones y ejemplos difíciles · experimental
+                        </option>
+                        <option value="robust">
+                          Distancia, dedos y movimiento · experimental
+                        </option>
+                        <option value="trajectory">
+                          Trayectoria y velocidad · experimental
+                        </option>
+                        <option value="contrastive">
+                          Contrastivo · experimental
+                        </option></select
+                      ><label for="training-data-mode"
+                        >Datos para entrenar</label
+                      ><select id="training-data-mode">
+                        <option value="real" selected="">
+                          Solo tomas reales
+                        </option>
+                        <option value="mixed">Reales + sintéticas</option>
+                        <option value="synthetic">
+                          Solo sintéticas · experimental
+                        </option>
+                      </select>
+                      <div id="training-ratio-wrap" hidden="">
+                        <label for="training-synthetic-ratio"
+                          >Sintéticas por cada toma real de entrenamiento</label
+                        >
+                        <input
+                          id="training-synthetic-ratio"
+                          type="number"
+                          min="0.1"
+                          max="5"
+                          step="0.1"
+                          value="1"
+                        />
+                        <p class="help">
+                          1 = misma cantidad de sintéticas que de reales.
+                          Valores altos pueden hacer que el modelo dependa de
+                          datos artificiales. La evaluación siempre usa tomas
+                          reales.
+                        </p>
+                      </div>
+                    </details>
+
+                    <details class="training-notes">
+                      <summary>Preparación de los ejemplos</summary>
+                      <p class="help">
+                        Para señas a la altura del pecho, encuadra ambos hombros
+                        y las manos. Usa la estrategia Torso y pecho. En las
+                        señas con movimiento, graba el recorrido completo desde
+                        la posición de partida y conserva brevemente la posición
+                        final. Una toma debe contener una sola seña.
+                      </p>
+                      <p class="help">
+                        Cada versión guarda su evaluación. Se mantienen los
+                        ejemplos de las clases del modelo activo. Una versión
+                        sin evidencia suficiente se guarda para revisión.
+                      </p>
+                    </details>
+                    <button id="train-model" class="primary wide" disabled="">
+                      Entrenar modelo
                     </button>
                     <p id="train-reason" class="help"></p>
-                    <p id="train-drafts" class="help" hidden>
-                      <span id="train-draft-count"></span> <a href="#dataset">Revisar en Dataset</a>
+                    <p id="train-drafts" class="help" hidden="">
+                      <span id="train-draft-count"></span>
+                      <a href="#dataset">Revisar en Dataset</a>
                     </p>
                   </div>
                 </div>
                 <article class="card">
                   <h2>Clases del entrenamiento</h2>
                   <p class="help">
-                    Elige al menos dos con 30 ejemplos completos. Las clases del modelo activo con
-                    datos guardados se añaden automáticamente para conservar su aprendizaje.
+                    Elige al menos dos con 30 ejemplos completos. Las clases del
+                    modelo activo con datos guardados se añaden automáticamente
+                    para conservar su aprendizaje.
                   </p>
                   <div id="train-classes"></div>
                 </article>
               </div>
-              <div>
-                <section id="job-panel" class="job-panel" hidden aria-live="polite">
+              <div class="training-evaluation">
+                <section
+                  id="job-panel"
+                  class="job-panel"
+                  hidden=""
+                  aria-live="polite"
+                >
                   <div>
-                    <span class="small-label">ENTRENAMIENTO</span>
+                    <span class="small-label">Entrenamiento</span>
                     <h3 id="job-title"></h3>
                     <p id="job-description"></p>
                   </div>
@@ -812,15 +1659,12 @@
                     ><span id="job-metrics"></span>
                   </div>
                 </section>
-                <article class="card">
-                  <div class="card-heading">
-                    <h2>Modelo activo</h2>
-                    <svg class="icon" aria-hidden="true">
-                      <use href="/static/vendor/lucide.svg#cpu"></use>
-                    </svg>
-                  </div>
-                  <div id="model-summary" class="model-summary"></div>
-                  <p id="curve-context" class="small-label">Curvas de la versión activa</p><div class="chart-grid">
+
+                <article class="card training-curves">
+                  <p id="curve-context" class="small-label">
+                    Curvas de la versión activa
+                  </p>
+                  <div class="chart-grid">
                     <div>
                       <h3>Aciertos por época</h3>
                       <div id="accuracy-chart" class="chart"></div>
@@ -838,7 +1682,10 @@
               <div class="card-heading">
                 <div>
                   <h2>Versiones del modelo</h2>
-                  <p>Compara resultados. Conserva siempre una versión recuperable.</p>
+                  <p>
+                    Compara resultados. Conserva siempre una versión
+                    recuperable.
+                  </p>
                 </div>
                 <button id="refresh-versions" class="secondary">
                   <svg class="icon" aria-hidden="true">
@@ -847,9 +1694,17 @@
                   Actualizar
                 </button>
               </div>
-              <p id="model-version-pending" class="help" role="status" hidden></p>
+              <p
+                id="model-version-pending"
+                class="help"
+                role="status"
+                hidden=""
+              ></p>
               <div id="model-versions" class="version-grid"></div>
-              <p class="help">Una nueva versión se activa automáticamente si supera la comparación con el modelo activo.</p>
+              <p class="help">
+                Una nueva versión se activa automáticamente si supera la
+                comparación con el modelo activo.
+              </p>
             </article>
             <article class="card">
               <h2>Evaluación por clase</h2>
@@ -858,279 +1713,829 @@
                 <summary>Ver evaluación del modelo</summary>
                 <div id="model-metrics" class="model-summary"></div>
                 <p class="help">
-                  La precisión indica cuántas predicciones de una clase acertaron; la recuperación,
-                  cuántos ejemplos de esa clase se reconocieron. El F1 combina ambas. Más confianza
-                  no garantiza un acierto: comprueba también con personas y sesiones nuevas.
+                  La precisión indica cuántas predicciones de una clase
+                  acertaron; la recuperación, cuántos ejemplos de esa clase se
+                  reconocieron. El F1 combina ambas. Más confianza no garantiza
+                  un acierto: comprueba también con personas y sesiones nuevas.
                 </p>
               </details>
             </article>
-            <div id="legacy-note" class="legacy-note" hidden></div>
+            <div id="legacy-note" class="legacy-note" hidden=""></div>
           </section>
-          <section id="view-synthetic" class="view synthetic-view" hidden>
+          <section id="view-synthetic" class="view synthetic-view" hidden="">
             <div class="synthetic-grid">
-              <div class="synthetic-column">
-                <div class="training-card">
-                  <span class="small-label">01 · SEÑA</span>
+              <nav class="wizard-navigation" aria-label="Pasos de generación">
+                <button
+                  class="wizard-step"
+                  type="button"
+                  data-generator-go="0"
+                  aria-current="true"
+                >
+                  <span class="step-index">1</span><span>Seña</span></button
+                ><button
+                  class="wizard-step"
+                  type="button"
+                  data-generator-go="1"
+                  aria-current="false"
+                >
+                  <span class="step-index">2</span><span>Original</span></button
+                ><button
+                  class="wizard-step"
+                  type="button"
+                  data-generator-go="2"
+                  aria-current="false"
+                >
+                  <span class="step-index">3</span
+                  ><span>Variaciones</span></button
+                ><button
+                  class="wizard-step"
+                  type="button"
+                  data-generator-go="3"
+                  aria-current="false"
+                >
+                  <span class="step-index">4</span
+                  ><span>Generar y revisar</span></button
+                ><button
+                  class="wizard-step"
+                  type="button"
+                  data-generator-go="4"
+                  aria-current="false"
+                >
+                  <span class="step-index">5</span><span>Guardar</span>
+                </button>
+              </nav>
+              <div class="wizard-stage" id="synthetic-stage">
+                <div class="training-card" data-generator-step="0">
+                  <h2 class="generator-step-title">Seña</h2>
                   <label for="synthetic-label">Seña existente o nueva</label>
-                  <input id="synthetic-label" list="synthetic-labels" maxlength="80" placeholder="Ej. A, Hola, ¿Cómo estás?" />
+                  <input
+                    id="synthetic-label"
+                    list="synthetic-labels"
+                    maxlength="80"
+                    placeholder="Ej. A, Hola, ¿Cómo estás?"
+                  />
                   <datalist id="synthetic-labels"></datalist>
                   <p id="synthetic-label-info" class="help"></p>
                 </div>
-                <div class="training-card">
-                  <span class="small-label">02 · FOTOS Y VIDEOS</span>
-                  <label for="synthetic-dataset-label">Usar la mejor toma de una seña del dataset</label>
-                  <select id="synthetic-dataset-label"><option value="">Cargando señas…</option></select>
+                <div class="training-card" data-generator-step="1" hidden="">
+                  <h2 class="generator-step-title">Original</h2>
+                  <label for="synthetic-dataset-label"
+                    >Usar la mejor toma de una seña del dataset</label
+                  >
+                  <select id="synthetic-dataset-label">
+                    <option value="">Cargando señas…</option>
+                  </select>
                   <p id="synthetic-dataset-info" class="help" role="status"></p>
-                  <button id="synthetic-dataset-add" class="secondary" type="button" disabled>Usar como original</button>
-                  <p class="help">Señas ordenadas de mayor a menor resultado de validación. Se usa la toma de entrenamiento con mayor puntuación para la seña elegida, sin porcentaje mínimo. Puedes subir archivos o grabar abajo.</p>
-                  <div id="synthetic-drop" class="synthetic-drop" tabindex="0" role="button"
-                       aria-label="Arrastra fotos o videos, o pulsa para elegirlos">
+                  <button
+                    id="synthetic-dataset-add"
+                    class="secondary"
+                    type="button"
+                    disabled=""
+                  >
+                    Usar como original
+                  </button>
+                  <p class="help">
+                    Señas ordenadas de mayor a menor resultado de validación. Se
+                    usa la toma de entrenamiento con mayor puntuación para la
+                    seña elegida, sin porcentaje mínimo. Puedes subir archivos o
+                    grabar abajo.
+                  </p>
+                  <div
+                    id="synthetic-drop"
+                    class="synthetic-drop"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Arrastra fotos o videos, o pulsa para elegirlos"
+                  >
                     <strong>Arrastra fotos o videos aquí</strong>
-                    <span>o pulsa para elegirlos · JPG, PNG, WEBP, MP4, MOV, WEBM · hasta 35 MB</span>
+                    <span
+                      >o pulsa para elegirlos · JPG, PNG, WEBP, MP4, MOV, WEBM ·
+                      hasta 35 MB</span
+                    >
                   </div>
-                  <input id="synthetic-files" type="file" accept="image/*,video/*" multiple hidden />
-                  <button id="synthetic-open-recorder" class="secondary synthetic-record-open" type="button">
+                  <input
+                    id="synthetic-files"
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple=""
+                    hidden=""
+                  />
+                  <button
+                    id="synthetic-open-recorder"
+                    class="secondary synthetic-record-open"
+                    type="button"
+                  >
                     ● Grabar con la cámara
                   </button>
-                  <div id="synthetic-recorder" class="synthetic-recorder" hidden>
+                  <div
+                    id="synthetic-recorder"
+                    class="synthetic-recorder"
+                    hidden=""
+                  >
                     <div class="synthetic-recorder-view">
-                      <video id="synthetic-recorder-video" autoplay playsinline muted></video>
-                      <span id="synthetic-recorder-count" class="synthetic-recorder-count" aria-live="assertive"></span>
-                      <span id="synthetic-recorder-live" class="synthetic-recorder-live" hidden>● REC</span>
+                      <video
+                        id="synthetic-recorder-video"
+                        autoplay=""
+                        playsinline=""
+                        muted=""
+                      ></video>
+                      <span
+                        id="synthetic-recorder-count"
+                        class="synthetic-recorder-count"
+                        aria-live="assertive"
+                      ></span>
+                      <span
+                        id="synthetic-recorder-live"
+                        class="synthetic-recorder-live"
+                        hidden=""
+                        >● REC</span
+                      >
                     </div>
-                    <div class="synthetic-bar"><span id="synthetic-recorder-progress"></span></div>
-                    <p id="synthetic-recorder-status" class="help" aria-live="polite">
-                      Encuadra hombros y manos. Empieza con las manos abajo y bájalas al terminar.
+                    <div class="synthetic-bar">
+                      <span id="synthetic-recorder-progress"></span>
+                    </div>
+                    <p
+                      id="synthetic-recorder-status"
+                      class="help"
+                      aria-live="polite"
+                    >
+                      Encuadra hombros y manos. Empieza con las manos abajo y
+                      bájalas al terminar.
                     </p>
                     <div class="synthetic-row">
-                      <label>Duración
+                      <label
+                        >Duración
                         <select id="synthetic-recorder-seconds">
                           <option value="3">3 s · letra o palabra</option>
                           <option value="4">4 s</option>
                           <option value="6">6 s · frase</option>
                           <option value="10">10 s</option>
-                        </select></label>
-                      <label>Cuenta regresiva
+                        </select></label
+                      >
+                      <label
+                        >Cuenta regresiva
                         <select id="synthetic-recorder-countdown">
-                          <option value="3" selected>3 s</option>
+                          <option value="3" selected="">3 s</option>
                           <option value="5">5 s</option>
                           <option value="0">Sin cuenta</option>
-                        </select></label>
+                        </select></label
+                      >
                     </div>
                     <div class="input-row">
-                      <button id="synthetic-record" class="primary" type="button">Grabar</button>
-                      <button id="synthetic-record-stop" class="secondary" type="button" hidden>Detener</button>
-                      <button id="synthetic-recorder-close" class="text-button" type="button">Cerrar cámara</button>
+                      <button
+                        id="synthetic-record"
+                        class="primary"
+                        type="button"
+                      >
+                        Grabar
+                      </button>
+                      <button
+                        id="synthetic-record-stop"
+                        class="secondary"
+                        type="button"
+                        hidden=""
+                      >
+                        Detener
+                      </button>
+                      <button
+                        id="synthetic-recorder-close"
+                        class="text-button"
+                        type="button"
+                      >
+                        Cerrar cámara
+                      </button>
                     </div>
                   </div>
-                  <label class="check-row"><input id="synthetic-lighting" type="checkbox" checked />
-                    Probar luz baja, intensa y sombra lateral al importar fotos o videos (tarda más)</label>
-                  <p class="help">La iluminación se modifica sobre las imágenes y se vuelven a detectar los puntos. Las tomas del dataset solo contienen puntos; sus variantes cambian tamaño, posición y distancia.</p>
-                  <label class="check-row"><input id="synthetic-mirror" type="checkbox" checked />
-                    Reflejar como la cámara de Seña (desmárcalo si el archivo ya está en espejo)</label>
-                  <p class="help">Fotos: solo señas estáticas (A, B, C…). Videos: señas con movimiento o
-                    frases; graba una sola seña de 1–6 s, con hombros y manos en cuadro.</p>
+                  <label class="check-row"
+                    ><input
+                      id="synthetic-lighting"
+                      type="checkbox"
+                      checked=""
+                    />
+                    Probar luz baja, intensa y sombra lateral al importar fotos
+                    o videos (tarda más)</label
+                  >
+                  <p class="help">
+                    La iluminación se modifica sobre las imágenes y se vuelven a
+                    detectar los puntos. Las tomas del dataset solo contienen
+                    puntos; sus variantes cambian tamaño, posición y distancia.
+                  </p>
+                  <label class="check-row"
+                    ><input id="synthetic-mirror" type="checkbox" checked="" />
+                    Reflejar como la cámara de Seña (desmárcalo si el archivo ya
+                    está en espejo)</label
+                  >
+                  <p class="help">
+                    Fotos: solo señas estáticas (A, B, C…). Videos: señas con
+                    movimiento o frases; graba una sola seña de 1–6 s, con
+                    hombros y manos en cuadro.
+                  </p>
                   <ul id="synthetic-sources" class="synthetic-sources"></ul>
                 </div>
-                <div class="training-card">
-                  <span class="small-label">03 · GENERACIÓN</span>
-                  <label class="check-row"><input id="synthetic-scenarios" type="checkbox" checked />
-                    Distribuir varios escenarios de la misma seña</label>
-                  <p class="help">Cerca y lejos, manos más pequeñas y grandes, posición en el encuadre, inclinación y perspectiva limitada. El nivel controla la amplitud; se conserva el orden del movimiento.</p>
+                <div class="training-card" data-generator-step="2" hidden="">
+                  <h2 class="generator-step-title">Variaciones</h2>
+                  <label class="check-row"
+                    ><input
+                      id="synthetic-scenarios"
+                      type="checkbox"
+                      checked=""
+                    />
+                    Distribuir varios escenarios de la misma seña</label
+                  >
+                  <p class="help">
+                    Cerca y lejos, manos más pequeñas y grandes, posición en el
+                    encuadre, inclinación y perspectiva limitada. El nivel
+                    controla la amplitud; se conserva el orden del movimiento.
+                  </p>
                   <label for="synthetic-level">Nivel de variación</label>
                   <select id="synthetic-level">
-                    <option value="conservador">Conservador · variaciones pequeñas (señas parecidas entre sí)</option>
-                    <option value="equilibrado" selected>Equilibrado · tamaños, proporciones y posición</option>
-                    <option value="avanzado">Avanzado · más perspectiva y velocidad, validación estricta</option>
+                    <option value="conservador">
+                      Conservador · variaciones pequeñas (señas parecidas entre
+                      sí)
+                    </option>
+                    <option value="equilibrado" selected="">
+                      Equilibrado · tamaños, proporciones y posición
+                    </option>
+                    <option value="avanzado">
+                      Avanzado · más perspectiva y velocidad, validación
+                      estricta
+                    </option>
                   </select>
                   <div class="synthetic-row">
-                    <label>Cantidad
+                    <label
+                      >Cantidad
                       <select id="synthetic-count">
-                        <option>50</option><option selected>100</option><option>250</option>
-                        <option>500</option><option>1000</option><option>2500</option>
-                        <option>5000</option><option>10000</option><option value="custom">Otra…</option>
-                      </select></label>
-                    <label id="synthetic-custom-wrap" hidden>Muestras
-                      <input id="synthetic-custom" type="number" min="1" max="10000" value="150" /></label>
-                    <label>Semilla <input id="synthetic-seed" type="number" value="42" /></label>
+                        <option>50</option>
+                        <option selected="">100</option>
+                        <option>250</option>
+                        <option>500</option>
+                        <option>1000</option>
+                        <option>2500</option>
+                        <option>5000</option>
+                        <option>10000</option>
+                        <option value="custom">Otra…</option>
+                      </select></label
+                    >
+                    <label id="synthetic-custom-wrap" hidden=""
+                      >Muestras
+                      <input
+                        id="synthetic-custom"
+                        type="number"
+                        min="1"
+                        max="10000"
+                        value="150"
+                    /></label>
+                    <label
+                      >Semilla
+                      <input id="synthetic-seed" type="number" value="42"
+                    /></label>
                   </div>
-                  <label class="check-row"><input id="synthetic-semantic" type="checkbox" checked />
-                    Descartar variaciones que el modelo activo ya no reconozca como esta seña</label>
+                  <label class="check-row"
+                    ><input
+                      id="synthetic-semantic"
+                      type="checkbox"
+                      checked=""
+                    />
+                    Descartar variaciones que el modelo activo ya no reconozca
+                    como esta seña</label
+                  >
+                </div>
+                <div class="training-card" data-generator-step="3" hidden="">
+                  <h2 class="generator-step-title">Generar y revisar</h2>
                   <div class="input-row">
-                    <button id="synthetic-generate" class="primary" type="button" disabled>Generar muestras</button>
-                    <button id="synthetic-cancel" class="secondary" type="button" hidden>Cancelar</button>
+                    <button
+                      id="synthetic-generate"
+                      class="primary"
+                      type="button"
+                      disabled=""
+                    >
+                      Generar muestras
+                    </button>
+                    <button
+                      id="synthetic-cancel"
+                      class="secondary"
+                      type="button"
+                      hidden=""
+                    >
+                      Cancelar
+                    </button>
                   </div>
-                  <div class="synthetic-progress" hidden id="synthetic-progress-wrap">
-                    <div class="synthetic-bar"><span id="synthetic-progress"></span></div>
+                  <div
+                    class="synthetic-progress"
+                    hidden=""
+                    id="synthetic-progress-wrap"
+                  >
+                    <div class="synthetic-bar">
+                      <span id="synthetic-progress"></span>
+                    </div>
                     <p id="synthetic-progress-text" class="help"></p>
                   </div>
-                </div>
-              </div>
-              <div class="synthetic-column">
-                <div class="training-card">
-                  <span class="small-label">04 · REVISIÓN</span>
                   <h3 id="synthetic-review-title">Sin muestras todavía</h3>
-                  <p id="synthetic-stats" class="help">Sube un archivo y genera variaciones para revisarlas aquí.</p>
-                  <div id="synthetic-original" class="synthetic-original" hidden>
+                  <p id="synthetic-stats" class="help">
+                    Sube un archivo y genera variaciones para revisarlas aquí.
+                  </p>
+                  <div
+                    id="synthetic-original"
+                    class="synthetic-original"
+                    hidden=""
+                  >
                     <span class="small-label">Original detectado</span>
-                    <canvas id="synthetic-original-canvas" width="260" height="260"></canvas>
+                    <canvas
+                      id="synthetic-original-canvas"
+                      width="260"
+                      height="260"
+                    ></canvas>
                   </div>
                   <div id="synthetic-previews" class="synthetic-previews"></div>
-                  <div class="input-row" id="synthetic-pager" hidden>
-                    <button id="synthetic-prev" class="text-button" type="button">← Anteriores</button>
+                  <div class="input-row" id="synthetic-pager" hidden="">
+                    <button
+                      id="synthetic-prev"
+                      class="text-button"
+                      type="button"
+                    >
+                      ← Anteriores
+                    </button>
                     <span id="synthetic-page" class="help"></span>
-                    <button id="synthetic-next" class="text-button" type="button">Siguientes →</button>
+                    <button
+                      id="synthetic-next"
+                      class="text-button"
+                      type="button"
+                    >
+                      Siguientes →
+                    </button>
                   </div>
                 </div>
-                <div class="training-card">
-                  <span class="small-label">05 · GUARDAR</span>
-                  <label class="check-row"><input id="synthetic-include-pending" type="checkbox" checked />
-                    Guardar también las no revisadas (las rechazadas nunca se guardan)</label>
-                  <label class="check-row"><input id="synthetic-save-real" type="checkbox" checked />
-                    Guardar cada video o grabación original como toma real del dataset</label>
-                  <label for="synthetic-participant">Participante (código, opcional)</label>
-                  <input id="synthetic-participant" maxlength="60" placeholder="persona-01" />
+                <div class="training-card" data-generator-step="4" hidden="">
+                  <h2 class="generator-step-title">Guardar</h2>
+                  <label class="check-row"
+                    ><input
+                      id="synthetic-include-pending"
+                      type="checkbox"
+                      checked=""
+                    />
+                    Guardar también las no revisadas (las rechazadas nunca se
+                    guardan)</label
+                  >
+                  <label class="check-row"
+                    ><input
+                      id="synthetic-save-real"
+                      type="checkbox"
+                      checked=""
+                    />
+                    Guardar cada video o grabación original como toma real del
+                    dataset</label
+                  >
+                  <label for="synthetic-participant"
+                    >Participante (código, opcional)</label
+                  >
+                  <input
+                    id="synthetic-participant"
+                    maxlength="60"
+                    placeholder="persona-01"
+                  />
                   <div class="input-row">
-                    <button id="synthetic-save-all" class="primary" type="button" disabled>Añadir todas al Dataset</button>
-                    <button id="synthetic-save" class="secondary" type="button" disabled>Añadir selección al Dataset</button>
-                    <button id="synthetic-to-training" class="secondary" type="button">Ir a Entrenamiento ↗</button>
+                    <button
+                      id="synthetic-save-all"
+                      class="primary"
+                      type="button"
+                      disabled=""
+                    >
+                      Añadir todas al Dataset
+                    </button>
+                    <button
+                      id="synthetic-save"
+                      class="secondary"
+                      type="button"
+                      disabled=""
+                    >
+                      Añadir selección al Dataset
+                    </button>
+                    <button
+                      id="synthetic-to-training"
+                      class="secondary"
+                      type="button"
+                    >
+                      Ir a Entrenamiento
+                    </button>
                   </div>
-                  <p id="synthetic-save-status" class="help" role="status" aria-live="polite"></p>
-                  <p class="help">Guardar todas incluye las aprobadas y las no revisadas de todas las páginas. Las rechazadas se excluyen.</p>
+                  <p
+                    id="synthetic-save-status"
+                    class="help"
+                    role="status"
+                    aria-live="polite"
+                  ></p>
+                  <p class="help">
+                    Guardar todas incluye las aprobadas y las no revisadas de
+                    todas las páginas. Las rechazadas se excluyen.
+                  </p>
                   <p id="synthetic-stored" class="help"></p>
-                  <p class="help">Las sintéticas se guardan aparte de las tomas reales y solo se usan para
-                    ajustar el modelo. La validación y la prueba siempre usan tomas reales, así que la
-                    precisión que verás en Entrenamiento corresponde a personas reales.</p>
+                  <p class="help">
+                    Las sintéticas se guardan aparte de las tomas reales y solo
+                    se usan para ajustar el modelo. La validación y la prueba
+                    siempre usan tomas reales, así que la precisión que verás en
+                    Entrenamiento corresponde a personas reales.
+                  </p>
+                </div>
+                <div class="wizard-controls">
+                  <button class="secondary" id="generator-back" type="button">
+                    <span>Anterior</span></button
+                  ><span class="help"
+                    >Los ajustes se conservan entre pasos.</span
+                  ><button
+                    class="secondary"
+                    id="generator-forward"
+                    type="button"
+                  >
+                    <span>Continuar</span>
+                  </button>
                 </div>
               </div>
             </div>
           </section>
-          <section id="view-settings" class="view" hidden>
-            <article class="card" id="team-settings">
-                <span class="small-label">ACCESO</span><h2>Uso de Seña</h2>
-                <p id="team-account-info"></p>
-                <p>La página abre directamente para visitantes. Las cuentas de administrador se usan para gestionar el vocabulario, los datos y los modelos.</p>
-                <div id="team-admin" hidden>
-                  <button id="create-invite" class="secondary" type="button">Crear invitación</button>
-                  <label>Código de un solo uso · vence en 7 días<input id="team-invite-code" readonly aria-label="Código de invitación generado" /></label>
-                  <p class="help">Compártelo con la persona que se unirá. No necesita la contraseña administrativa.</p>
-                  <button id="refresh-users" class="text-button" type="button">Actualizar usuarios</button><div id="team-users"></div>
-                </div><p id="team-message" class="help" role="status"></p>
-              </article>
-              <div class="preferences-layout"><nav class="preferences-nav" aria-label="Categorías de configuración"><button type="button" data-preference="camera" aria-controls="preferences-camera" aria-pressed="true">Cámara</button><button type="button" data-preference="theme" aria-controls="preferences-theme" aria-pressed="false">Apariencia</button><button type="button" data-preference="recognition" aria-controls="preferences-recognition" aria-pressed="false">Reconocimiento</button><button type="button" data-preference="guide" aria-controls="preferences-guide" aria-pressed="false">Guía de uso</button></nav><div class="settings-grid">
-              <article id="preferences-camera" class="card preference-sheet">
-                <span class="small-label">DISPOSITIVOS</span>
-                <h2>Cámara y captura</h2>
-                <label class="check-label"><input id="show-hand-rig" type="checkbox" /> Mostrar rig de cabeza, torso y manos</label>
-                <p class="help">Dibuja los puntos y conexiones de las manos detectadas sobre la cámara, también al grabar.</p>
-                <label for="local-tracking">Detección de manos</label>
-                <select id="local-tracking">
-                  <option value="auto">Automática: en el celular o tableta, en el servidor en computadoras</option>
-                  <option value="on">En este dispositivo (más rápido en celulares y equipos modestos)</option>
-                  <option value="off">En el servidor (como antes)</option>
-                </select>
-                <p id="local-tracking-status" class="help">En este dispositivo solo viajan los puntos de las manos, no imágenes: más rápido y el servidor puede atender a varios alumnos a la vez. Grabar tomas del dataset siempre usa el servidor.</p>
-                <section class="camera-selector" aria-label="Cámaras conectadas">
-                  <label for="camera-device">Cámara</label>
-                  <div class="input-row">
-                    <select id="camera-device">
-                      <option value="">Cámara predeterminada</option></select
-                    ><button id="refresh-cameras" class="secondary" type="button">
-                      Detectar cámaras
-                    </button>
-                  </div>
-                  <p id="camera-device-status" class="help" role="status">
-                    Activa la cámara para autorizar el acceso y mostrar los nombres disponibles.
-                    Cambiar de cámara detiene la toma en curso.
-                  </p>
-                </section>
-                <p class="help">
-                  La vista está en espejo. Al cambiar de cámara se detiene la toma parcial; las
-                  completas se conservan.
-                </p>
-              </article>
-              <article id="preferences-theme" class="card preference-sheet">
-                <span class="small-label">PANTALLA</span>
-                <h2>Apariencia</h2>
-                <label for="appearance">Tema</label
-                ><select id="appearance">
-                  <option value="system">Usar el del sistema</option>
-                  <option value="light">Claro</option>
-                  <option value="dark">Oscuro</option></select
-                ><label class="check-label"
-                  ><input id="reduce-motion" type="checkbox" />Reducir animaciones</label
+          <section id="view-settings" class="view" hidden="">
+            <div class="preferences-layout">
+              <nav
+                class="preferences-nav"
+                aria-label="Categorías de configuración"
+              >
+                <button
+                  type="button"
+                  data-preference="general"
+                  aria-controls="preferences-general"
+                  aria-pressed="true"
                 >
-                <h3>Lengua activa</h3>
-                <p class="help">
-                  Lengua de Señas Mexicana · salida en español.
-                </p>
-              </article>
-              <article id="preferences-recognition" class="card preference-sheet">
-                <span class="small-label">OPCIONES AVANZADAS</span>
-                <h2>Reconocimiento</h2>
-                <button type="button" class="text-button" data-view="deletreo" data-admin-only hidden>Abrir deletreo experimental ↗</button>
-                <label for="inference-mode">Modo de confirmación</label
-                ><select id="inference-mode">
-                  <option value="balanced">Equilibrado · umbrales del modelo</option>
-                  <option value="strict">Estricto · mínimo 95 % de confianza</option>
-                </select>
-                <p class="help">
-                  El modo estricto puede rechazar más señas. No baja los umbrales calibrados ni
-                  cambia los pesos del modelo.
-                </p>
-                <div class="local-note">
-                  <svg class="icon" aria-hidden="true">
-                    <use href="/static/vendor/lucide.svg#shield-check"></use>
-                  </svg>
-                  Los puntos de referencia se guardan en el servidor del equipo. No se almacenan videos ni audio.
-                </div>
-              </article>
-              <article id="preferences-guide" class="card preference-sheet">
-                <h2>Cómo usar Seña</h2>
-                <ol class="usage-list">
-                  <li>Usa el perfil LSM y elige la cámara.</li>
-                  <li data-admin-only hidden>En Dataset, graba la seña y ponle nombre.</li>
-                  <li data-admin-only hidden>Reúne 30 ejemplos o más por clase, en sesiones distintas.</li>
-                  <li data-admin-only hidden>En Entrenamiento, selecciona las clases y revisa la evaluación.</li>
-                  <li>
-                    En Probar modelo, realiza una seña y espera su confirmación. Puedes enlazar señas distintas sin retirar la mano.
-                  </li>
-                </ol>
-                <p class="help">
-                  Seña reconoce gestos aislados de las clases entrenadas. No interpreta
-                  conversaciones libres ni incluye un modelo preentrenado universal.
-                </p>
-              </article>
-            </div>
+                  General</button
+                ><button
+                  type="button"
+                  data-preference="camera"
+                  aria-controls="preferences-camera"
+                  aria-pressed="false"
+                >
+                  Cámara y captura</button
+                ><button
+                  type="button"
+                  data-preference="theme"
+                  aria-controls="preferences-theme"
+                  aria-pressed="false"
+                >
+                  Apariencia</button
+                ><button
+                  type="button"
+                  data-preference="recognition"
+                  aria-controls="preferences-recognition"
+                  aria-pressed="false"
+                >
+                  Reconocimiento</button
+                ><button
+                  type="button"
+                  data-preference="audio"
+                  aria-controls="preferences-audio"
+                  aria-pressed="false"
+                >
+                  Audio</button
+                ><button
+                  type="button"
+                  data-preference="privacy"
+                  aria-controls="preferences-privacy"
+                  aria-pressed="false"
+                >
+                  Privacidad</button
+                ><button
+                  type="button"
+                  data-preference="guide"
+                  aria-controls="preferences-guide"
+                  aria-pressed="false"
+                >
+                  Guía de uso
+                </button>
+              </nav>
+              <div class="settings-grid">
+                <article class="card preference-sheet" id="preferences-general">
+                  <h2>General</h2>
+                  <p>
+                    Seña abre directamente para visitantes. Las herramientas del
+                    laboratorio requieren acceso de administrador.
+                  </p>
+                  <p class="help">
+                    Reconoce únicamente el vocabulario de su modelo activo.
+                  </p>
+                  <article class="card" id="team-settings">
+                    <h2>Uso de Seña</h2>
+                    <p id="team-account-info"></p>
+                    <p>
+                      La página abre directamente para visitantes. Las cuentas
+                      de administrador se usan para gestionar el vocabulario,
+                      los datos y los modelos.
+                    </p>
+                    <div id="team-admin" hidden="">
+                      <button
+                        id="create-invite"
+                        class="secondary"
+                        type="button"
+                      >
+                        Crear invitación
+                      </button>
+                      <label
+                        >Código de un solo uso · vence en 7 días<input
+                          id="team-invite-code"
+                          readonly=""
+                          aria-label="Código de invitación generado"
+                      /></label>
+                      <p class="help">
+                        Compártelo con la persona que se unirá. No necesita la
+                        contraseña administrativa.
+                      </p>
+                      <button
+                        id="refresh-users"
+                        class="text-button"
+                        type="button"
+                      >
+                        Actualizar usuarios
+                      </button>
+                      <div id="team-users"></div>
+                    </div>
+                    <p id="team-message" class="help" role="status"></p>
+                  </article>
+                </article>
+                <article id="preferences-camera" class="card preference-sheet">
+                  <h2>Cámara y captura</h2>
+                  <label class="check-label"
+                    ><input id="show-hand-rig" type="checkbox" /> Mostrar rig de
+                    cabeza, torso y manos</label
+                  >
+                  <p class="help">
+                    Dibuja los puntos y conexiones de las manos detectadas sobre
+                    la cámara, también al grabar.
+                  </p>
+                  <label for="local-tracking">Detección de manos</label>
+                  <select id="local-tracking">
+                    <option value="auto">Automática: en el celular o tableta, en el servidor en computadoras</option>
+                    <option value="on">En este dispositivo (más rápido en celulares y equipos modestos)</option>
+                    <option value="off">En el servidor (como antes)</option>
+                  </select>
+                  <p id="local-tracking-status" class="help">En este dispositivo solo viajan los puntos de las manos, no imágenes: más rápido y el servidor puede atender a varios alumnos a la vez. Grabar tomas del dataset siempre usa el servidor.</p>
+                  <div id="camera-device-settings-host">
+                    <section
+                      class="camera-selector"
+                      aria-label="Cámaras conectadas"
+                    >
+                      <label for="camera-device">Cámara</label>
+                      <div class="input-row">
+                        <select id="camera-device">
+                          <option value="">
+                            Cámara predeterminada
+                          </option></select
+                        ><button
+                          id="refresh-cameras"
+                          class="secondary"
+                          type="button"
+                        >
+                          Detectar cámaras
+                        </button>
+                      </div>
+                      <p id="camera-device-status" class="help" role="status">
+                        Activa la cámara para autorizar el acceso y mostrar los
+                        nombres disponibles. Cambiar de cámara detiene la toma
+                        en curso.
+                      </p>
+                    </section>
+                  </div>
+                  <p class="help">
+                    La vista está en espejo. Al cambiar de cámara se detiene la
+                    toma parcial; las completas se conservan.
+                  </p>
+                </article>
+                <article id="preferences-theme" class="card preference-sheet">
+                  <h2>Apariencia</h2>
+                  <label for="appearance">Tema</label
+                  ><select id="appearance">
+                    <option value="system">Usar el del sistema</option>
+                    <option value="light">Claro</option>
+                    <option value="dark">Oscuro</option></select
+                  ><label class="check-label"
+                    ><input
+                      id="reduce-motion"
+                      type="checkbox"
+                      role="switch"
+                    />Reducir animaciones</label
+                  >
+                  <h3>Lengua activa</h3>
+                  <p class="help">
+                    Lengua de Señas Mexicana · salida en español.
+                  </p>
+                </article>
+                <article
+                  id="preferences-recognition"
+                  class="card preference-sheet"
+                >
+                  <h2>Reconocimiento</h2>
+                  <button
+                    type="button"
+                    class="text-button"
+                    data-view="deletreo"
+                    data-admin-only=""
+                    hidden=""
+                  >
+                    Abrir deletreo experimental
+                  </button>
+                  <label for="inference-mode">Modo de confirmación</label
+                  ><select id="inference-mode">
+                    <option value="balanced">
+                      Equilibrado · umbrales del modelo
+                    </option>
+                    <option value="strict">
+                      Estricto · mínimo 95 % de confianza
+                    </option>
+                  </select>
+                  <p class="help">
+                    El modo estricto puede rechazar más señas. No baja los
+                    umbrales calibrados ni cambia los pesos del modelo.
+                  </p>
+                  <div class="local-note">
+                    <svg class="icon" aria-hidden="true">
+                      <use href="/static/vendor/lucide.svg#shield-check"></use>
+                    </svg>
+                    Los puntos de referencia se guardan en el servidor del
+                    equipo. No se almacenan videos ni audio.
+                  </div>
+                  <label for="transcript-pause"
+                    >Cerrar la frase tras una pausa de
+                    <select id="transcript-pause">
+                      <option value="2000">2 segundos</option>
+                      <option value="3000" selected="">3 segundos</option>
+                      <option value="4000">4 segundos</option>
+                      <option value="6000">6 segundos</option>
+                    </select>
+                  </label>
+                </article>
+                <article id="preferences-guide" class="card preference-sheet">
+                  <h2>Cómo usar Seña</h2>
+                  <ol class="usage-list">
+                    <li>Usa el perfil LSM y elige la cámara.</li>
+                    <li data-admin-only="" hidden="">
+                      En Dataset, graba la seña y ponle nombre.
+                    </li>
+                    <li data-admin-only="" hidden="">
+                      Reúne 30 ejemplos o más por clase, en sesiones distintas.
+                    </li>
+                    <li data-admin-only="" hidden="">
+                      En Entrenamiento, selecciona las clases y revisa la
+                      evaluación.
+                    </li>
+                    <li>
+                      En Traductor (Seña a voz), realiza una seña y espera su
+                      confirmación. Puedes enlazar señas distintas sin retirar
+                      la mano.
+                    </li>
+                  </ol>
+                  <p class="help">
+                    Seña reconoce gestos aislados de las clases entrenadas. No
+                    interpreta conversaciones libres ni incluye un modelo
+                    preentrenado universal.
+                  </p>
+                </article>
+                <article class="card preference-sheet" id="preferences-audio">
+                  <h2>Audio</h2>
+                  <p class="help">
+                    Los resultados siempre se muestran también en pantalla.
+                  </p>
+                  <label for="transcript-voice"
+                    >Leer en voz alta
+                    <select id="transcript-voice">
+                      <option value="sentence">Cada frase completa</option>
+                      <option value="sign" selected="">Cada seña</option>
+                      <option value="off">No leer</option>
+                    </select> </label
+                  ><label class="check-row"
+                    ><input
+                      id="speech-provisional"
+                      type="checkbox"
+                      role="switch"
+                      checked=""
+                    />
+                    Leer coincidencias estables desde el 60 %</label
+                  >
+                  <p class="help">
+                    La lectura desde el 60 % es provisional y se identifica
+                    junto al resultado. Una coincidencia no equivale a una
+                    confirmación.
+                  </p>
+                </article>
+                <article class="card preference-sheet" id="preferences-privacy">
+                  <h2>Privacidad</h2>
+                  <p>
+                    La cámara y el micrófono se activan cuando tú lo decides.
+                  </p>
+                  <p>
+                    Las imágenes de la cámara de reconocimiento se procesan en
+                    el servidor y no se almacenan. Al confirmar una toma del
+                    Dataset, se guardan sus puntos de referencia.
+                  </p>
+                  <p>
+                    El reconocimiento de voz depende del navegador y puede
+                    utilizar un servicio externo. Las demostraciones y la
+                    lección de referencia necesitan conexión.
+                  </p>
+                </article>
+              </div>
             </div>
           </section>
           <footer class="app-footer">
-            <span>SEÑA ESTUDIO <span class="muted">/ Reconocimiento compartido</span></span
-            ><span>Hecho para observar mejor.</span>
+            <span>Seña · Laboratorio de Inteligencia Artificial</span
+            ><span>Lengua de Señas Mexicana</span>
           </footer>
         </main>
       </div>
     </div>
-    <button type="button" id="studio-admin-toggle" class="studio-admin-toggle" aria-label="Modo administrador">Admin</button>
-    <dialog id="camera-consent-dialog" aria-labelledby="camera-consent-title" aria-describedby="camera-consent-description">
+
+    <dialog
+      id="camera-consent-dialog"
+      aria-labelledby="camera-consent-title"
+      aria-describedby="camera-consent-description"
+    >
       <h2 id="camera-consent-title">Permitir el uso de la cámara</h2>
-      <p id="camera-consent-description">Seña enviará imágenes de tu cámara al servidor para reconocer las señas. Las imágenes no se guardan.</p>
+      <p id="camera-consent-description">
+        Seña enviará imágenes de tu cámara al servidor para reconocer las señas.
+        Las imágenes no se guardan.
+      </p>
       <div class="input-row">
-        <button id="camera-consent-cancel" class="secondary" type="button" autofocus>Cancelar</button>
-        <button id="camera-consent-accept" class="primary" type="button">Permitir y activar</button>
+        <button
+          id="camera-consent-cancel"
+          class="secondary"
+          type="button"
+          autofocus=""
+        >
+          Cancelar
+        </button>
+        <button id="camera-consent-accept" class="primary" type="button">
+          Permitir y activar
+        </button>
       </div>
     </dialog>
     <dialog id="studio-admin-dialog" aria-labelledby="studio-admin-title">
       <form id="studio-admin-form">
         <h2 id="studio-admin-title">Modo administrador</h2>
         <label for="studio-admin-password">Contraseña</label>
-        <input id="studio-admin-password" type="password" autocomplete="current-password" maxlength="256" required />
-        <p id="studio-admin-error" role="alert" hidden></p>
+        <input
+          id="studio-admin-password"
+          type="password"
+          autocomplete="current-password"
+          maxlength="256"
+          required=""
+        />
+        <p id="studio-admin-error" role="alert" hidden=""></p>
         <div class="input-row">
-          <button id="studio-admin-cancel" class="secondary" type="button">Cancelar</button>
-          <button id="studio-admin-submit" class="primary" type="submit">Entrar</button>
+          <button id="studio-admin-cancel" class="secondary" type="button">
+            Cancelar
+          </button>
+          <button id="studio-admin-submit" class="primary" type="submit">
+            Entrar
+          </button>
         </div>
       </form>
+    </dialog>
+    <dialog id="sample-dialog">
+      <div class="card-heading">
+        <h2 id="sample-dialog-title">Detalle de toma</h2>
+        <button
+          id="close-sample"
+          class="icon-button"
+          aria-label="Cerrar detalle"
+        >
+          ×
+        </button>
+      </div>
+      <p id="sample-dialog-info" class="help"></p>
+      <h3>Movimiento por fotograma</h3>
+      <div id="sample-motion-chart" class="chart"></div>
+      <h3>Calidad por fotograma</h3>
+      <div id="sample-quality-chart" class="chart"></div>
+      <p class="help">
+        Revisión de puntos guardados, sin reproducir video ni dibujar un
+        esqueleto. Un pico al principio o al final puede indicar un gesto
+        recortado.
+      </p>
+    </dialog>
+    <div id="guide" hidden=""></div>
+    <canvas id="frame-canvas" width="640" height="480" hidden=""></canvas>
+
+    <dialog class="settings-dialog" id="camera-preferences" aria-labelledby="camera-preferences-title">
+      <div class="card-heading">
+        <h2 id="camera-preferences-title">Ajustes de cámara</h2>
+        <button
+          id="camera-preferences-close"
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar ajustes"
+        >
+          ×
+        </button>
+      </div>
+      <div id="camera-device-dialog-host"></div>
+      <p class="help">
+        Al cambiar de cámara se detiene la toma en curso. Las tomas completas se
+        conservan.
+      </p>
     </dialog>
     <dialog id="show-phrase-dialog" class="show-phrase" aria-labelledby="show-phrase-text">
       <p id="show-phrase-text" class="show-phrase-text"></p>
@@ -1146,22 +2551,5 @@
         <button id="version-dialog-accept" class="primary" type="button">Sí, usar esta versión</button>
       </div>
     </dialog>
-    <dialog id="sample-dialog">
-      <div class="card-heading">
-        <h2 id="sample-dialog-title">Detalle de toma</h2>
-        <button id="close-sample" class="icon-button" aria-label="Cerrar detalle">×</button>
-      </div>
-      <p id="sample-dialog-info" class="help"></p>
-      <h3>Movimiento por fotograma</h3>
-      <div id="sample-motion-chart" class="chart"></div>
-      <h3>Calidad por fotograma</h3>
-      <div id="sample-quality-chart" class="chart"></div>
-      <p class="help">
-        Revisión de puntos guardados, sin reproducir video ni dibujar un esqueleto. Un pico al
-        principio o al final puede indicar un gesto recortado.
-      </p>
-    </dialog>
-    <div id="guide" hidden></div>
-    <canvas id="frame-canvas" width="640" height="480" hidden></canvas>
   </body>
 </html>

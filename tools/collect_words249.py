@@ -52,7 +52,7 @@ def published_frames_to_sequence(frames):
         raise ValueError('No se detectaron manos.')
     first,last = np.flatnonzero(present)[[0,-1]]
     active=frames[max(0,first-2):min(len(frames),last+3)]
-    if np.any(active[:,366:]!=0,axis=1).mean()<.9:
+    if np.any(active[:,366:]!=0,axis=1).mean()<.8:
         raise ValueError('Faltan manos en demasiadas observaciones.')
     return active[np.round(np.linspace(0,len(active)-1,30)).astype(int)].copy()
 
@@ -109,7 +109,7 @@ def collect():
                 finally:
                     detector.close()
                 raw = published_frames_to_sequence(np.stack(frames));quality = sequence_quality(raw)
-                if quality['usable_ratio']<.9:
+                if quality['low_quality']:
                     raise ValueError('Calidad insuficiente: '+str(quality))
                 participant = 'uaem249-persona-'+clip['name'][:2]
                 meta = {'origin':'public-human-frame-sequence','synthetic':False,

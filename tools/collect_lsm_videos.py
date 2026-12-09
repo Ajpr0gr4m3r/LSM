@@ -127,6 +127,10 @@ def audit():
               'all_complete': bool(rows) and all(row['complete'] for row in rows),
               'labels_total': len(rows), 'labels_complete': sum(row['complete'] for row in rows),
               'rows': rows, 'note': 'Tomas únicas por etiqueta. Las variantes y los fotogramas de un mismo video no cuentan como grabaciones reales nuevas.'}
+    required = [row for row in rows if row['kind'] != 'command']
+    report['real_target_total'] = len(required)
+    report['real_target_complete'] = sum(row['real_unique'] >= 40 for row in required)
+    report['all_real_complete'] = all(row['real_unique'] >= 40 for row in required)
     write_json(REPORT, report)
     print('AUDITORÍA', {k: report[k] for k in ('all_complete', 'labels_total', 'labels_complete')}, flush=True)
     return report
@@ -182,7 +186,7 @@ def collect_iteso():
                 path = download(row)
                 decoded = video_source(path.read_bytes(), 'lsm')
                 quality = sequence_quality(decoded['sequence'])
-                if quality['usable_ratio'] < .9:
+                if quality['low_quality']:
                     raise ValueError('Detección insuficiente: '+str(quality))
                 h = digest(decoded['sequence'])
                 meta = {'origin': 'public-video', 'synthetic': False, 'source_url': SOURCE,
@@ -273,7 +277,7 @@ def collect_drive(index):
                     continue
                 decoded = video_source(target.read_bytes(), 'lsm')
                 quality = sequence_quality(decoded['sequence'])
-                if quality['usable_ratio'] < .9:
+                if quality['low_quality']:
                     raise ValueError('Detección insuficiente: '+str(quality))
                 h = digest(decoded['sequence'])
                 meta = {'origin': 'public-video', 'synthetic': False, 'source_url': SOURCE,
@@ -327,7 +331,7 @@ def generate_missing():
             for attempt in range(len(sources)*5):
                 if len(existing) >= 250:
                     break
-                path, h, _ = sources[attempt % len(sources)]
+                path, h, source_meta = sources[attempt % len(sources)]
                 result = generate(load_sequence(path), min(12, 250-len(existing)), 'conservador',
                                   seed=1261208+attempt*9973, label_text=label['text'], scenarios=True)
                 for raw, params in zip(result.samples, result.params):
@@ -337,7 +341,11 @@ def generate_missing():
                     save_synthetic(language, label['id'], raw, {'origin': 'dataset', 'file': path.name,
                         'source_digest': h, 'label_text': label['text'], 'level': 'conservador',
                         'seed': params.seed, 'transform': params.summary(), 'scenario': params.scenario,
-                        'batch': '40-real-250-synthetic', 'review': 'automatic'}, sample_id=sample_id(h, params, 'conservador'))
+                        'batch': '40-real-250-synthetic', 'review': 'automatic',
+                        'source_license': source_meta.get('license'),
+                        'source_credit': source_meta.get('credit'),
+                        'source_url': source_meta.get('source_url'),
+                        'license_noncommercial': bool(source_meta.get('license_noncommercial'))}, sample_id=sample_id(h, params, 'conservador'))
                     existing.add(identity)
             print('SINTÉTICAS', language, label['text'], len(existing), flush=True)
 
@@ -370,7 +378,7 @@ def collect_cicese():
                     continue
                 decoded = video_source(path.read_bytes(), 'lsm')
                 quality = sequence_quality(decoded['sequence'])
-                if quality['usable_ratio'] < .9:
+                if quality['low_quality']:
                     raise ValueError('Detección insuficiente: '+str(quality))
                 raw = decoded['sequence']; h = digest(raw)
                 meta = {'origin': 'public-video', 'synthetic': False,
@@ -424,7 +432,7 @@ def collect_udg(archive):
                 frames = restore_frames(load(name), load(stem+'_norm.npy'), load(stem+'_mask.npy'), length)
                 raw = to_sequence(frames)
                 quality = sequence_quality(raw)
-                if quality['usable_ratio'] < .9:
+                if quality['low_quality']:
                     raise ValueError('Calidad de captura insuficiente: '+str(quality))
                 h = digest(raw)
                 participant = 'udg-conversacion-'+name.split('/')[0]
