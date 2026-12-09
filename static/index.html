@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/static/styles.css" />
     <script defer src="/static/continuous.js"></script>
     <script defer src="/static/speech.js"></script>
+    <script defer src="/static/local_tracking.js"></script>
     <script defer src="/static/app.js"></script>
     <script defer src="/static/phrases.js"></script>
     <script defer src="/static/studio.js"></script>
@@ -18,6 +19,7 @@
     <script defer src="/static/accounts.js"></script>
     <script defer src="/static/conversation.js"></script>
     <script defer src="/static/translator.js"></script>
+    <script defer src="/static/lessons.js"></script>
     <script defer src="/static/learning.js"></script>
   </head>
   <body>
@@ -35,15 +37,6 @@
             <svg class="icon" aria-hidden="true">
               <use href="/static/vendor/lucide.svg#layout-dashboard"></use></svg
             ><span>Inicio</span></button
-          ><button
-            type="button"
-            data-view="recognition"
-            aria-label="Probar modelo"
-            aria-current="false"
-          >
-            <svg class="icon" aria-hidden="true">
-              <use href="/static/vendor/lucide.svg#scan"></use></svg
-            ><span>Probar modelo</span></button
           ><button type="button" data-view="translator" aria-current="false"><svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#hand"></use></svg><span>Traductor</span></button
           ><button type="button" data-view="learning" aria-current="false"><svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#layout-dashboard"></use></svg><span>Aprendizaje</span></button
           ><button type="button" data-view="conversation" aria-label="Conversación" aria-current="false">
@@ -129,9 +122,9 @@
                 <p class="folio-caption">Laboratorio LIA · Proyecto Seña</p>
                 <h1 id="folio-title">Atlas de señas</h1>
                 <p id="home-intro" class="home-intro">Comunicar también está en tus manos.</p>
-                <button type="button" class="primary folio-start" data-view="recognition">
-                  <svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#scan"></use></svg>
-                  Probar modelo
+                <button type="button" class="primary folio-start" data-view="translator">
+                  <svg class="icon" aria-hidden="true"><use href="/static/vendor/lucide.svg#hand"></use></svg>
+                  Abrir traductor
                 </button>
               </div>
               <div class="folio-cover">
@@ -422,6 +415,10 @@
             </div>
           </section>
           <section id="view-translator" class="view" hidden>
+            <div id="practice-banner" class="practice-banner" hidden role="status" aria-live="polite">
+              <div><span class="small-label">RETO</span><p id="practice-text"></p><p id="practice-progress" class="help"></p></div>
+              <div class="input-row"><button id="practice-back" type="button" class="secondary">Volver a la lección</button><button id="practice-cancel" type="button" class="text-button">Terminar reto</button></div>
+            </div>
             <div class="mode-tabs" role="group" aria-label="Dirección de traducción">
               <button id="translator-to-voice" type="button" class="primary" aria-pressed="true">Seña a voz</button>
               <button id="translator-to-sign" type="button" class="secondary" aria-pressed="false">Voz a seña</button>
@@ -446,6 +443,24 @@
             </div>
           </section>
           <section id="view-learning" class="view" hidden>
+            <div class="lessons-intro">
+              <p class="eyebrow">APRENDE A COMUNICARTE</p>
+              <h2>¿Qué quieres decir hoy?</h2>
+              <p class="help">Elige una situación. Practica cada frase con la cámara y gana estrellas. Con «Mostrar» enseñas la frase en grande a quien no sabe LSM.</p>
+              <p id="lessons-stars" class="lessons-stars" aria-live="polite"></p>
+            </div>
+            <div id="lesson-tiles" class="lesson-tiles" role="list"></div>
+            <article id="lesson-detail" class="card lesson-detail" hidden aria-live="polite">
+              <div class="card-heading"><h2 id="lesson-title"></h2><button id="lesson-close" type="button" class="text-button">Ver todas las situaciones</button></div>
+              <p id="lesson-goal" class="help"></p>
+              <ol id="lesson-phrases" class="lesson-phrases"></ol>
+            </article>
+            <details class="card lessons-teacher">
+              <summary>Para maestros: señas que faltan grabar</summary>
+              <p class="help">Estas señas aparecen en las lecciones pero el modelo activo todavía no las reconoce. Grábalas en Dataset (al menos 30 tomas en 3 sesiones distintas) y entrena: las frases se habilitan solas.</p>
+              <ul id="lessons-missing" class="chips"></ul>
+            </details>
+            <h2 class="lessons-more">Más práctica: números y cuentas</h2>
             <div class="learning-grid">
               <article class="card"><p class="eyebrow">01 · NÚMEROS EN LSM</p><h2>Del uno al diez</h2>
                 <p class="help">Elige un número para escucharlo. La lección de referencia muestra cómo se expresa en LSM.</p>
@@ -1008,6 +1023,13 @@
                 <h2>Cámara y captura</h2>
                 <label class="check-label"><input id="show-hand-rig" type="checkbox" /> Mostrar rig de cabeza, torso y manos</label>
                 <p class="help">Dibuja los puntos y conexiones de las manos detectadas sobre la cámara, también al grabar.</p>
+                <label for="local-tracking">Detección de manos</label>
+                <select id="local-tracking">
+                  <option value="auto">Automática: en el celular o tableta, en el servidor en computadoras</option>
+                  <option value="on">En este dispositivo (más rápido en celulares y equipos modestos)</option>
+                  <option value="off">En el servidor (como antes)</option>
+                </select>
+                <p id="local-tracking-status" class="help">En este dispositivo solo viajan los puntos de las manos, no imágenes: más rápido y el servidor puede atender a varios alumnos a la vez. Grabar tomas del dataset siempre usa el servidor.</p>
                 <section class="camera-selector" aria-label="Cámaras conectadas">
                   <label for="camera-device">Cámara</label>
                   <div class="input-row">
@@ -1109,6 +1131,20 @@
           <button id="studio-admin-submit" class="primary" type="submit">Entrar</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="show-phrase-dialog" class="show-phrase" aria-labelledby="show-phrase-text">
+      <p id="show-phrase-text" class="show-phrase-text"></p>
+      <p class="help">Soy una persona sorda. Gracias por su paciencia.</p>
+      <div class="input-row"><button id="show-phrase-speak" type="button" class="secondary">Escuchar</button><button id="show-phrase-close" type="button" class="primary" autofocus>Cerrar</button></div>
+    </dialog>
+    <dialog id="version-dialog" aria-labelledby="version-dialog-title" aria-describedby="version-dialog-description">
+      <h2 id="version-dialog-title">¿Usar esta versión del modelo?</h2>
+      <p id="version-dialog-description"></p>
+      <p id="version-dialog-error" role="alert" hidden></p>
+      <div class="input-row">
+        <button id="version-dialog-cancel" class="secondary" type="button" autofocus>Cancelar</button>
+        <button id="version-dialog-accept" class="primary" type="button">Sí, usar esta versión</button>
+      </div>
     </dialog>
     <dialog id="sample-dialog">
       <div class="card-heading">

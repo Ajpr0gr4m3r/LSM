@@ -16,7 +16,7 @@ from recognition_features import (prepare_sequence, augment_training, augment_vi
                                   fit_temporal_guard, temporal_guard_accept, calibrate_decision)
 from dataset_tools import TRAIN_SUPPORT_TARGET, training_provenance, grouped_split, persistent_split
 from posture_vote import apply_vote, fit_vote, load_vote
-from motion_features import fit_motion_profile, augment_timing, augment_speed, motion_challenges
+from motion_features import fit_motion_profile, augment_timing, augment_speed, augment_context, motion_challenges
 from validation_protocol import calibration_split, validation_support
 from recognition_decision import batch_evidence, calibrate_joint_policy, policy_allowed, rejection_report, decision_details
 from recognition_features import ADAPTIVE_PREPROCESSING, CHEST_PREPROCESSING, DISCRIMINATIVE_PREPROCESSING, augment_articulation, augment_robust
@@ -88,6 +88,48 @@ def write_json(path, payload):
     os.replace(temp, path)
 
 
+# Permite entrenar señas grabadas en 1–2 sesiones: sus tomas de validación y
+# prueba salen de la misma sesión (evaluación NO independiente, se anota en el
+# metadata como «same_session_classes»). Las demás señas usan la partición
+# persistente por sesiones de siempre. Desactivado por defecto.
+ALLOW_SAME_SESSION = os.environ.get('SENA_ALLOW_SAME_SESSION', '0') == '1'
+
+
+def same_session_split(y, groups, fingerprints, labels, language, seed=42):
+    """Partición persistente para las señas con sesiones suficientes y, para las
+    demás, una separación por tomas dentro de sus sesiones (la sesión más
+    pequeña va a prueba cuando hay dos)."""
+    import collections
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    deficient = []
+    for c in range(len(labels)):
+        if len(set(groups[y == c])) < 3:
+            deficient.append(c)
+    keep = np.flatnonzero(~np.isin(y, deficient))
+    names = [label['text'] for label in labels]
+    tr, va, te = persistent_split(y[keep], groups[keep], model_dir(language) / 'evaluation_split.json',
+                                  fingerprints=[fingerprints[i] for i in keep], label_names=names)
+    train, validation, test = list(keep[tr]), list(keep[va]), list(keep[te])
+    for c in deficient:
+        members = np.flatnonzero(y == c)
+        sizes = collections.Counter(groups[members])
+        rest = members
+        if len(sizes) >= 2:
+            smallest = min(sizes, key=sizes.get)
+            if sizes[smallest] >= 3:
+                test += list(members[groups[members] == smallest])
+                rest = members[groups[members] != smallest]
+        rest = rng.permutation(rest)
+        n_eval = max(3, int(round(len(members) * .15)))
+        if len(test) and any(y[i] == c for i in test):
+            validation += list(rest[:n_eval]); train += list(rest[n_eval:])
+        else:
+            validation += list(rest[:n_eval]); test += list(rest[n_eval:2 * n_eval]); train += list(rest[2 * n_eval:])
+    return (np.array(sorted(train)), np.array(sorted(validation)), np.array(sorted(test)),
+            [names[c] for c in deficient])
+
+
 # Variantes de seña rápida (ver motion_features.augment_speed).
 SPEED_AUGMENT = os.environ.get('SENA_SPEED_AUGMENT', '1') != '0'
 
@@ -96,27 +138,59 @@ SPEED_AUGMENT = os.environ.get('SENA_SPEED_AUGMENT', '1') != '0'
 BATCH_SIZE = int(os.environ.get('SENA_BATCH_SIZE', '16'))
 
 
+def resident_mb():
+    """Memoria residente actual del proceso (Linux); None donde no se puede leer."""
+    try:
+        with open('/proc/self/statm') as handle:
+            return int(handle.read().split()[1]) * os.sysconf('SC_PAGE_SIZE') // 2**20
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def concatenate_releasing(parts):
+    """np.concatenate que vacía la lista mientras copia (pico ≈ total + una parte)."""
+    import numpy as np
+    total = sum(len(part) for part in parts)
+    out = np.empty((total,) + parts[0].shape[1:], dtype=parts[0].dtype)
+    position = 0
+    while parts:
+        part = parts.pop(0)
+        out[position:position + len(part)] = part
+        position += len(part)
+        del part
+    return out
+
+
 def BatchesFromArrays(x, y, batch_size, class_weights, seed=42):
     """Lotes barajados por época con pesos de clase, sin copiar todo el arreglo."""
     import numpy as np
     import tensorflow as tf
 
+    # Los arreglos viven en un contenedor que release() vacía: Keras/tf.data pueden
+    # conservar la secuencia después de fit y, con ella, varios GB de variantes.
+    data, size, classes = {'x': x, 'y': y}, len(x), y.shape[1]
+    del x, y
+
     class Batches(tf.keras.utils.Sequence):
         def __init__(self):
             self.rng = np.random.default_rng(seed)
-            self.order = self.rng.permutation(len(x))
-            self.weights = np.array([class_weights[i] for i in range(y.shape[1])], np.float32)
+            self.order = self.rng.permutation(size)
+            self.weights = np.array([class_weights[i] for i in range(classes)], np.float32)
 
         def __len__(self):
-            return int(np.ceil(len(x) / batch_size))
+            return int(np.ceil(size / batch_size))
 
         def __getitem__(self, index):
             rows = np.sort(self.order[index * batch_size:(index + 1) * batch_size])
-            targets = y[rows]
-            return x[rows], targets, self.weights[np.argmax(targets, axis=1)]
+            targets = data['y'][rows]
+            # Las variantes se guardan en float16 (mitad de memoria); la red recibe float32.
+            return data['x'][rows].astype(np.float32), targets, self.weights[np.argmax(targets, axis=1)]
 
         def on_epoch_end(self):
-            self.order = self.rng.permutation(len(x))
+            self.order = self.rng.permutation(size)
+
+        def release(self):
+            data.clear()
 
     return Batches()
 
@@ -162,7 +236,26 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
         if np.min(np.bincount(y)) < MIN_SAMPLES:
             raise ValueError('Faltan ejemplos únicos por clase después de quitar duplicados.')
         groups, provenance = training_provenance(language, raw, y, labels)
-        train, validation, test = persistent_split(y, groups, model_dir(language)/'evaluation_split.json', fingerprints=[hashlib.sha256(p.tobytes()).hexdigest() for p in raw], label_names=[label['text'] for label in labels])
+        fingerprints = [hashlib.sha256(p.tobytes()).hexdigest() for p in raw]
+        same_session = []
+        try:
+            train, validation, test = persistent_split(y, groups, model_dir(language)/'evaluation_split.json', fingerprints=fingerprints, label_names=[label['text'] for label in labels])
+        except ValueError as error:
+            if not ALLOW_SAME_SESSION or 'Faltan sesiones independientes' not in str(error):
+                raise
+            train, validation, test, same_session = same_session_split(y, groups, fingerprints, labels, language)
+            # Sus tomas reservadas quedan como grupos propios (marcados), para que
+            # la calibración no mezcle grupos; la evaluación sigue anotada como
+            # no independiente en «same_session_classes».
+            groups = np.array(groups, dtype=object)
+            names_same = {label['text'] for label in labels}
+            for part, suffix in ((validation, '#misma-sesion-val'), (test, '#misma-sesion-prueba')):
+                for i in part:
+                    if labels[y[i]]['text'] in same_session:
+                        groups[i] = str(groups[i]) + suffix
+            status['data_warning'] = ('Evaluación no independiente (misma sesión) para: ' + ', '.join(same_session)
+                                      + '. Graba otra sesión de cada una para medirlas bien.')
+            write_json(progress_path, status)
         counts = np.bincount(y[train], minlength=len(labels))
         low_support = [f'{label["text"]} ({count})'
                        for label, count in zip(labels, counts) if count < TRAIN_SUPPORT_TARGET]
@@ -209,12 +302,20 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
         # Aumentar y preparar por partes: nunca coexisten todas las variantes crudas
         # y sus características (con 4,000 tomas eso pasaba de 6 GB y se cerraba).
         parts_x, parts_y = [], []
+        # Guardar las variantes en float16 reduce a la mitad la memoria del ajuste
+        # (≈2.6 → 1.3 GB con 29 mil variantes); los lotes vuelven a float32.
+        compact_fit = strategy in ('baseline', 'trajectory', 'robust', 'torso', 'adaptive')
+
+        def compact(array):
+            array = np.asarray(array, dtype=np.float32)
+            return np.clip(array, -6e4, 6e4).astype(np.float16) if compact_fit else array
         for start in range(0, len(view_points), 400):
             chunk_points, chunk_y = augment(view_points[start:start + 400], view_targets[start:start + 400])
             chunk_x = np.empty((len(chunk_points),) + X.shape[1:], dtype=np.float32)
             for row, sequence in enumerate(chunk_points):
                 chunk_x[row] = prepare_sequence(sequence, preprocessing)
-            parts_x.append(chunk_x)
+            parts_x.append(compact(chunk_x))
+            del chunk_x
             parts_y.append(np.asarray(chunk_y, dtype=np.float32))
             del chunk_points
             done = min(start + 400, len(view_points))
@@ -227,11 +328,20 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             for start in range(0, len(train), 400):
                 fast_points, fast_y = augment_speed(raw[train][start:start + 400], onehot[train][start:start + 400],
                                                     seed=start)
-                parts_x.append(np.stack([prepare_sequence(sequence, preprocessing) for sequence in fast_points]).astype(np.float32))
+                parts_x.append(compact(np.stack([prepare_sequence(sequence, preprocessing) for sequence in fast_points])))
                 parts_y.append(np.asarray(fast_y, dtype=np.float32))
                 del fast_points, fast_y
-        X_fit = np.concatenate(parts_x) if len(parts_x) > 1 else parts_x[0]
-        y_fit = np.concatenate(parts_y) if len(parts_y) > 1 else parts_y[0]
+            # Señas dentro de una frase (el final de otra seña antes): una por toma.
+            context_points, context_y = augment_context(raw[train], onehot[train], seed=11)
+            for start in range(0, len(train), 400):
+                parts_x.append(compact(np.stack([prepare_sequence(sequence, preprocessing)
+                                                 for sequence in context_points[start:start + 400]])))
+                parts_y.append(np.asarray(context_y[start:start + 400], dtype=np.float32))
+            del context_points, context_y
+        # Unir liberando cada parte al copiarla: con np.concatenate coexistían dos
+        # copias completas (≈6 GB con 29 mil variantes) y el proceso se cerraba.
+        X_fit = concatenate_releasing(parts_x)
+        y_fit = concatenate_releasing(parts_y)
         del parts_x, parts_y
 
         # Datos sintéticos: SOLO en el ajuste de pesos y solo si su origen es una toma
@@ -248,7 +358,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             if not len(synthetic_points):
                 raise ValueError('No hay muestras sintéticas utilizables para las señas elegidas. '
                                  'Genéralas en «Generador sintético» o entrena solo con datos reales.')
-            X_synthetic = np.stack([prepare_sequence(sequence, preprocessing) for sequence in synthetic_points]).astype(np.float32)
+            X_synthetic = compact(np.stack([prepare_sequence(sequence, preprocessing) for sequence in synthetic_points]))
             y_synthetic = tf.keras.utils.to_categorical(synthetic_y, len(labels))
             if synthetic_mode == 'synthetic':
                 # Experimental: los pesos se ajustan solo con sintéticas; la evaluación sigue siendo real.
@@ -320,6 +430,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             fit_callbacks = callbacks+[MineHardExamples(fit_data),Progress()]
         common = dict(validation_data=(X[selection],onehot[selection]),epochs=epochs,
                       verbose=2,callbacks=fit_callbacks)
+        print(f'Memoria con las variantes listas: {resident_mb()} MB', flush=True)
         stage('variantes', f'Entrenando con {len(y_fit):,} ejemplos por época…')
         recovery = None
         try:
@@ -347,6 +458,14 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             model.compile(optimizer=optimizer,loss='categorical_crossentropy',
                           metrics=['accuracy'],run_eagerly=True)
             model.fit(**fit_args, **common, initial_epoch=start_epoch)
+        # Las variantes de ajuste ya no se usan: liberarlas (≈3 GB con frases y señas
+        # rápidas) antes de calibrar; si no, la calibración se quedaba sin memoria.
+        if hasattr(fit_args['x'], 'release'):
+            fit_args['x'].release()
+        fit_args = fit_data = fit_callbacks = common = X_fit = y_fit = None
+        import gc
+        gc.collect()
+        print(f'Memoria tras liberar variantes: {resident_mb()} MB', flush=True)
         stage('entrenar', 'Calibrando filtros de forma, movimiento y confianza con la validación…')
         model = load_inference_model(checkpoint)
         status.update(message='Calibrando forma, trayectoria y decisiones con la reserva de validación.')
@@ -458,7 +577,8 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             'preprocessing': preprocessing, 'architecture': 'compact-bilstm-articulation-v6',
             'training_recovery':recovery, 'strategy': strategy, 'synthetic': synthetic_summary,
             'training_seconds': round(time.time() - training_started), 'timings': timings,
-            'speed_augmentation': {'factor': [.45, .72], 'variants_per_original_take': 1} if SPEED_AUGMENT else None, 'posture_vote':vote, 'temperature':temperature, 'decision_policy':policy,
+            'same_session_classes': same_session,
+            'speed_augmentation': {'factor': [.45, .72], 'variants_per_original_take': 1, 'sentence_context': True} if SPEED_AUGMENT else None, 'posture_vote':vote, 'temperature':temperature, 'decision_policy':policy,
             'decision_input': 'single-window-v1', 'validation_protocol': protocol,
             'recognition_diagnostics': {
                 'validation': rejection_report(val_probs, y[validation], labels, policy, val_scores),
@@ -514,9 +634,13 @@ if __name__ == '__main__':
     parser.add_argument('--no-activate', action='store_true', help='Guardar evaluación sin cambiar el modelo activo.')
     parser.add_argument('--synthetic-mode', choices=['real', 'mixed', 'synthetic'], default='real',
                         help='real: solo tomas reales · mixed: reales + sintéticas · synthetic: solo sintéticas (experimental).')
+    parser.add_argument('--allow-same-session', action='store_true',
+                        help='Entrenar señas con 1–2 sesiones (su evaluación no será independiente).')
     parser.add_argument('--synthetic-ratio', type=float, default=1.,
                         help='En modo mixed, sintéticas por cada toma real de entrenamiento (0.1–5).')
     args = parser.parse_args()
+    if args.allow_same_session:
+        ALLOW_SAME_SESSION = True
     if not 5 <= args.epochs <= 200:
         parser.error('Las épocas deben estar entre 5 y 200.')
     train_language(args.language, args.epochs, args.job_id, args.labels, args.strategy, not args.no_activate,

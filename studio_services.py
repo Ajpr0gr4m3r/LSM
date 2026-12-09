@@ -173,9 +173,13 @@ def activate_version(language, version):
     feature_dimension(metadata.get('preprocessing'))
     if not (root/version/'model.keras').is_file() or len(metadata['labels'])<2:
         raise ValueError('La versión está incompleta.')
+    # Solo se bloquea una versión que reconoce señas ya eliminadas del dataset.
+    # Pedir 30 tomas aquí impedía activar modelos del equipo entrenados con
+    # tomas que no están en esta computadora (p. ej. «Y» o «Hola, ¿cómo estás?»).
     counts={r['id']:r['samples'] for r in inventory(language)}
-    if any(counts.get(r['id'],0)<languages.MIN_SAMPLES for r in metadata['labels']):
-        raise ValueError('Esta versión incluye señas eliminadas o con menos de 30 ejemplos. Reúne los ejemplos y reentrena.')
+    deleted=[r['text'] for r in metadata['labels'] if counts.get(r['id'],0)==0]
+    if deleted:
+        raise ValueError('Esta versión reconoce señas que ya no existen en el dataset: '+', '.join(deleted[:5])+'.')
     # Comprobar dimensiones y serialización antes de tocar el puntero activo.
     model = load_inference_model(root / version / 'model.keras')
     if metadata.get('posture_vote'):

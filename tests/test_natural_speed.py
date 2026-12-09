@@ -96,3 +96,42 @@ class LightModeTests(unittest.TestCase):
              patch('web_app.landmark_quality', return_value={'usable': True}), \
              patch.object(runtime, 'refine_downward_hand', side_effect=AssertionError('no debe afinar')):
             self.assertEqual(runtime.recover_hand_tracking(session, None, result, 10.), (result, False))
+
+
+# Señas dentro de una frase: la ventana empieza con el final de otra seña.
+class SentenceContextTests(unittest.TestCase):
+    def test_sign_ends_the_window_after_another_signs_tail(self):
+        from motion_features import augment_context
+        points = np.zeros((2, 30, 492), np.float32)
+        points[0, :, 0] = 100 + np.arange(30)   # seña A
+        points[1, :, 0] = 200 + np.arange(30)   # seña B
+        points[:, :, 366:429] = 1
+        targets = np.eye(2, dtype=np.float32)
+        mixed, y = augment_context(points, targets, seed=3)
+        np.testing.assert_array_equal(y, targets)
+        self.assertEqual(mixed[0, -1, 0], 129)          # termina en el final de A
+        self.assertTrue(np.any(mixed[0, :5, 0] >= 200))  # empieza con el final de B
+        self.assertEqual(mixed[1, -1, 0], 229)
+        self.assertTrue(np.any(mixed[1, :5, 0] < 200))
+
+
+# Celulares: el navegador manda los puntos y el servidor solo reconoce.
+class DevicePointsTests(unittest.TestCase):
+    def test_points_skip_images_and_invalid_points_are_rejected(self):
+        import web_app
+        from unittest.mock import patch
+        runtime = web_app.Runtime()
+        sid = runtime.new_session('lsm')
+        points = np.zeros(492, np.float32)
+        points[366:429] = .5
+        with patch.object(runtime, 'training', return_value=False), \
+             patch.object(runtime, 'recognize', side_effect=lambda s, p, h, q, out, now, payload: out) as recognize:
+            result = runtime.frame({'session': sid, 'points': points.tolist(), 'mode': 'test', 'show_hand_rig': True})
+        self.assertTrue(result['local_tracking'])
+        self.assertTrue(result['hands'])
+        self.assertEqual(len(result['hand_rig']), 1)
+        np.testing.assert_allclose(recognize.call_args.args[1], points)
+        with patch.object(runtime, 'training', return_value=False):
+            for bad in ([0.] * 10, [float('nan')] * 492, [99.] * 492, 'texto'):
+                with self.assertRaises(ValueError):
+                    runtime.frame({'session': sid, 'points': bad, 'mode': 'test'})

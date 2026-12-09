@@ -102,11 +102,28 @@ Después inicia el programa con un solo comando:
 cd "/Users/apple/Documents/python_work/lia projects/LSM" && .venv/bin/python web_app.py --quick-tunnel
 ```
 
-Seña creará una dirección HTTPS temporal, la imprimirá en Terminal y la abrirá en el navegador. Comparte esa misma dirección con el equipo. La cámara del teléfono y los enlaces QR de **Conversación** usarán automáticamente ese origen HTTPS. El público puede abrir Inicio, Probar modelo y Configuración sin cuenta. Para abrir Dataset y Entrenamiento, pulsa **Admin** en la esquina inferior derecha e introduce la contraseña administrativa. Las instalaciones sin configuración propia usan la contraseña acordada del equipo.
+Seña creará una dirección HTTPS temporal, la imprimirá en Terminal y la abrirá en el navegador. Comparte esa misma dirección con el equipo. La cámara del teléfono y los enlaces QR de **Conversación** usarán automáticamente ese origen HTTPS. El público puede abrir Inicio, Traductor, Aprendizaje y Configuración sin cuenta. Para abrir Dataset y Entrenamiento, pulsa **Admin** en la esquina inferior derecha e introduce la contraseña administrativa. Las instalaciones sin configuración propia usan la contraseña acordada del equipo.
 
 El enlace es accesible por quien lo conozca y el tráfico pasa por Cloudflare. Úsalo solo para pruebas o colaboración temporal y compártelo con cuidado. La dirección deja de funcionar al cerrar la Terminal con **Ctrl+C**; al volver a iniciar puede ser distinta. No hace falta iniciar Tailscale.
 
 También puedes ejecutar `cloudflared tunnel --url http://127.0.0.1:8765` en otra Terminal y configurar manualmente `--public-url` y `--phone-origin`, pero `--quick-tunnel` automatiza esos pasos.
+
+### Celulares en la misma red Wi-Fi (escuela, sin internet)
+
+Los celulares necesitan HTTPS para usar la cámara. Sin internet ni Cloudflare, la PC puede servirlo directamente en la red Wi-Fi:
+
+```bash
+.venv/bin/python web_app.py --lan        # Windows: .venv\Scripts\python web_app.py --lan
+```
+
+1. Conecta la PC y los celulares a la **misma** red Wi-Fi (o activa el punto de acceso de la PC y conecta los celulares a él: es lo más fiable en escuelas, donde la red suele aislar a los equipos entre sí).
+2. Terminal muestra una dirección como `https://192.168.1.20:8765`. Ábrela en la PC y en cada celular.
+3. La primera vez el navegador avisa «La conexión no es privada» porque el certificado lo crea la propia PC: toca **Configuración avanzada → Continuar**. Después la cámara funciona.
+4. Si Windows pregunta por el firewall, permite Python en **redes privadas**.
+
+El certificado se guarda en `web_data/cache/lan-https/` (no se sube a GitHub) y se renueva solo si cambia la IP. Usa `cryptography` si está instalado o `openssl` si no.
+
+**Celulares de gama baja.** En los celulares la detección de manos (MediaPipe) corre en el propio navegador y solo viajan los puntos (unos 4 KB por fotograma) en lugar de imágenes (30–60 KB). La PC solo ejecuta el modelo, así que atiende a varios celulares a la vez. Si el celular tarda más de 120 ms por fotograma, Seña cambia sola a la detección ligera. En **Configuración → Detección de manos** se puede forzar (activada/desactivada); «Automática» la usa en pantallas táctiles.
 
 Si el puerto 8765 ya está ocupado, normalmente significa que Seña ya está ejecutándose. Usa la página abierta o detén la instancia anterior desde la Terminal que la inició antes de abrir otra. No cierres un proceso que no hayas identificado como `web_app.py`.
 
@@ -194,8 +211,8 @@ python web_train.py --language lsm --job-id <32 hex> --synthetic-mode mixed --sy
 
 ### 5. Probar el modelo
 
-1. Ve a **Reconocimiento** y confirma que el perfil activo sea **LSM · Español**.
-2. Selecciona **Probar modelo**, activa la cámara y realiza una seña que aparezca entre las clases aprendidas por el modelo.
+1. Ve a **Traductor** y confirma que el perfil activo sea **LSM · Español**.
+2. En **Seña a voz**, activa la cámara y realiza una seña que aparezca entre las clases aprendidas por el modelo.
 3. Mantén el gesto el tiempo suficiente para que el sistema acumule ventanas estables. En modo de prueba, una puntuación de 90% o más puede satisfacer el umbral de confianza, pero todavía debe pasar estabilidad, forma, movimiento y ambigüedad. Una puntuación alta no garantiza que la respuesta sea correcta.
 4. Si el sistema rechaza la seña, repite el gesto con el recorrido completo o revisa los ejemplos y la matriz de confusión. No se debe añadir una regla manual para forzar una letra determinada.
 
@@ -353,7 +370,8 @@ Las funciones y métodos individuales están explicados más abajo y junto a su 
 | Vista | Para qué sirve |
 |---|---|
 | **Inicio** | Ver conteos actuales, actividad y estado del modelo LSM. |
-| **Reconocimiento** | Usar la cámara para probar el modelo, revisar la etiqueta/confianza y escuchar la salida. |
+| **Traductor** | Seña a voz con la cámara (confianza, frase y voz) y voz a seña con demostraciones. |
+| **Aprendizaje** | Lecciones por situación (saludar, escuela, llegar a un lugar, hospital, pedir ayuda, comer) con retos de cámara, estrellas y la lista de señas que faltan grabar; además números y cuentas. |
 | **Conversación** | Abrir una sala temporal con otra persona y conectar un teléfono. |
 | **Dataset** | Grabar, nombrar, revisar, importar/exportar y administrar ejemplos. |
 | **Entrenamiento** | Seleccionar clases, iniciar trabajo, revisar curvas y confusiones y gestionar versiones. |

@@ -14,6 +14,8 @@ import queue
 import re
 import secrets
 import shutil
+import socket
+import ssl
 import subprocess
 import sys
 import threading
@@ -140,6 +142,18 @@ from alphabets import alphabet_status, add_alphabet, add_all_alphabets
 from vocabulary_catalog import catalog_status, add_category, phrasebook
 
 
+MEDIAPIPE_FILES = {
+    'holistic.js': 'text/javascript; charset=utf-8',
+    'holistic_solution_packed_assets_loader.js': 'text/javascript; charset=utf-8',
+    'holistic_solution_simd_wasm_bin.js': 'text/javascript; charset=utf-8',
+    'holistic_solution_wasm_bin.js': 'text/javascript; charset=utf-8',
+    'holistic_solution_simd_wasm_bin.wasm': 'application/wasm',
+    'holistic_solution_wasm_bin.wasm': 'application/wasm',
+    'holistic_solution_packed_assets.data': 'application/octet-stream',
+    'holistic.binarypb': 'application/octet-stream',
+    'pose_landmark_full.tflite': 'application/octet-stream',
+    'pose_landmark_lite.tflite': 'application/octet-stream',
+}
 QUICK_TUNNEL_URL = re.compile(r'https://[a-z0-9-]+\.trycloudflare\.com', re.IGNORECASE)
 
 
@@ -179,6 +193,69 @@ def start_quick_tunnel(port):
                 return process, match.group(0)
     process.terminate()
     raise RuntimeError('No se obtuvo un enlace temporal de Cloudflare en 45 segundos. ' + ' | '.join(recent))
+
+def lan_address():
+    """IP de esta PC en la red Wi-Fi (no envía paquetes: solo elige la interfaz de salida)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(('10.255.255.255', 1))
+            address = probe.getsockname()[0]
+        except OSError:
+            address = socket.gethostbyname(socket.gethostname())
+    if address.startswith('127.'):
+        raise RuntimeError('No encuentro la red Wi-Fi de esta PC. Conéctala a la misma red que los celulares.')
+    return address
+
+
+def lan_certificate(address, folder=None):
+    """Certificado autofirmado para https://<IP de la PC>; se renueva si cambia la IP o caduca pronto."""
+    folder = Path(folder or WEB_DATA / 'cache' / 'lan-https')
+    cert, key, marker = folder / 'cert.pem', folder / 'key.pem', folder / 'ip.txt'
+    fresh = cert.exists() and key.exists() and marker.exists() and time.time() - cert.stat().st_mtime < 20 * 86400
+    if fresh and marker.read_text(encoding='utf-8').strip() == address:
+        return cert, key
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        import datetime
+        import ipaddress
+        from cryptography import x509
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.x509.oid import NameOID
+        private = ec.generate_private_key(ec.SECP256R1())
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'Sena en la red local')])
+        now = datetime.datetime.now(datetime.timezone.utc)
+        certificate = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+                       .public_key(private.public_key()).serial_number(x509.random_serial_number())
+                       .not_valid_before(now - datetime.timedelta(hours=1)).not_valid_after(now + datetime.timedelta(days=30))
+                       .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(address))]), critical=False)
+                       .sign(private, hashes.SHA256()))
+        key.write_bytes(private.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                              serialization.NoEncryption()))
+        cert.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    except ImportError:
+        openssl = shutil.which('openssl')
+        if not openssl:
+            raise RuntimeError('Para --lan instala cryptography: .venv/bin/python -m pip install cryptography '
+                               '(en Windows: .venv\\Scripts\\python -m pip install cryptography).')
+        subprocess.run([openssl, 'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes',
+                        '-keyout', str(key), '-out', str(cert), '-days', '30', '-subj', '/CN=Sena en la red local',
+                        '-addext', f'subjectAltName=IP:{address}'], check=True, capture_output=True)
+    try:
+        key.chmod(0o600)
+    except OSError:
+        pass
+    marker.write_text(address, encoding='utf-8')
+    return cert, key
+
+
+def enable_lan_https(server, cert, key):
+    """Sirve HTTPS; el saludo TLS ocurre en el hilo de cada petición, no en el que acepta conexiones."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.load_cert_chain(str(cert), str(key))
+    server.socket = context.wrap_socket(server.socket, server_side=True, do_handshake_on_connect=False)
+
 
 ROOT = Path(BASE_DIR)
 TOKEN = secrets.token_urlsafe(32)
@@ -1069,11 +1146,63 @@ class Runtime:
         finally:
             session.last_frame = time.monotonic()
 
+    def _process_points(self, session, payload, now):
+        """Puntos ya detectados en el dispositivo (celular o computadora modesta).
+
+        El navegador corre el mismo MediaPipe Holistic sobre la imagen en espejo y
+        envía los 492 valores con el mismo orden que ``extract_keypoints``. Así el
+        servidor no decodifica imágenes ni corre MediaPipe: solo reconoce.
+        """
+        stage = time.perf_counter()
+        values = payload.get('points')
+        if not isinstance(values, list) or len(values) != 492:
+            raise ValueError('Los puntos deben ser 492 valores.')
+        try:
+            points = np.asarray(values, dtype=np.float32)
+        except (TypeError, ValueError) as exc:
+            raise ValueError('Puntos no válidos.') from exc
+        if not np.all(np.isfinite(points)) or np.any(np.abs(points) > 10):
+            raise ValueError('Puntos fuera de rango.')
+        hands = bool(np.any(points[366:492] != 0))
+        gap = now - session.last_frame if session.last_frame else 0
+        interrupted = gap > 1.0 and session.capture is not None
+        if gap > 1.0:
+            session.reset()
+            session.capture = None
+        client_ms = payload.get('client_tracking_ms')
+        output = {'hands': hands, 'tracking_recovered': False, 'local_tracking': True,
+                  'buffer': min(len(session.frames) // session.stride, SEQUENCE_LENGTH), 'captured': 0, 'draft_id': None,
+                  'candidate': None, 'confirmed': None, 'confidence': 0, 'stability': 0,
+                  'stability_required': STABILITY_FRAMES, 'rejection_reason': None, 'rejection_code': None}
+        if payload.get('show_hand_rig') is True:
+            pose = points[:132].reshape(33, 4)
+            from rig_overlay import UPPER_BODY_INDICES
+            output['body_rig'] = {int(i): [round(float(pose[i, 0]), 5), round(float(pose[i, 1]), 5)]
+                                  for i in UPPER_BODY_INDICES
+                                  if pose[i, 3] >= .5 and 0 <= pose[i, 0] <= 1 and 0 <= pose[i, 1] <= 1}
+            output['hand_rig'] = [[[round(float(x), 5), round(float(y), 5)] for x, y, _ in hand.reshape(21, 3)]
+                                  for hand in (points[366:429], points[429:492]) if np.any(hand)]
+        quality = landmark_quality(points)
+        quality['warnings'] = []
+        quality['image_scope'] = 'device'
+        output.update(quality=quality, phase='waiting', alternatives=[], latency_ms=0)
+        output['timings_ms'] = {'decode': 0., 'tracking': round(float(client_ms), 2) if isinstance(client_ms, (int, float)) else 0.,
+                                'quality': round((time.perf_counter() - stage) * 1000, 2)}
+        if interrupted:
+            output.update(phase='capture-interrupted', capture_error=
+                'La toma se interrumpió entre fotogramas y no se guardó. La cámara sigue activa; vuelve a grabar la seña completa.')
+            return output
+        if session.capture is not None:
+            raise ValueError('Para grabar tomas del dataset usa la cámara de la computadora (detección en el servidor).')
+        return self.recognize(session, points, hands, quality, output, now, payload)
+
     def _process_frame(self, payload):
         now = time.monotonic()
         if self.training():
             raise ValueError('Espera a que termine el entrenamiento antes de usar la cámara.')
         session = self.session(payload.get('session'))
+        if payload.get('points') is not None:
+            return self._process_points(session, payload, now)
         import cv2
         from utils import mediapipe_detection, extract_keypoints, hands_detected
         stage = time.perf_counter()
@@ -1503,13 +1632,14 @@ class Handler(BaseHTTPRequestHandler):
             super().log_message(format, *args)
 
     # Envía JSON o bytes con longitud, cabeceras de seguridad y cierre ante errores HTTP.
-    def send_data(self, status, data, content_type='application/json; charset=utf-8'):
+    def send_data(self, status, data, content_type='application/json; charset=utf-8', cache=False):
         if not isinstance(data, bytes):
             data = json.dumps(data, ensure_ascii=False).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(data)))
-        self.send_header('Cache-Control', 'no-store')
+        # Los modelos de MediaPipe (~38 MB) se guardan en el celular una sola vez.
+        self.send_header('Cache-Control', 'public, max-age=604800, immutable' if cache and status == 200 else 'no-store')
         if status >= 400:
             self.close_connection = True
             self.send_header('Connection', 'close')
@@ -1519,7 +1649,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy', 'no-referrer')
         self.send_header('Permissions-Policy', 'camera=(self), microphone=(self)')
         self.send_header('X-Content-Type-Options', 'nosniff')
-        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -1618,8 +1748,16 @@ class Handler(BaseHTTPRequestHandler):
                  '/static/continuous.js': ('continuous.js', 'text/javascript; charset=utf-8'),
                  '/static/translator.js': ('translator.js', 'text/javascript; charset=utf-8'),
                  '/static/learning.js': ('learning.js', 'text/javascript; charset=utf-8'),
+                 '/static/lessons.js': ('lessons.js', 'text/javascript; charset=utf-8'),
                  '/static/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+                 '/static/local_tracking.js': ('local_tracking.js', 'text/javascript; charset=utf-8'),
                  '/static/styles.css': ('styles.css', 'text/css; charset=utf-8')}
+        if route.startswith('/static/vendor/mediapipe-holistic/'):
+            # MediaPipe Holistic para detectar las manos en el propio dispositivo.
+            name = route.removeprefix('/static/vendor/mediapipe-holistic/')
+            if name in MEDIAPIPE_FILES:
+                return self.send_data(200, (ROOT / 'static' / 'vendor' / 'mediapipe-holistic' / name).read_bytes(),
+                                      MEDIAPIPE_FILES[name], cache=True)
         if route.startswith('/static/vendor/'):
             name = route.removeprefix('/static/vendor/')
             if name in {'manrope.woff2','lucide.svg','manrope-latin.woff2'}:
@@ -1762,6 +1900,13 @@ class Handler(BaseHTTPRequestHandler):
                     result = dataset_operation(RUNTIME, route, payload)
                 elif route == '/api/models/list':
                     result = {'versions': versions(payload.get('language'))}
+                elif route == '/api/models/activate':
+                    # Solo el administrador (authorize protege /api/models/). La versión se
+                    # valida completa antes de cambiar el puntero activo.
+                    if RUNTIME.training():
+                        raise ValueError('Espera a que termine el entrenamiento para cambiar de versión.')
+                    from studio_services import activate_version
+                    result = activate_version(payload.get('language'), str(payload.get('version', '')))
                 elif route == '/api/train':
                     result = RUNTIME.start_training(payload.get('language'), payload.get('epochs', 40), payload.get('labels'), payload.get('strategy', 'baseline'),
                                                     payload.get('synthetic_mode', 'real'), payload.get('synthetic_ratio', 1.))
@@ -1802,8 +1947,19 @@ def main():
     parser.add_argument('--public-url', help='Origen HTTPS del proxy para el acceso público.')
     parser.add_argument('--phone-origin', help='Origen HTTPS para los enlaces temporales del teléfono; puede coincidir con --public-url.')
     parser.add_argument('--quick-tunnel', action='store_true', help='Crea una URL HTTPS temporal con cloudflared para compartir la app sin Tailscale.')
+    parser.add_argument('--lan', action='store_true', help='HTTPS en la red Wi-Fi para que los celulares usen la cámara (certificado autofirmado).')
     parser.add_argument('--no-open', action='store_true', help='No abras el navegador automáticamente al iniciar.')
     args = parser.parse_args()
+    lan_ip = None
+    if args.lan:
+        if args.quick_tunnel or args.public_url or args.phone_origin:
+            parser.error('--lan crea su propio origen HTTPS; no lo combines con --quick-tunnel, --public-url ni --phone-origin.')
+        try:
+            lan_ip = lan_address()
+        except (OSError, RuntimeError) as error:
+            parser.error(str(error))
+        args.host = '0.0.0.0'
+        args.public_url = args.phone_origin = f'https://{lan_ip}:{args.port}'
     cache = WEB_DATA / 'cache' / 'matplotlib'
     cache.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault('MPLCONFIGDIR', str(cache))
@@ -1828,6 +1984,12 @@ def main():
         parser.error('Para escuchar fuera de localhost configura --public-url y un proxy HTTPS.')
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     tunnel = None
+    if lan_ip:
+        try:
+            enable_lan_https(server, *lan_certificate(lan_ip))
+        except (OSError, RuntimeError, ssl.SSLError, subprocess.CalledProcessError) as error:
+            server.server_close()
+            parser.error(f'No se pudo preparar HTTPS en la red local: {error}')
     try:
         if args.quick_tunnel:
             print('Creando enlace HTTPS temporal…', flush=True)
@@ -1842,6 +2004,10 @@ def main():
         print('Modo: acceso público con administración protegida.' if args.public_url else 'Modo: solo esta computadora, sin inicio de sesión.', flush=True)
         if args.quick_tunnel:
             print('La URL es temporal y deja de funcionar al cerrar esta ventana. Compártela solo con quien corresponda.', flush=True)
+        if lan_ip:
+            print('Celulares: conéctalos a la MISMA red Wi-Fi y abre la dirección de arriba.', flush=True)
+            print('La primera vez el navegador avisa «La conexión no es privada»: toca Configuración avanzada → Continuar.', flush=True)
+            print('Si no carga, permite Python en el firewall (redes privadas) o usa el punto de acceso de esta PC.', flush=True)
         if not args.no_open:
             threading.Timer(0.6, webbrowser.open, args=(address,)).start()
         print('Ctrl+C para cerrar.\n', flush=True)

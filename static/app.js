@@ -787,6 +787,41 @@ async function stopCamera() {
   }
   if (state) render();
 }
+// Detección en el dispositivo: carga MediaPipe la primera vez (mientras tanto se
+// usa el servidor) y, si falla, vuelve al servidor sin interrumpir la cámara.
+let localTrackingAverage = 0;
+let localTrackingFrames = 0;
+async function localTrackingFrame(canvas) {
+  if (!senaLocalTracker.ready) {
+    if (!senaLocalTracker.loading && !senaLocalTracker.failed) {
+      $('local-tracking-status').textContent = 'Preparando la detección en este dispositivo…';
+      senaLocalTracker.load().then(ok => {
+        $('local-tracking-status').textContent = ok
+          ? 'Detección en este dispositivo activa: solo viajan los puntos de las manos.'
+          : `No se pudo detectar en este dispositivo (${senaLocalTracker.failed?.message || 'error'}); se usa el servidor.`;
+      });
+    }
+    return null;
+  }
+  try {
+    const local = await senaLocalTracker.detect(canvas, canvas.width, canvas.height);
+    localTrackingAverage = localTrackingAverage ? .8 * localTrackingAverage + .2 * local.ms : local.ms;
+    localTrackingFrames += 1;
+    // En equipos muy lentos, el modelo ligero del cuerpo (las manos no cambian).
+    senaLocalTracker.setLight(localTrackingAverage > 120);
+    // Celular de gama baja: si aun con el modelo ligero tarda más de 250 ms por
+    // fotograma, el servidor (≈80 ms) da más fotogramas por segundo. Solo en «Automática».
+    if (SenaLocalTracker.preference() === 'auto' && localTrackingFrames >= 20 && localTrackingAverage > 250) {
+      senaLocalTracker.failed = new Error('este dispositivo tarda demasiado');
+      $('local-tracking-status').textContent = `Este dispositivo tarda ${Math.round(localTrackingAverage)} ms por fotograma; se usa el servidor para detectar.`;
+    }
+    return local;
+  } catch (error) {
+    senaLocalTracker.failed = error;
+    $('local-tracking-status').textContent = 'La detección en este dispositivo falló; se usa el servidor.';
+    return null;
+  }
+}
 // Captura un fotograma conservando proporción y calidad, lo procesa y programa el siguiente sin solapar envíos.
 async function sendFrame(mark, failures = 0, waitingSince = null) {
   if (!stream || mark !== generation || !session) return;
@@ -806,15 +841,24 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-    const result = await api('/api/frame', {
+    const payload = {
       session,
-      image: canvas.toDataURL('image/jpeg', 0.82).split(',')[1],
       confirmation_ack: lastConfirmationId,
       expected_label: $('expected-label').value || null,
       show_hand_rig: $('show-hand-rig').checked,
       mode: mode === 'test' && $('snapshot-mode').checked ? 'preview' : mode,
       strict: localStorage.getItem('sena-confirmation') === 'strict',
-    });
+    };
+    // Celulares y equipos modestos: la mano se detecta aquí y solo viajan los puntos.
+    const local = mode === 'test' && !$('snapshot-mode').checked && typeof SenaLocalTracker !== 'undefined'
+      && SenaLocalTracker.wanted() ? await localTrackingFrame(canvas) : null;
+    if (local) {
+      payload.points = local.points;
+      payload.client_tracking_ms = Math.round(local.ms);
+    } else {
+      payload.image = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+    }
+    const result = await api('/api/frame', payload);
     if (mark !== generation) return;
     if (failures) notice('Conexión recuperada.');
     drawHandRig(result.hand_rig, canvas.width, canvas.height, result.body_rig);
@@ -827,8 +871,9 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
     // mayor, el cuello de botella está en el navegador o en la red, no en el modelo.
     const serverMs = result.timings_ms?.total;
     $('frame-latency').textContent = `${Math.round(performance.now() - started)} ms`
+      + (local ? ` · manos en este equipo ${Math.round(local.ms)} ms` : '')
       + (serverMs != null ? ` · servidor ${Math.round(serverMs)} ms` : '')
-      + (result.light_mode ? ' · modo rápido' : '');
+      + (result.light_mode && !local ? ' · modo rápido' : '');
     if (result.phase === 'capture-interrupted') {
       recording = false;
       countdown = false;
@@ -1002,6 +1047,9 @@ function showPrediction(result) {
     if (typeof transcriptAddSign === 'function') transcriptAddSign(result.confirmed, result.confirmed_confidence ?? result.confidence);
     else if (typeof publishRecognizedSign === 'function') void publishRecognizedSign(result.confirmed.text, result.confirmed_confidence ?? result.confidence);
     renderHistory();
+    // Avisa a otras partes (retos de Aprendizaje) sin acoplarlas al reconocimiento.
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function')
+      document.dispatchEvent(new CustomEvent('sena:confirmed', { detail: result.confirmed }));
   }
 }
 // Dibuja las confirmaciones y actualiza aciertos comprobados y exportación de sesión.
@@ -1460,3 +1508,11 @@ $('snapshot-mode').addEventListener('change',async()=>{
     try { await api('/api/reset',{session}); } catch(error) { notice(error.message,true); }
   }
 });
+
+// Preferencia de detección de manos (automática, en el dispositivo o en el servidor).
+if ($('local-tracking')) {
+  $('local-tracking').value = typeof SenaLocalTracker !== 'undefined' ? SenaLocalTracker.preference() : 'off';
+  $('local-tracking').addEventListener('change', () => {
+    try { localStorage.setItem('sena-local-tracking', $('local-tracking').value); } catch (_) {}
+  });
+}
