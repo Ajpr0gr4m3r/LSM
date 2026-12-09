@@ -135,3 +135,40 @@ class DevicePointsTests(unittest.TestCase):
             for bad in ([0.] * 10, [float('nan')] * 492, [99.] * 492, 'texto'):
                 with self.assertRaises(ValueError):
                     runtime.frame({'session': sid, 'points': bad, 'mode': 'test'})
+
+
+class WordEarlyWindowTests(unittest.TestCase):
+    """Modelos sin variantes rápidas: palabras desde 1 s de manos; letras, ventana completa."""
+
+    def run_frames(self, predicted, seconds):
+        import web_app
+        from unittest.mock import patch
+        runtime = web_app.Runtime()
+        session = web_app.Session('lsm')
+        labels = [{'id': 'a', 'text': 'A'}, {'id': 'hola', 'text': 'Hola'}]
+        metadata = {'labels': labels, 'version': 'prueba', 'decision_input': 'single-window-v1'}
+        probs = np.array([.95, .05] if predicted == 'A' else [.05, .95], np.float32)
+        frame = np.zeros(492, np.float32)
+        frame[:132] = .5
+        frame[366:429] = .4
+        seen = []
+        with patch.object(runtime, 'load_model', return_value=(object(), metadata)), \
+             patch.object(web_app, 'model_predict', return_value=probs[None]), \
+             patch.object(web_app, 'decision_details', return_value={'accepted': True}):
+            for step in range(int(seconds * 10)):
+                out = {'confidence': 0, 'stability': 0, 'candidate': None, 'confirmed': None,
+                       'rejection_reason': None, 'rejection_code': None}
+                result = runtime.recognize(session, frame, True, {'usable': True, 'message': ''}, out,
+                                           1000. + step / 10, {'mode': 'test'})
+                if result.get('candidate'):
+                    seen.append(round(step / 10, 1))
+        return seen
+
+    def test_word_is_read_before_the_full_window(self):
+        seen = self.run_frames('Hola', 1.6)
+        self.assertTrue(seen)
+        self.assertLess(seen[0], 1.5)
+
+    def test_letter_waits_for_the_full_window(self):
+        self.assertEqual(self.run_frames('A', 2.5), [])
+        self.assertTrue(self.run_frames('A', 3.3))
