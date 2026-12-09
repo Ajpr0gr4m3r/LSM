@@ -5,6 +5,10 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
+
+from platform_runtime import configure_cpu_runtime
+configure_cpu_runtime()
 
 
 ROOT = Path(__file__).resolve().parent
@@ -47,22 +51,58 @@ def find_python():
     raise RuntimeError('Instala Python 3.11 de 64 bits y vuelve a ejecutar iniciar.py.')
 
 
+def ensure_environment():
+    """Reconstruye entornos copiados o de otro Python conservando una copia."""
+    if ENV.exists() and passes([str(ENV_PYTHON)], PYTHON_CHECK):
+        return
+    command = find_python()  # Comprueba el reemplazo antes de mover nada.
+    if ENV.exists():
+        backup = ENV.with_name(f'.venv.incompatible-{time.time_ns()}')
+        ENV.rename(backup)
+        print(f'El entorno anterior se conservó en {backup.name}.', flush=True)
+    print('Creando el entorno de Seña para esta computadora…', flush=True)
+    subprocess.run([*command, '-m', 'venv', str(ENV)], cwd=ROOT, check=True)
+    if not passes([str(ENV_PYTHON)], PYTHON_CHECK):
+        raise RuntimeError('No se pudo crear un entorno de Python 3.11 de 64 bits.')
+
+
+def diagnose():
+    """Comprueba dependencias nativas en un proceso separado, sin abrir modelos."""
+    code = """
+import platform, sys, time
+print('Sistema:', platform.platform(), flush=True)
+print('Python:', sys.version, flush=True)
+for name in ('numpy', 'cv2', 'mediapipe', 'tensorflow', 'keras'):
+    started = time.monotonic()
+    module = __import__(name)
+    print(name, getattr(module, '__version__', '?'), round(time.monotonic()-started, 2), 's', flush=True)
+"""
+    try:
+        result = subprocess.run([str(ENV_PYTHON), '-u', '-c', code], cwd=ROOT, timeout=120)
+    except subprocess.TimeoutExpired:
+        print('Una dependencia nativa no respondió en 120 s. No se inició el servidor.', file=sys.stderr)
+        return 1
+    if result.returncode:
+        print('Comprueba Python 3.11 x64 y Microsoft Visual C++ Redistributable x64 en Windows. '
+              'El error anterior identifica la biblioteca que no pudo cargar.', file=sys.stderr)
+    return result.returncode
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--instalar', action='store_true',
                         help='Vuelve a resolver las dependencias de requirements.txt.')
+    parser.add_argument('--diagnostico', action='store_true',
+                        help='Comprueba dependencias nativas sin abrir cámara ni servidor.')
     args, web_args = parser.parse_known_args()
     try:
-        if not ENV.exists():
-            print('Creando el entorno de Seña para esta computadora…', flush=True)
-            subprocess.run([*find_python(), '-m', 'venv', str(ENV)], cwd=ROOT, check=True)
-        if not passes([str(ENV_PYTHON)], PYTHON_CHECK):
-            raise RuntimeError('El entorno .venv no funciona con Python 3.11 de 64 bits. '
-                               'Renombra .venv a .venv.bak y vuelve a ejecutar iniciar.py.')
+        ensure_environment()
         if args.instalar or not passes([str(ENV_PYTHON)], DEPENDENCY_CHECK):
             print('Instalando las dependencias de Seña…', flush=True)
             subprocess.run([str(ENV_PYTHON), '-m', 'pip', 'install', '-r', 'requirements.txt'],
                            cwd=ROOT, check=True)
+        if args.diagnostico:
+            return diagnose()
         return subprocess.call([str(ENV_PYTHON), '-u', 'web_app.py', *web_args], cwd=ROOT)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f'Seña no pudo iniciar. {error}', file=sys.stderr)

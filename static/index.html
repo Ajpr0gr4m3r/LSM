@@ -228,6 +228,17 @@
             </div>
           </div>
           <div id="notice" role="status" aria-live="polite" hidden=""></div>
+          <div data-admin-only hidden>
+            <section id="model-switcher" class="model-switcher" hidden aria-label="Cambiar modelo activo">
+              <label for="model-version-select">Versión del modelo</label>
+              <select id="model-version-select" aria-describedby="model-switcher-status" disabled>
+                <option value="">Cargando versiones…</option>
+              </select>
+              <button id="model-switcher-apply" type="button" class="secondary" disabled>Cambiar modelo</button>
+              <button id="model-switcher-refresh" type="button" class="text-button">Actualizar</button>
+              <p id="model-switcher-status" class="help" role="status"></p>
+            </section>
+          </div>
           <section
             id="view-home"
             class="view folio"

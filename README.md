@@ -26,9 +26,27 @@ py -3.11 iniciar.py
 python3.11 iniciar.py
 ```
 
-La primera vez, el iniciador crea `.venv` e instala las dependencias con conexión a internet. Después abre Seña en el navegador y muestra la URL en la terminal. Presiona **Ctrl+C** para cerrar el servidor. Si ya tienes un entorno y quieres actualizar sus dependencias, añade `--instalar`. Si moviste una copia con un entorno que dejó de funcionar, renombra `.venv` a `.venv.bak` para que el iniciador cree el entorno de esa computadora.
+La primera vez, el iniciador crea `.venv` e instala las dependencias con conexión a internet. Después abre Seña en el navegador y muestra la URL en la terminal. Presiona **Ctrl+C** para cerrar el servidor. Si ya tienes un entorno y quieres actualizar sus dependencias, añade `--instalar`. Si el entorno copiado no funciona con Python 3.11 de 64 bits, el iniciador conserva la carpeta como `.venv.incompatible-…` y crea un entorno nuevo para esa computadora. No elimina los modelos ni las grabaciones.
 
 Una computadora con Seña también puede alojar el sitio para otros dispositivos. Desde un teléfono, abre la dirección HTTPS que comparte ese servidor y usa **Admin** para acceder a Dataset y Entrenamiento.
+
+## Inicio y bloqueos en Windows
+
+También puedes abrir **`Iniciar_Sena_Windows.bat`** con doble clic. Busca Python 3.11, usa la carpeta correcta aunque su ruta tenga espacios y deja visible la terminal si el inicio falla. Necesita Python 3.11 de 64 bits instalado; la primera instalación requiere internet.
+
+Para comprobar las bibliotecas nativas sin abrir el servidor ni la cámara:
+
+```powershell
+py -3.11 iniciar.py --diagnostico
+```
+
+Si una DLL no carga, comprueba el [Microsoft Visual C++ Redistributable x64 requerido por TensorFlow en Windows](https://www.tensorflow.org/install/pip#windows-native). No copies `.venv` desde macOS ni desde otra instalación de Python. Windows ARM y procesadores antiguos requieren una comprobación aparte; el arranque no puede suplir instrucciones de CPU o paquetes nativos ausentes.
+
+El servidor distingue los tiempos de espera: cerrar una conexión persistente inactiva es normal y no se presenta como un error del modelo. Una solicitud que no termina de llegar recibe HTTP 408. Si el motor está ocupado, devuelve HTTP 503 con `server_busy` antes de ejecutar la operación, en lugar de acumular esperas indefinidas. El navegador reintenta esa respuesta acotadamente. Un fotograma cuya respuesta se pierde por timeout no se reenvía automáticamente: fuera de una grabación, se conserva el video de vista previa y aparece **Reintentar conexión**. Las tomas parciales siguen descartándose.
+
+En Windows se limita la competencia entre los hilos de TensorFlow y las bibliotecas numéricas, respetando variables de entorno que ya hayas definido. No se cambian pesos, umbrales, resolución de entrada ni criterios de confirmación del modelo. La interfaz dibuja las tablas de entrenamiento solo cuando esa vista está abierta.
+
+Después de actualizar, cierra la instancia anterior con Ctrl+C, vuelve a abrir el iniciador y recarga la página. El diagnóstico y las pruebas automáticas no sustituyen una prueba de cámara física en el equipo Windows de destino.
 
 ## Avisos de MediaPipe en otra computadora
 
@@ -218,14 +236,13 @@ python web_train.py --language lsm --job-id <32 hex> --synthetic-mode mixed --sy
 
 La voz se lee automáticamente si el navegador ofrece síntesis de voz. **Escuchar** permite repetirla manualmente. La disponibilidad y el acento dependen de las voces instaladas en el sistema.
 
-#### Perfil «LSM · Frases»: oraciones completas
+#### Un solo perfil para letras, palabras y frases
 
-Para grabar oraciones como «Hola, ¿cómo estás?» elige el perfil **LSM·F · Frases** en el selector de arriba. Tiene sus propias grabaciones (`web_data/datasets/lsm_frases`) y su propio modelo (`models/lsm_frases`), así que no afecta al modelo de letras.
+El selector superior muestra únicamente **LSM · Español**. El abecedario y el catálogo de palabras y oraciones se consultan en el mismo Dataset y se seleccionan juntos para entrenar.
 
-- Cada toma dura **≈6 s**: se guarda 1 de cada 2 fotogramas, de modo que los mismos 30 fotogramas cubren el doble de tiempo. El reconocimiento usa la misma ventana, así que confirma después de ≈6 s.
-- En **Dataset → Palabras y frases** hay 42 oraciones básicas en 6 categorías (saludos, presentarse, responder, entender, necesidades y despedidas), ya añadidas al vocabulario.
-- Empieza cada toma con las manos abajo, haz la oración completa y vuelve a bajarlas. Graba 30+ tomas por oración, de varias personas, y entrena en **Entrenamiento** con este perfil seleccionado.
-- Solo un perfil reconoce a la vez: para deletrear un nombre después de «Me llamo» cambia al perfil de letras.
+`profile_unification.py` incorpora las tomas históricas de `lsm_frases` en `lsm` al preparar el servidor. Compara los puntos por etiqueta para no inflar los recuentos con duplicados; reales y sintéticas siguen separadas. Conserva los archivos originales, su procedencia y los modelos de ambas carpetas. Las duraciones de las tomas históricas no se reescriben. El informe queda en `web_data/migrations/lsm-unified.json` y el vocabulario anterior se respalda en la misma carpeta. La migración se puede repetir sin duplicar datos ni restaurar muestras ya procesadas que después se retiraron del Dataset general.
+
+El espacio `lsm_frases` se conserva como archivo de compatibilidad para versiones y grabaciones anteriores de aproximadamente seis segundos, pero ya no es otra opción del menú. Unificar el catálogo no fusiona pesos ni entrena un modelo nuevo: el modelo activo mantiene su vocabulario aprendido; las etiquetas nuevas necesitan entrenamiento y evaluación. Para realizar manualmente la consolidación sin abrir el servidor, ejecuta el Python del entorno con `profile_unification.py`.
 
 #### Conversación continua
 
@@ -440,6 +457,8 @@ Antes de modificar umbrales o dimensiones, lee el código y la versión de metad
 - `static/vendor/`: fuente Manrope e iconos SVG locales; evita depender de una CDN.
 
 ## Modelos, evaluación y límites
+
+En modo administrador, el **Traductor** y **Entrenamiento** muestran el selector **Versión del modelo**. Cada opción indica fecha, cantidad de señas, resultado de prueba e identificador; la versión en uso aparece marcada como **Activo**. Elige otra, pulsa **Cambiar modelo** y confirma. Se apaga la cámara antes de activar la versión; vuelve a encenderla para probar. El cambio afecta al modelo de ese perfil en todo el servidor. Durante una captura, guardado o entrenamiento se bloquea el cambio. **Actualizar** vuelve a consultar las versiones guardadas. La selección manual se conserva al reiniciar mientras siga siendo compatible; no reentrena ni crea modelos.
 
 El modelo temporal recibe una secuencia de cuadros, no una imagen aislada. Las características se versionan para preservar compatibilidad con bundles previos. Los umbrales se calibran con validación y la prueba reservada se conserva separada. Matriz de confusión, precisión, recuperación y F1 describen los datos evaluados; no garantizan el mismo resultado con una persona nueva o en cualquier cámara.
 

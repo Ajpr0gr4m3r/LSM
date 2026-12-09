@@ -209,8 +209,21 @@ GREETINGS = ['Hola', 'Buenos días', 'Buenas tardes', 'Buenas noches', 'Gracias'
 
 
 def catalog_for(language):
-    source = PHRASE_CATEGORIES if language_info(language).get('kind') == 'frases' else CATEGORIES
-    return [{**category, 'entries': list(category['entries'])} for category in source]
+    if language_info(language).get('kind') == 'frases':
+        return [{**category, 'entries': list(category['entries'])} for category in PHRASE_CATEGORIES]
+    result = []
+    seen = set()
+    for legacy, source in ((False, CATEGORIES), (True, PHRASE_CATEGORIES)):
+        for category in source:
+            entries = []
+            for text in category['entries']:
+                key = _key(text)
+                if key not in seen:
+                    seen.add(key)
+                    entries.append(text)
+            if entries:
+                result.append({**category, 'id': ('frases_' if legacy else '') + category['id'], 'entries': entries})
+    return result
 
 
 def phrasebook(language):

@@ -23,6 +23,7 @@ function animateHomeOverview() {
   if (currentView === "home")
     $("home-intro").textContent = "Elige cómo quieres empezar.";
 }
+let versionLoad = null, versionDataLanguage = null, versionSerial = 0;
 const trainingChoices = new Map();
 const ADMIN_VIEWS = new Set(['dataset', 'training', 'deletreo', 'synthetic']);
 const headings = {
@@ -378,54 +379,57 @@ function renderStudio() {
     );
   animateHomeOverview();
   renderProductUI();
+  renderModelSwitcher();
   if (!state.user?.studio_admin) return;
   if (currentView === 'deletreo') renderSpelling();
   $('vocabulary-total').textContent = `${p.labels.length} etiquetas`;
   filterVocabulary();
-  const classes = $('train-classes');
-  classes.replaceChildren();
-  const dataMode = $('training-data-mode');
-  if (dataMode.dataset.profile !== language) {
-    let preference;
-    try { preference = localStorage.getItem(`sena.training-data-mode.${language}`); } catch (_) {}
-    dataMode.value = ['real', 'mixed', 'synthetic'].includes(preference) ? preference
-      : p.labels.some(item => item.synthetic_samples > 0) ? 'mixed' : 'real';
-    dataMode.dataset.profile = language;
+  if (currentView === 'training') {
+    const classes = $('train-classes');
+    classes.replaceChildren();
+    const dataMode = $('training-data-mode');
+    if (dataMode.dataset.profile !== language) {
+      let preference;
+      try { preference = localStorage.getItem(`sena.training-data-mode.${language}`); } catch (_) {}
+      dataMode.value = ['real', 'mixed', 'synthetic'].includes(preference) ? preference
+        : p.labels.some(item => item.synthetic_samples > 0) ? 'mixed' : 'real';
+      dataMode.dataset.profile = language;
+    }
+    $('training-ratio-wrap').hidden = dataMode.value !== 'mixed';
+    const chosen = trainingChoices.get(language);
+    for (const item of p.labels.filter((x) => x.samples > 0 || x.synthetic_samples > 0)) {
+      const row = node('div', undefined, 'train-class'),
+        label = node('label'),
+        checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.value = item.id;
+      checkbox.disabled = item.samples < state.minimum_samples;
+      checkbox.checked = !checkbox.disabled && (!chosen || chosen.has(item.id));
+      checkbox.addEventListener('change', () => {
+        trainingChoices.set(
+          language,
+          new Set([...classes.querySelectorAll('input:checked')].map((x) => x.value)),
+        );
+        render();
+      });
+      label.append(checkbox, node('span', item.text));
+      row.append(label, node('span', item.synthetic_samples
+        ? `${item.samples} reales · ${item.synthetic_samples} generadas`
+        : `${item.samples} / ${state.minimum_samples} mín.`));
+      classes.append(row);
+    }
+    const curve =
+      state.job?.state === 'running' && state.job?.language === language && state.job?.history?.length
+        ? state.job.history
+        : p.model?.history;
+    $('curve-context').textContent = state.job?.state === 'running' && state.job?.language === language ? 'Curvas del entrenamiento en curso' : 'Curvas de la versión activa';
+    drawCurve('accuracy-chart', curve, 'accuracy', 'val_accuracy', true);
+    drawCurve('loss-chart', curve, 'loss', 'val_loss', false);
+    $('split-note').textContent =
+      p.model?.provenance?.note ||
+      'Los modelos históricos no documentan sesión o participante. Sus métricas no demuestran independencia entre personas.';
+    drawConfusion(p.model);
   }
-  $('training-ratio-wrap').hidden = dataMode.value !== 'mixed';
-  const chosen = trainingChoices.get(language);
-  for (const item of p.labels.filter((x) => x.samples > 0 || x.synthetic_samples > 0)) {
-    const row = node('div', undefined, 'train-class'),
-      label = node('label'),
-      checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.value = item.id;
-    checkbox.disabled = item.samples < state.minimum_samples;
-    checkbox.checked = !checkbox.disabled && (!chosen || chosen.has(item.id));
-    checkbox.addEventListener('change', () => {
-      trainingChoices.set(
-        language,
-        new Set([...classes.querySelectorAll('input:checked')].map((x) => x.value)),
-      );
-      render();
-    });
-    label.append(checkbox, node('span', item.text));
-    row.append(label, node('span', item.synthetic_samples
-      ? `${item.samples} reales · ${item.synthetic_samples} generadas`
-      : `${item.samples} / ${state.minimum_samples} mín.`));
-    classes.append(row);
-  }
-  const curve =
-    state.job?.state === 'running' && state.job?.language === language && state.job?.history?.length
-      ? state.job.history
-      : p.model?.history;
-  $('curve-context').textContent = state.job?.state === 'running' && state.job?.language === language ? 'Curvas del entrenamiento en curso' : 'Curvas de la versión activa';
-  drawCurve('accuracy-chart', curve, 'accuracy', 'val_accuracy', true);
-  drawCurve('loss-chart', curve, 'loss', 'val_loss', false);
-  $('split-note').textContent =
-    p.model?.provenance?.note ||
-    'Los modelos históricos no documentan sesión o participante. Sus métricas no demuestran independencia entre personas.';
-  drawConfusion(p.model);
   $('export-dataset').disabled = studioBusy || !p.labels.some((x) => x.samples);
   $('import-dataset').disabled = studioBusy || state.job?.state === 'running';
   if (auditData && auditData.language !== language) {
@@ -736,47 +740,129 @@ async function modifySamples(action) {
   }
 }
 // Pide confirmación antes de cambiar la versión con la que trabaja toda la app.
+function modelSwitchBlocked() {
+  return !state?.user?.studio_admin || studioBusy || recording || countdown || batch.active || savingDraft || state.job?.state === 'running';
+}
 function askActivateVersion(version) {
+  if (modelSwitchBlocked()) return notice('Termina la grabación, el guardado o el entrenamiento antes de cambiar de modelo.', true);
+  const requestedLanguage = language;
   const dialog = $('version-dialog');
-  const when = new Date(version.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
-  const accuracy = version.test_accuracy === undefined ? '' : ` · prueba real ${(version.test_accuracy * 100).toFixed(1)} %`;
+  const when = new Date(version.created_at).toLocaleString('es-MX', {dateStyle:'medium',timeStyle:'short'});
+  const accuracy = Number.isFinite(version.test_accuracy) ? ` · prueba real ${(version.test_accuracy*100).toFixed(1)} %` : '';
   $('version-dialog-description').textContent =
-    `Versión ${version.version.slice(0, 8)} del ${when}: ${version.labels.length} señas${accuracy}. ` +
-    'El Traductor y el Aprendizaje empezarán a usarla en cuanto aceptes.';
+    `Versión ${version.version.slice(0,8)} del ${when}: ${version.labels.length} señas${accuracy}. ` +
+    'Se apagará la cámara para cambiar con seguridad. Probar modelo y Traductor usarán esta versión para todos los usuarios de este servidor.';
   $('version-dialog-error').hidden = true;
   const accept = $('version-dialog-accept');
   accept.disabled = false;
   accept.onclick = async () => {
-    accept.disabled = true;
-    try {
-      await api('/api/models/activate', { language, version: version.version });
-      dialog.close();
-      notice(`Versión ${version.version.slice(0, 8)} activada.`);
-      await loadVersions();
-      if (typeof refresh === 'function') refresh();
-    } catch (e) {
-      $('version-dialog-error').textContent = e.message;
+    if (modelSwitchBlocked() || language !== requestedLanguage) {
+      $('version-dialog-error').textContent = 'Cambió el perfil o hay una operación en curso. Cierra esta ventana y vuelve a elegir el modelo.';
       $('version-dialog-error').hidden = false;
-      accept.disabled = false;
+      return;
+    }
+    accept.disabled = true;
+    studioBusy = true;
+    renderModelSwitcher();
+    try {
+      await stopCamera();
+      await api('/api/models/activate', {language:requestedLanguage, version:version.version});
+      dialog.close();
+      await loadVersions();
+      await refresh();
+      notice(`Modelo ${version.version.slice(0,8)} activado. Activa la cámara para probarlo.`);
+    } catch (error) {
+      if (dialog.open) {
+        $('version-dialog-error').textContent = error.message;
+        $('version-dialog-error').hidden = false;
+        accept.disabled = false;
+      } else notice(error.message, true);
+    } finally {
+      studioBusy = false;
+      renderModelSwitcher();
     }
   };
   $('version-dialog-cancel').onclick = () => dialog.close();
   dialog.showModal();
 }
-// Consulta las versiones guardadas y sus métricas para el perfil activo.
+// Una consulta por perfil; ignora respuestas viejas si se cambia de lengua o acceso.
 async function loadVersions() {
+  if (!state?.user?.studio_admin) return;
+  const requestedLanguage = language;
+  if (versionLoad?.language === requestedLanguage) return versionLoad.promise;
+  const serial = ++versionSerial;
   const list = $('model-versions');
-  list.setAttribute('aria-busy', 'true');
-  try {
-    const result = await api('/api/models/list', { language });
-    versionData = result.versions;
-    renderVersions();
-  } catch (e) {
-    notice(e.message, true);
-  } finally {
-    list.removeAttribute('aria-busy');
-  }
+  list.setAttribute('aria-busy','true');
+  const promise = (async () => {
+    try {
+      const result = await api('/api/models/list', {language:requestedLanguage});
+      if (serial !== versionSerial || language !== requestedLanguage || !state?.user?.studio_admin) return;
+      versionData = result.versions;
+      versionDataLanguage = requestedLanguage;
+      renderVersions();
+    } catch (error) {
+      if (serial === versionSerial && state?.user?.studio_admin) {
+        $('model-switcher').dataset.state = 'error';
+        $('model-switcher-status').textContent = error.message;
+        notice(error.message, true);
+      }
+    } finally {
+      if (serial === versionSerial) {
+        versionLoad = null;
+        list.removeAttribute('aria-busy');
+        renderModelSwitcher(false);
+      }
+    }
+  })();
+  versionLoad = {language:requestedLanguage,promise};
+  renderModelSwitcher(false);
+  return promise;
 }
+function renderModelSwitcher(loadMissing = true) {
+  const host = $('model-switcher');
+  const select = $('model-version-select');
+  const allowed = !!state?.user?.studio_admin;
+  host.hidden = !allowed || !['recognition','translator','training'].includes(currentView);
+  if (!allowed) {
+    if (versionDataLanguage || versionLoad) {
+      ++versionSerial; versionData = []; versionDataLanguage = null; versionLoad = null;
+      select.replaceChildren(makeOption('', 'Entra en modo administrador'));
+      delete select.dataset.signature;
+    }
+    return;
+  }
+  const ready = versionDataLanguage === language;
+  const loading = !!versionLoad && versionLoad.language === language;
+  const rows = ready ? versionData : [];
+  const signature = language + ':' + rows.map(item => item.version + (item.active ? '*' : '')).join(',');
+  if (select.dataset.signature !== signature) {
+    select.replaceChildren(...(rows.length ? rows.map(item => makeOption(item.version,
+      `${new Date(item.created_at).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})} · ${item.labels.length} señas · ${Number.isFinite(item.test_accuracy) ? (item.test_accuracy*100).toFixed(1)+' % prueba · ' : ''}${item.version.slice(0,8)}${item.active ? ' (Activo)' : ''}`)) : [makeOption('',ready ? 'No hay modelos guardados' : 'Cargando versiones…')]));
+    select.value = rows.find(item => item.active)?.version || rows[0]?.version || '';
+    select.dataset.signature = signature;
+  }
+  const blocked = modelSwitchBlocked();
+  const chosen = rows.find(item => item.version === select.value);
+  select.disabled = blocked || loading || !rows.length;
+  $('model-switcher-apply').disabled = blocked || loading || !chosen || chosen.active;
+  $('model-switcher-refresh').disabled = loading || blocked;
+  if (loading) host.dataset.state = 'loading';
+  else if (ready) host.dataset.state = blocked ? 'blocked' : 'ready';
+  select.title = chosen ? `${chosen.version} · ${chosen.labels.length} señas` + (Number.isFinite(chosen.test_accuracy) ? ` · prueba ${(chosen.test_accuracy*100).toFixed(1)} %` : '') : '';
+  if (loading) $('model-switcher-status').textContent = 'Cargando modelos guardados…';
+  else if (ready) $('model-switcher-status').textContent = blocked
+    ? 'Espera a que termine la operación en curso.'
+    : chosen ? `${chosen.active ? 'En uso' : 'Seleccionado'}: ${chosen.labels.length} señas` +
+      (Number.isFinite(chosen.test_accuracy) ? ` · prueba reservada ${(chosen.test_accuracy*100).toFixed(1)} %.` : ' · sin resultado de prueba disponible.')
+      : 'Todavía no hay modelos guardados para esta lengua.';
+  if (loadMissing && !host.hidden && !ready && !loading) void loadVersions();
+}
+$('model-version-select').addEventListener('change', () => renderModelSwitcher(false));
+$('model-switcher-refresh').addEventListener('click', loadVersions);
+$('model-switcher-apply').addEventListener('click', () => {
+  const chosen = versionDataLanguage === language && versionData.find(item => item.version === $('model-version-select').value);
+  if (chosen && !chosen.active) askActivateVersion(chosen);
+});
 // Explica etapas de rechazo, soporte y separación de reservas de una versión.
 function renderRecognitionDiagnostics(version) {
   const protocol = version.validation_protocol;

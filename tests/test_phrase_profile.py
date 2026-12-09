@@ -14,7 +14,7 @@ import web_app
 
 
 class PhraseProfileTests(unittest.TestCase):
-    def test_profile_is_separate_from_letters(self):
+    def test_legacy_storage_is_preserved_but_catalog_is_unified(self):
         self.assertEqual(langs.frame_stride('lsm'), 1)
         self.assertEqual(langs.frame_stride('lsm_frases'), 2)
         self.assertNotEqual(langs.dataset_dir('lsm'), langs.dataset_dir('lsm_frases'))
@@ -22,7 +22,7 @@ class PhraseProfileTests(unittest.TestCase):
         self.assertIsNone(alphabets.alphabet_status('lsm_frases', [], None))
         texts = [e for c in vocabulary_catalog.catalog_for('lsm_frases') for e in c['entries']]
         self.assertIn('Hola, ¿cómo estás?', texts)
-        self.assertNotIn('Hola, ¿cómo estás?', [e for c in vocabulary_catalog.catalog_for('lsm') for e in c['entries']])
+        self.assertIn('Hola, ¿cómo estás?', [e for c in vocabulary_catalog.catalog_for('lsm') for e in c['entries']])
         for text in texts:
             self.assertEqual(langs.clean_sign_name(text), text)
         self.assertEqual(len(texts), len({t.casefold() for t in texts}))
