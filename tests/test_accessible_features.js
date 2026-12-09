@@ -4,8 +4,12 @@ const context = vm.createContext({console, setTimeout, clearTimeout});
 for (const name of ['speech', 'phrases', 'translator', 'learning'])
   vm.runInContext(fs.readFileSync(`${__dirname}/../static/${name}.js`, 'utf8'), context);
 vm.runInContext('this.Gate=SenaCandidateSpeech;this.Translator=SenaVideoTranslator;this.MathPractice=SenaMathPractice;', context);
-const prediction = (id, confidence=.6) => ({hands:true, proposed_candidate:{id,text:id}, confidence});
+// La lectura provisional usa solo señas que pasaron los filtros (candidate).
+const prediction = (id, confidence=.6) => ({hands:true, candidate:{id,text:id}, confidence});
 const gate = new context.Gate();
+// Una propuesta rechazada (la seña «más parecida») nunca se lee, aunque sea estable.
+for (let i=0;i<10;i++) assert.equal(gate.update({hands:true, proposed_candidate:{id:'Hola',text:'Hola'}, confidence:.95},i*150),null);
+gate.reset();
 for (let i=0;i<10;i++) assert.equal(gate.update(prediction('Hola',.59),i*150),null);
 assert.equal(gate.update(prediction('Hola'),2000),null);
 assert.equal(gate.update(prediction('Hola'),2150),null);

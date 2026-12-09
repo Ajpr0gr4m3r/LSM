@@ -132,6 +132,8 @@ def same_session_split(y, groups, fingerprints, labels, language, seed=42):
 
 # Variantes de seña rápida (ver motion_features.augment_speed).
 SPEED_AUGMENT = os.environ.get('SENA_SPEED_AUGMENT', '1') != '0'
+# Experimento: añade cercanía mano–cuerpo (barbilla, mejillas, frente…) al modelo «adaptive».
+ANATOMY = os.environ.get('SENA_ANATOMY', '0') == '1'
 
 
 # Tamaño de lote para estrategias de lotes simples (configurable para medir).
@@ -277,6 +279,9 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             'torso': CHEST_PREPROCESSING,
             'adaptive': ADAPTIVE_PREPROCESSING,
         }.get(strategy, DISCRIMINATIVE_PREPROCESSING)
+        if ANATOMY and preprocessing == ADAPTIVE_PREPROCESSING:
+            from recognition_features import ANATOMY_PREPROCESSING
+            preprocessing = ANATOMY_PREPROCESSING
         stage('cargar', f'Calculando características de {len(raw)} tomas reales…')
         X = np.stack([prepare_sequence(sequence, preprocessing) for sequence in raw])
         onehot = tf.keras.utils.to_categorical(y, len(labels))

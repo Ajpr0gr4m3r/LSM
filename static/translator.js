@@ -154,7 +154,8 @@ if (typeof document !== 'undefined') {
     $('translator-quick').append(button);
   }
   document.addEventListener('sena:navigate', event => { accessibleSpeech.reset(); if (event.detail.view !== 'translator') translatorStop(); });
-  $('speech-provisional').checked = localStorage.getItem('sena-provisional-speech') !== 'false';
+  // Por defecto solo se leen señas confirmadas.
+  $('speech-provisional').checked = localStorage.getItem('sena-provisional-speech') === 'true';
   if (localStorage.getItem('sena-speech-60-enabled') !== '1') {
     if ($('transcript-voice').value !== 'off') {
       $('transcript-voice').value = 'sign'; localStorage.setItem('sena-transcript-voice', 'sign');

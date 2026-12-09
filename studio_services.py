@@ -296,8 +296,14 @@ def dataset_operation(runtime, route, payload):
     affected={rows[key]['label'] for key in selected}
     if route.endswith('/move'):
         affected.add(target)
+    # Borrar o mover algunas tomas no invalida el modelo: sigue reconociendo esa seña
+    # y se puede reentrenar después. Solo se desactiva si una seña del modelo se queda
+    # sin ningún ejemplo (el mismo criterio que al elegir versión en Entrenamiento).
+    # Antes, borrar una sola toma mala apagaba el Traductor completo.
     for label in affected:
-        runtime.invalidate_label_model(language,label)
+        remaining=len(list((dataset_dir(language)/label).glob('*.npz')))-sum(rows[key]['label']==label for key in selected)
+        if remaining<=0:
+            runtime.invalidate_label_model(language,label)
     receipt=languages.WEB_DATA/'trash'/language/uuid.uuid4().hex
     receipt.mkdir(parents=True,exist_ok=False)
     (receipt/'deletion.json').write_text(json.dumps({'language':language,'samples':len(selected),

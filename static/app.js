@@ -1067,11 +1067,20 @@ function showPrediction(result) {
     trialDiagnostics.set(key,row);
     $('download').disabled = false;
   }
-  renderAlternatives(result.alternatives || []);
-  const visibleProposal = result.candidate || result.proposed_candidate;
+  // Regla: nunca mostrar «la seña más parecida». Las coincidencias quedan solo
+  // como diagnóstico para administración; el público ve la seña confirmada o
+  // «Seña no encontrada».
+  const adminView = typeof state !== 'undefined' && state?.user?.studio_admin;
+  renderAlternatives(adminView ? (result.alternatives || []) : []);
+  const visibleProposal = result.candidate || result.confirmed;
   $('confidence').textContent = visibleProposal ? `${(100 * result.confidence).toFixed(1)}%` : '—';
   $('confidence-progress').value = visibleProposal ? 100 * result.confidence : 0;
   $('stability').textContent = `${result.stability} / ${result.stability_required || 5} confirmaciones estables`;
+  // Sin coincidencia clara se dice «Seña no encontrada», nunca la seña más
+  // parecida. Se espera ≈1 s (8 ventanas seguidas): a mitad de una seña es
+  // normal que algunas ventanas aún no coincidan.
+  const unmatched = result.hands && !result.candidate && !result.confirmed && (result.proposed_candidate || result.rejection_code);
+  showPrediction.unmatched = unmatched ? (showPrediction.unmatched || 0) + 1 : 0;
   if (result.candidate || result.confirmed) {
     $('result-word').textContent = (result.confirmed || result.phase === 'held')
       ? (result.confirmed || result.candidate).text
@@ -1084,9 +1093,9 @@ function showPrediction(result) {
           ? 'Puedes hacer otra seña sin retirar la mano.'
         : 'Coincidencia provisional. Esperando estabilidad para confirmar.');
   } else {
-    $('result-word').textContent = result.proposed_candidate
-      ? `${result.proposed_candidate.text} · sin confirmar`
-      : (result.hands ? 'Sin confirmación' : 'Esperando tus manos…');
+    $('result-word').textContent = result.hands
+      ? (showPrediction.unmatched >= 8 ? 'Seña no encontrada' : 'Observando el gesto…')
+      : 'Esperando tus manos…';
     $('result-description').textContent =
       result.rejection_reason || 'Haz una seña del vocabulario entrenado y espera la confirmación.';
   }
@@ -1558,7 +1567,7 @@ async function takeSnapshot() {
       automaticSpeech.enqueue(lastSpoken,profile().locale);
       if (typeof publishRecognizedSign === 'function') void publishRecognizedSign(lastSpoken,null);
     } else {
-      $('result-word').textContent = 'Foto sin confirmar';
+      $('result-word').textContent = 'Seña no encontrada';
       $('snapshot-result').textContent = result.reason;
       $('result-description').textContent = result.reason;
     }
