@@ -930,7 +930,7 @@
             <div class="lessons-intro">
               <p class="eyebrow">APRENDE A COMUNICARTE</p>
               <h2>¿Qué quieres decir hoy?</h2>
-              <p class="help">Elige una situación. Practica cada frase con la cámara y gana estrellas. Con «Mostrar» enseñas la frase en grande a quien no sabe LSM.</p>
+              <p class="help">Elige una situación y practica cada frase con la cámara. Con «Mostrar» enseñas la frase en grande a quien no sabe LSM.</p>
               <p id="lessons-stars" class="lessons-stars" aria-live="polite"></p>
             </div>
             <div id="lesson-tiles" class="lesson-tiles" role="list"></div>
@@ -944,10 +944,13 @@
               <p class="help">Estas señas aparecen en las lecciones pero el modelo activo todavía no las reconoce. Grábalas en Dataset (al menos 30 tomas en 3 sesiones distintas) y entrena: las frases se habilitan solas.</p>
               <ul id="lessons-missing" class="chips"></ul>
             </details>
-            <h2 class="lessons-more">Más práctica: números y cuentas</h2>
+            <div class="math-intro">
+              <h2 class="lessons-more">Matemáticas</h2>
+              <p class="help">Para aprender con la vista: cuenta los puntos, mira la seña del número y toca la respuesta. No necesitas sonido.</p>
+            </div>
             <div
               class="mode-tabs learning-tabs"
-              aria-label="Actividades de aprendizaje"
+              aria-label="Actividades de matemáticas"
             >
               <button
                 class="primary"
@@ -960,11 +963,35 @@
               ><button
                 class="secondary"
                 type="button"
+                data-learning-panel="learning-count-panel"
+                aria-pressed="false"
+                aria-controls="learning-count-panel"
+              >
+                Contar</button
+              ><button
+                class="secondary"
+                type="button"
                 data-learning-panel="learning-practice-panel"
                 aria-pressed="false"
                 aria-controls="learning-practice-panel"
               >
-                Sumas y restas
+                Sumas y restas</button
+              ><button
+                class="secondary"
+                type="button"
+                data-learning-panel="learning-compare-panel"
+                aria-pressed="false"
+                aria-controls="learning-compare-panel"
+              >
+                ¿Cuál es mayor?</button
+              ><button
+                class="secondary"
+                type="button"
+                data-learning-panel="learning-money-panel"
+                aria-pressed="false"
+                aria-controls="learning-money-panel"
+              >
+                Dinero
               </button>
             </div>
             <div class="learning-grid">
@@ -972,12 +999,16 @@
                 <p class="eyebrow">NÚMEROS EN LSM</p>
                 <h2>Del uno al diez</h2>
                 <p class="help">
-                  Elige un número para escucharlo. La lección de referencia
-                  muestra cómo se expresa en LSM.
+                  Toca un número: verás cuántos son con puntos y su nombre.
+                  La lección en video muestra cómo se hace cada uno en LSM.
                 </p>
                 <div id="learning-numbers" class="number-grid"></div>
+                <div id="learning-number-show" class="number-show" hidden aria-live="polite">
+                  <strong id="learning-number-digit"></strong>
+                  <div id="learning-number-figure" class="math-figure"></div>
+                </div>
                 <p class="help" id="learning-number-status" role="status">
-                  Selecciona un número para escucharlo.
+                  Selecciona un número.
                 </p>
                 <button
                   id="learning-open-video"
@@ -1015,6 +1046,8 @@
                   class="math-question"
                   aria-live="polite"
                 ></p>
+                <div id="learning-figure" class="math-figure" aria-hidden="true"></div>
+                <div id="learning-keypad" class="math-keypad" aria-label="Toca el resultado"></div>
                 <form id="learning-answer-form">
                   <label for="learning-answer">Tu respuesta</label>
                   <div class="input-row">
@@ -1037,9 +1070,44 @@
                 <div class="input-row">
                   <button id="learning-next" type="button" class="secondary">
                     Otro ejercicio</button
+                  ><button id="learning-sign-answer" type="button" class="secondary" hidden>
+                    Contestar con señas</button
                   ><button id="learning-read" type="button" class="text-button">
                     Escuchar ejercicio
                   </button>
+                </div>
+              </article>
+              <article class="card math-panel" id="learning-count-panel" hidden="">
+                <h2>¿Cuántos puntos hay?</h2>
+                <p class="help">Cuenta los puntos y toca el número.</p>
+                <div id="math-count-figure" class="math-figure"></div>
+                <div id="math-count-keypad" class="math-keypad" aria-label="Toca cuántos hay"></div>
+                <p id="math-count-feedback" class="math-feedback" role="status"></p>
+                <div class="input-row">
+                  <button id="math-count-next" type="button" class="secondary">Otro ejercicio</button
+                  ><button id="math-count-sign" type="button" class="secondary" hidden>Contestar con señas</button>
+                  <span id="math-count-score" class="mini-badge"></span>
+                </div>
+              </article>
+              <article class="card math-panel" id="learning-compare-panel" hidden="">
+                <h2>¿Cuál es mayor?</h2>
+                <p class="help">Toca el grupo que tiene más puntos.</p>
+                <div id="math-compare-options" class="math-compare"></div>
+                <p id="math-compare-feedback" class="math-feedback" role="status"></p>
+                <div class="input-row">
+                  <button id="math-compare-next" type="button" class="secondary">Otro ejercicio</button>
+                  <span id="math-compare-score" class="mini-badge"></span>
+                </div>
+              </article>
+              <article class="card math-panel" id="learning-money-panel" hidden="">
+                <h2>¿Cuánto dinero es?</h2>
+                <p class="help">Suma las monedas y toca el total. Sirve para pagar en la tienda o el camión.</p>
+                <div id="math-money-coins" class="math-coins"></div>
+                <div id="math-money-choices" class="math-keypad math-choices" aria-label="Toca el total"></div>
+                <p id="math-money-feedback" class="math-feedback" role="status"></p>
+                <div class="input-row">
+                  <button id="math-money-next" type="button" class="secondary">Otro ejercicio</button>
+                  <span id="math-money-score" class="mini-badge"></span>
                 </div>
               </article>
             </div>
