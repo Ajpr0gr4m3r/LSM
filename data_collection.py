@@ -214,11 +214,8 @@ def collect_data() -> None:
     logo_lia = load_logo(LOGO_LIA_PATH, LOGO_HEIGHT)
     logo_cec = load_logo(LOGO_CECYT_PATH, LOGO_HEIGHT)
 
-    cap = cv2.VideoCapture(CAMERA_INDEX)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH,  FRAME_WIDTH)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_HEIGHT)
-    cap.set(cv2.CAP_PROP_FPS,          60)
-    cap.set(cv2.CAP_PROP_BUFFERSIZE,   1)
+    from utils import open_camera
+    cap = open_camera(CAMERA_INDEX, FRAME_WIDTH, FRAME_HEIGHT, 30)
 
     if not cap.isOpened():
         print(f"[ERROR] No se pudo abrir la cámara (índice {CAMERA_INDEX}).")

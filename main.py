@@ -388,11 +388,9 @@ class LSMRecognizer:
           7. Mostrar ventana y procesar teclas.
         """
         # ── Configurar cámara ─────────────────────────────────────
-        cap = cv2.VideoCapture(CAMERA_INDEX)
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH,  FRAME_WIDTH)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_HEIGHT)
-        cap.set(cv2.CAP_PROP_FPS,          60)
-        cap.set(cv2.CAP_PROP_BUFFERSIZE,   1)   # Minimizar latencia del buffer HW
+        from utils import open_camera
+        # DirectShow + MJPG en Windows; buffer de 1 cuadro para no acumular retraso.
+        cap = open_camera(CAMERA_INDEX, FRAME_WIDTH, FRAME_HEIGHT, 30)
 
         if not cap.isOpened():
             raise RuntimeError(

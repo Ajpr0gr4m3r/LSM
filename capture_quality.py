@@ -3,6 +3,31 @@ import numpy as np
 from recognition_features import regions
 
 
+# Distancia y encuadre a partir del cuerpo: MediaPipe estima muñecas y nariz aunque
+# queden fuera de la imagen, así se puede decir hacia dónde moverse.
+TOO_CLOSE = .62      # hombros más anchos que esta fracción de la imagen
+TOO_FAR = .10        # hombros más angostos que esto
+
+
+def framing_hint(pose, left, right):
+    if not np.all(pose[[11, 12], 3] >= .4):
+        return None
+    width = float(abs(pose[11, 0] - pose[12, 0]))
+    for wrist, hand in ((15, left), (16, right)):
+        x, y = pose[wrist, :2]
+        if not np.any(hand != 0) and np.any(pose[wrist, :2] != 0) and (y > 1 or x < 0 or x > 1):
+            # Puede ser reposo entre señas o que la persona está muy cerca: se dicen las dos cosas.
+            return ('Sube las manos a la altura del pecho; si al señar se salen por abajo de la imagen, aléjate un paso.'
+                    if y > 1 else 'Tus manos salen por un lado de la imagen: colócate al centro.')
+    if np.any(pose[0, :2] != 0) and pose[0, 1] < 0:
+        return 'Tu cara sale de la imagen: aléjate un poco o sube la cámara.'
+    if width > TOO_CLOSE:
+        return 'Estás muy cerca de la cámara: aléjate un paso para que quepan tus manos y tu cara.'
+    if 0 < width < TOO_FAR:
+        return 'Estás lejos de la cámara: acércate un paso.'
+    return None
+
+
 # Comprueba manos completas, tamaño de palma, límites del encuadre y visibilidad del torso.
 def landmark_quality(points):
     pose, _, left, right = regions(np.asarray(points, dtype=np.float32))
@@ -25,6 +50,10 @@ def landmark_quality(points):
     torso = bool(np.all(pose[[11,12],3] >= .4))
     if not torso:
         issues.append('Incluye los hombros en el encuadre para estabilizar la posición.')
+    hint = framing_hint(pose, left, right)
+    if hint:
+        # Sin manos, decir POR QUÉ no se ven ayuda más que «coloca una mano».
+        issues.insert(0 if not hands else len(issues), hint)
     usable = bool(complete and complete == len(hands))
     return {'usable': usable, 'hands': len(hands), 'torso': torso,
             'score': round((1.0 if usable else .2 if hands else 0) * (1 if torso else .85), 2),

@@ -787,7 +787,9 @@ async function startCamera() {
         : profile()?.model
           ? 'Realiza una seña dentro del encuadre.'
           : 'Vista previa · Esta lengua todavía no tiene modelo.';
-    notice('');
+    // Batería, ahorro de energía u OneDrive: avisar por qué esta PC puede ir lenta.
+    const slow = state?.performance_warnings || [];
+    notice(slow.length ? `Puede ir lento: ${slow.join(' ')}` : '');
     sendFrame(mark);
     await refreshCameras();
   } catch (error) {
@@ -923,6 +925,8 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
       show_hand_rig: $('show-hand-rig').checked,
       mode: mode === 'test' && $('snapshot-mode').checked ? 'preview' : mode,
       strict: localStorage.getItem('sena-confirmation') === 'strict',
+      // Un ejercicio de Matemáticas espera un número: el servidor usa el modelo de números.
+      math: typeof mathReadingActive === 'function' && mathReadingActive(),
     };
     // Celulares y equipos modestos: la mano se detecta aquí y solo viajan los puntos.
     const local = mode === 'test' && !$('snapshot-mode').checked && typeof SenaLocalTracker !== 'undefined'
@@ -1108,7 +1112,7 @@ function showPrediction(result) {
     $('result-description').textContent =
       result.rejection_reason ||
       (result.confirmed
-        ? 'Seña confirmada y añadida a tu sesión.'
+        ? (result.math ? 'Número confirmado.' : 'Seña confirmada y añadida a tu sesión.')
         : result.phase === 'held'
           ? 'Puedes hacer otra seña sin retirar la mano.'
         : 'Coincidencia provisional. Esperando estabilidad para confirmar.');
@@ -1138,7 +1142,9 @@ function showPrediction(result) {
     // En conversación continua la voz lee la frase completa al cerrarla (configurable).
     const speakEachSign = typeof transcriptSpeaksEachSign !== 'function' || transcriptSpeaksEachSign();
     if ('speechSynthesis' in window && speakEachSign && typeof handleAccessibleSpeech !== 'function') speak();
-    if (typeof transcriptAddSign === 'function') transcriptAddSign(result.confirmed, result.confirmed_confidence ?? result.confidence);
+    // Las respuestas de Matemáticas no se agregan a la conversación.
+    if (result.math) { /* solo el ejercicio */ }
+    else if (typeof transcriptAddSign === 'function') transcriptAddSign(result.confirmed, result.confirmed_confidence ?? result.confidence);
     else if (typeof publishRecognizedSign === 'function') void publishRecognizedSign(result.confirmed.text, result.confirmed_confidence ?? result.confidence);
     renderHistory();
     // Avisa a otras partes (retos de Aprendizaje) sin acoplarlas al reconocimiento.
@@ -1366,7 +1372,25 @@ async function trainModel() {
   }
 }
 const automaticSpeech = new SenaSpeechQueue(window.speechSynthesis, window.SpeechSynthesisUtterance,
-  () => notice('No se pudo reproducir la voz. Revisa el sonido y los permisos del navegador.', true));
+  error => {
+    const message = senaSpeechErrorMessage(error);
+    notice(message, true);
+    if ($('voice-test-status')) $('voice-test-status').textContent = message;
+  });
+// Configuración → Audio → «Probar voz»: comprueba el sonido sin hacer una seña.
+function testVoice() {
+  if (!window.speechSynthesis) {
+    $('voice-test-status').textContent = 'Este navegador no tiene voz. Usa Chrome o Edge actualizados.';
+    return;
+  }
+  automaticSpeech.enqueue('Hola, la voz de Seña funciona.', profile()?.locale || 'es-MX');
+  const voice = automaticSpeech.lastVoice;
+  const off = $('transcript-voice')?.value === 'off' ? ' Ojo: «Leer en voz alta» está en «No leer», así que las señas no se leerán.' : '';
+  $('voice-test-status').textContent = (voice
+    ? `Probando con la voz «${voice.name}»${voice.localService ? '' : ' (en línea: necesita internet)'}. Si no escuchas nada, sube el volumen.`
+    : 'Probando con la voz predeterminada del navegador. Si no escuchas nada, sube el volumen o instala una voz en español.') + off;
+}
+$('voice-test')?.addEventListener('click', testVoice);
 // Añade la última confirmación a la cola de voz con el idioma del perfil.
 function speak() {
   if (lastSpoken) automaticSpeech.enqueue(lastSpoken, profile().locale);

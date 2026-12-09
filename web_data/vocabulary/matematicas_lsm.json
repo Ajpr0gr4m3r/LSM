@@ -1,0 +1,464 @@
+{
+ "descripcion": "Catálogo de señas de matemáticas en LSM armado con búsquedas en internet. Indica dónde consultar cada seña antes de grabarla; NO describe cómo se hace ninguna seña. «Entrada vista» = la entrada se leyó en la fuente; en las demás, la fuente tiene la sección correspondiente (números, palabras relacionadas) y hay que confirmar la seña ahí o con personas sordas usuarias de LSM antes de grabar.",
+ "minimo": 30,
+ "fuentes": [
+  {
+   "id": "MCV",
+   "titulo": "Manos con voz. Diccionario de Lengua de Señas Mexicana (Libre Acceso / CONAPRED; publicado por SEP Educación Especial)",
+   "url": "https://educacionespecial.sep.gob.mx/storage/recursos/2023/05/xzrfl019nV-4Diccionario_lengua_ Senas.pdf",
+   "nota": "Índice: «Números y palabras relacionadas», p. 172."
+  },
+  {
+   "id": "DLSM-CDMX",
+   "titulo": "Diccionario de Lengua de Señas Mexicana de la Ciudad de México (2017)",
+   "url": "https://pdh.cdmx.gob.mx/storage/app/media/banner/Dic_LSM 2.pdf",
+   "nota": "Índice: «Números en LSM», p. 469. Entradas vistas en el texto: Efectivo (A-116, p. 271), Mes (A-142, p. 280), Sexto (A-170, p. 289), Año (S-13, p. 298), Semana (S-109, p. 330)."
+  },
+  {
+   "id": "DIELSEME",
+   "titulo": "DIELSEME. Diccionario Español–Lengua de Señas Mexicana (SEP, Dirección de Educación Especial, 2005)",
+   "url": "https://www.sign-lang.uni-hamburg.de/lrec/data/dielseme.html",
+   "nota": "Ficha del recurso; enlace original: http://campusdee.ddns.net/publicacionesdee.aspx"
+  },
+  {
+   "id": "UDG",
+   "titulo": "Glosario Universitario de Lengua de Señas Mexicana (Universidad de Guadalajara, 2022)",
+   "url": "https://ceas.udg.mx/sites/default/files/Glosario Universitario de Lengua de Señas Mexicana - UdeG_.pdf",
+   "nota": "Vocabulario de uso común y del entorno escolar."
+  },
+  {
+   "id": "RELIME-2017",
+   "titulo": "Barojas y Garnica (2017). Comprensión de nociones del sistema métrico decimal mediada por la LSM en el aula de sordos. Relime 20(3)",
+   "url": "https://www.scielo.org.mx/pdf/relime/v20n3/2007-6819-relime-20-03-317.pdf",
+   "nota": "Señas para nueve nociones: siete de matemáticas y dos de instrumentos de medición."
+  },
+  {
+   "id": "ALME-2013",
+   "titulo": "Garnica (2013). LSM en la adquisición de cantidad de magnitud: masa y longitud. ALME",
+   "url": "https://funes.uniandes.edu.co/wp-content/uploads/tainacan-items/32454/1210224/GarnicaLsmALME2013.pdf",
+   "nota": "Señas propuestas para masa y longitud."
+  },
+  {
+   "id": "RIDE-2019",
+   "titulo": "Aprovechamiento escolar en aritmética: objeto de aprendizaje en LSM para sordos. RIDE 10(19)",
+   "url": "https://www.scielo.org.mx/pdf/ride/v10n19/2007-7467-ride-10-19-e038.pdf",
+   "nota": "Videos en LSM de adición, sustracción, multiplicación y división; usa la sección de números de Serafín (2015), pp. 224-237."
+  },
+  {
+   "id": "MENDELEY",
+   "titulo": "Rodríguez, Oubram, Ali y Lakouari. Puntos de manos de números en LSM (Mendeley Data hmsc33hmkz, CC BY-NC 3.0)",
+   "url": "https://data.mendeley.com/datasets/hmsc33hmkz/1",
+   "nota": "Origen de las 40 tomas por número del dataset de Seña (solo manos, sin cuerpo ni cara)."
+  },
+  {
+   "id": "ELECTRONICS-2025",
+   "titulo": "Rodríguez, Oubram, Ali y Lakouari (2025). Artículo del dataset de números y alfabeto LSM. Electronics 14(7):1423",
+   "url": "https://www.mdpi.com/2079-9292/14/7/1423",
+   "nota": "Números grabados por 11 personas usuarias de LSM; 1–8 son señas estáticas de una mano (la otra en reposo a la altura de la cintura) y 9–10 llevan movimiento. Tablas A1 y A2: correspondencia de etiquetas."
+  },
+  {
+   "id": "IPN-RCS-2021",
+   "titulo": "Desarrollo de una base de datos para el reconocimiento de la LSM. Research in Computing Science 150(6), 2021",
+   "url": "https://www.rcs.cic.ipn.mx/2021_150_6/Desarrollo de una base de datos para el reconocimiento de la lengua de senas mexicana.pdf",
+   "nota": "Números del 0 al 9, 300 repeticiones por clase (Kinect)."
+  },
+  {
+   "id": "UNAM-SUCESORA",
+   "titulo": "Efectos de la LSM en el conocimiento del infinito y la función sucesora (tesis, UNAM)",
+   "url": "https://ru.dgb.unam.mx/bitstream/20.500.14330/TES01000853356/3/0853356.pdf",
+   "nota": "En la mayoría de las señas de números se alza un dedo más para indicar el sucesor."
+  },
+  {
+   "id": "UAN-TECNICISMOS",
+   "titulo": "Creación de señas por un docente sordo para conceptos matemáticos sin equivalente en LSM (Papeles, UAN)",
+   "url": "https://revistas.uan.edu.co/index.php/papeles/article/download/2175/1787/9824",
+   "nota": "Reporta que no existen señas específicas para álgebra elemental: esas señas no se inventan aquí."
+  },
+  {
+   "id": "SEJ-FICHAS",
+   "titulo": "Fichas de Matemáticas con adecuaciones (Secretaría de Educación Jalisco)",
+   "url": "https://portalsej.jalisco.gob.mx/wp-content/uploads/2020/03/FICHAS-Matem%C3%A1ticas.pdf",
+   "nota": "Conteo en LSM y uso de signos matemáticos con niños sordos."
+  }
+ ],
+ "señas": [
+  {
+   "glosa": "Cero",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "IPN-RCS-2021"
+   ]
+  },
+  {
+   "glosa": "Uno",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Dos",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Tres",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Cuatro",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Cinco",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Seis",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Siete",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Ocho",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ]
+  },
+  {
+   "glosa": "Nueve",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ],
+   "nota": "Lleva movimiento según ELECTRONICS-2025: el modelo de posturas fijas no la lee."
+  },
+  {
+   "glosa": "Diez",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "MENDELEY",
+    "ELECTRONICS-2025"
+   ],
+   "nota": "Lleva movimiento según ELECTRONICS-2025: el modelo de posturas fijas no la lee."
+  },
+  {
+   "glosa": "Veinte",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Cien",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Mil",
+   "categoria": "número",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Sexto",
+   "categoria": "ordinal",
+   "fuentes": [
+    "DLSM-CDMX"
+   ],
+   "nota": "Entrada vista: A-170, p. 289."
+  },
+  {
+   "glosa": "Primero",
+   "categoria": "ordinal",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Más",
+   "categoria": "operación",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "RIDE-2019",
+    "SEJ-FICHAS"
+   ],
+   "nota": "Suma / agregar."
+  },
+  {
+   "glosa": "Menos",
+   "categoria": "operación",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "RIDE-2019",
+    "SEJ-FICHAS"
+   ],
+   "nota": "Resta / quitar."
+  },
+  {
+   "glosa": "Multiplicar",
+   "categoria": "operación",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "RIDE-2019"
+   ]
+  },
+  {
+   "glosa": "Dividir",
+   "categoria": "operación",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "RIDE-2019"
+   ]
+  },
+  {
+   "glosa": "Igual",
+   "categoria": "operación",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "SEJ-FICHAS"
+   ]
+  },
+  {
+   "glosa": "Mayor",
+   "categoria": "relación",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Menor",
+   "categoria": "relación",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Mitad",
+   "categoria": "cantidad",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Número",
+   "categoria": "cantidad",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Contar",
+   "categoria": "cantidad",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME",
+    "SEJ-FICHAS"
+   ]
+  },
+  {
+   "glosa": "Cuánto",
+   "categoria": "cantidad",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Todos",
+   "categoria": "cantidad",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Algunos",
+   "categoria": "cantidad",
+   "fuentes": [
+    "DLSM-CDMX"
+   ],
+   "nota": "Adjetivo indefinido de cantidad (S-11, p. 297)."
+  },
+  {
+   "glosa": "Dinero",
+   "categoria": "dinero",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Efectivo",
+   "categoria": "dinero",
+   "fuentes": [
+    "DLSM-CDMX"
+   ],
+   "nota": "Entrada vista: A-116, p. 271."
+  },
+  {
+   "glosa": "Precio",
+   "categoria": "dinero",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Peso (moneda)",
+   "categoria": "dinero",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Hora",
+   "categoria": "tiempo",
+   "fuentes": [
+    "MCV",
+    "DLSM-CDMX",
+    "DIELSEME"
+   ]
+  },
+  {
+   "glosa": "Semana",
+   "categoria": "tiempo",
+   "fuentes": [
+    "DLSM-CDMX"
+   ],
+   "nota": "Entrada vista: S-109, p. 330."
+  },
+  {
+   "glosa": "Mes",
+   "categoria": "tiempo",
+   "fuentes": [
+    "DLSM-CDMX"
+   ],
+   "nota": "Entrada vista: A-142, p. 280."
+  },
+  {
+   "glosa": "Año",
+   "categoria": "tiempo",
+   "fuentes": [
+    "DLSM-CDMX"
+   ],
+   "nota": "Entrada vista: S-13, p. 298."
+  },
+  {
+   "glosa": "Metro",
+   "categoria": "medida",
+   "fuentes": [
+    "RELIME-2017",
+    "ALME-2013"
+   ],
+   "nota": "Longitud (sistema métrico decimal)."
+  },
+  {
+   "glosa": "Kilo",
+   "categoria": "medida",
+   "fuentes": [
+    "RELIME-2017",
+    "ALME-2013"
+   ],
+   "nota": "Masa / peso."
+  }
+ ]
+}

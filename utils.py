@@ -31,6 +31,35 @@ mp_drawing_styles = mp.solutions.drawing_styles
 # ══════════════════════════════════════════════════════════════════════════════
 
 # Procesa un frame BGR con MediaPipe Holistic con mínima copia de memoria.
+def open_camera(index: int, width: int, height: int, fps: int = 30):
+    """Abre la cámara para las apps de escritorio (main.py, data_collection.py).
+
+    En Windows el backend por defecto (Media Foundation) puede tardar varios
+    segundos en abrir y entregar pocos cuadros; DirectShow con MJPG abre rápido
+    y respeta la resolución. Se prueba DirectShow, luego Media Foundation y al
+    final el backend por defecto. En macOS y Linux se usa el de siempre.
+    La aplicación web no usa esta función: la cámara la abre el navegador.
+    """
+    import sys
+    backends = [cv2.CAP_DSHOW, cv2.CAP_MSMF, cv2.CAP_ANY] if sys.platform == 'win32' else [cv2.CAP_ANY]
+    for backend in backends:
+        cap = cv2.VideoCapture(index, backend)
+        if not cap.isOpened():
+            cap.release()
+            continue
+        if backend == getattr(cv2, 'CAP_DSHOW', -1):
+            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+        cap.set(cv2.CAP_PROP_FPS, fps)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)   # siempre el cuadro más reciente, sin cola
+        ok, _ = cap.read()
+        if ok:
+            return cap
+        cap.release()
+    return cv2.VideoCapture(index)
+
+
 def mediapipe_detection(image: np.ndarray, model) -> tuple[np.ndarray, object]:
     """
     Procesa un frame BGR con MediaPipe Holistic con mínima copia de memoria.

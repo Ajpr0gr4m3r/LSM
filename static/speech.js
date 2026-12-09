@@ -4,16 +4,22 @@
 // Gestiona la voz con una cola breve y sin cortar el mensaje que ya está sonando.
 class SenaSpeechQueue {
   // Conserva el sintetizador y prepara la consulta de voces instaladas.
-  constructor(synthesis, Utterance, onError = () => {}) {
+  // startTimeout: si la voz no empieza en ese tiempo, se da por fallida (Chrome a veces
+  // se queda «hablando» sin sonido y nunca avisa: sin esto la cola se bloqueaba para siempre).
+  constructor(synthesis, Utterance, onError = () => {}, {startTimeout = 2500, baseDuration = 4000, perCharacter = 150} = {}) {
     this.synthesis = synthesis;
     this.Utterance = Utterance;
     this.onError = onError;
+    Object.assign(this, {startTimeout, baseDuration, perCharacter});
     this.pending = [];
     this.current = null;
     this.waiting = false;
+    this.remoteFailed = false;   // una voz en línea falló (p. ej. sin internet): usar solo voces instaladas
+    this.lastVoice = null;
     // Some browsers load installed voices asynchronously. Query them early,
     // then again at playback time rather than caching an empty first result.
-    synthesis?.getVoices();
+    synthesis?.getVoices?.();
+    synthesis?.addEventListener?.('voiceschanged', () => synthesis.getVoices());
   }
 
   // Añade un texto no repetido y limita la cola para no acumular retraso de anuncios.
@@ -27,32 +33,62 @@ class SenaSpeechQueue {
     this.playNext();
   }
 
-  // Selecciona voz e idioma y reproduce el siguiente mensaje al terminar el anterior.
-  playNext() {
-    if (this.current || this.waiting || !this.pending.length) return;
-    const {text, locale} = this.pending.shift();
-    const utterance = new this.Utterance(text);
+  // Voz instalada del idioma pedido; luego cualquiera del idioma; si una voz en línea
+  // ya falló, solo voces instaladas (sin voz explícita el navegador usa la predeterminada).
+  chooseVoice(locale) {
     const normalize = lang => String(lang || '').replaceAll('_', '-').toLowerCase();
     const desired = normalize(locale);
     const base = desired.split('-')[0];
-    const voices = this.synthesis.getVoices();
-    const voice = voices.find(v => v.localService && normalize(v.lang) === desired)
+    const voices = (this.synthesis.getVoices?.() || []).filter(v => !this.remoteFailed || v.localService);
+    return voices.find(v => v.localService && normalize(v.lang) === desired)
       || voices.find(v => v.localService && normalize(v.lang).split('-')[0] === base)
       || voices.find(v => normalize(v.lang) === desired)
-      || voices.find(v => normalize(v.lang).split('-')[0] === base);
+      || voices.find(v => normalize(v.lang).split('-')[0] === base)
+      || null;
+  }
+
+  // Selecciona voz e idioma y reproduce el siguiente mensaje al terminar el anterior.
+  playNext() {
+    if (this.current || this.waiting || !this.pending.length) return;
+    const item = this.pending.shift();
+    const {text, locale} = item;
+    const utterance = new this.Utterance(text);
+    const voice = this.chooseVoice(locale);
     utterance.lang = locale;
     utterance.rate = 1;
     utterance.pitch = 1;
+    utterance.volume = 1;
     if (voice) utterance.voice = voice;
+    this.lastVoice = voice;
     this.current = utterance;
+    let started = false, startTimer = null, endTimer = null;
+    const clear = () => {
+      if (typeof clearTimeout === 'function') { clearTimeout(startTimer); clearTimeout(endTimer); }
+    };
     const finish = error => {
       if (this.current !== utterance) return;
+      clear();
       this.current = null;
       this.waiting = true;
-      if (error && !['canceled', 'interrupted'].includes(error)) this.onError(error);
+      if (error && !['canceled', 'interrupted'].includes(error)) {
+        if (voice && !voice.localService && !item.retried) {
+          // La voz en línea no respondió: se repite una vez con una voz instalada.
+          this.remoteFailed = true;
+          this.pending.unshift({...item, retried: true});
+        } else {
+          this.onError(error);
+        }
+      }
       // Starting synchronously inside onend can stall speech in WebKit.
       setTimeout(() => { this.waiting = false; this.playNext(); }, 60);
     };
+    // Si se dio por fallida, primero se libera la cola y después se cancela el motor.
+    const abandon = reason => {
+      if (this.current !== utterance) return;
+      finish(reason);
+      try { this.synthesis.cancel?.(); } catch (_) { /* el motor ya no responde */ }
+    };
+    utterance.onstart = () => { started = true; };
     utterance.onend = () => finish();
     utterance.onerror = event => finish(event.error || 'unknown');
     try {
@@ -60,8 +96,22 @@ class SenaSpeechQueue {
       this.synthesis.speak(utterance);
     } catch (error) {
       finish(error.message || 'unknown');
+      return;
     }
+    startTimer = setTimeout(() => {
+      if (!started && !this.synthesis.speaking) abandon('no-start');
+    }, this.startTimeout);
+    endTimer = setTimeout(() => abandon('timeout'), this.baseDuration + this.perCharacter * text.length);
   }
+}
+
+// Mensaje claro para cada falla de la voz del navegador.
+function senaSpeechErrorMessage(error) {
+  if (error === 'not-allowed') return 'El navegador bloqueó la voz. Toca cualquier botón de la página y vuelve a intentar.';
+  if (error === 'network') return 'La voz en línea necesita internet. Instala una voz en español en tu computadora para usarla sin conexión.';
+  if (error === 'no-start' || error === 'timeout' || error === 'synthesis-failed' || error === 'audio-hardware')
+    return 'La voz no respondió. Revisa el volumen y la salida de audio; en Windows, instala una voz en español (Configuración → Hora e idioma → Voz). Usa «Probar voz» en Configuración → Audio.';
+  return 'No se pudo reproducir la voz. Revisa el sonido y los permisos del navegador.';
 }
 
 // A probability is not a confirmed sign. This gate only controls provisional
@@ -89,7 +139,10 @@ class SenaCandidateSpeech {
     const sign = result.confirmed || (provisional && result.candidate);
     const confidence = Number(result.confirmed_confidence ?? result.confidence);
     const blocked = ['hand', 'rival', 'temporal', 'capture_quality'].includes(result.rejection_code);
-    if (!sign?.id || !Number.isFinite(confidence) || confidence < this.threshold || confidence > 1 || (blocked && !result.confirmed)) {
+    // Una seña confirmada ya pasó los umbrales calibrados del modelo: se lee siempre.
+    // El umbral de aquí solo aplica a la lectura provisional (antes de confirmar).
+    const weak = !result.confirmed && (!Number.isFinite(confidence) || confidence < this.threshold || confidence > 1);
+    if (!sign?.id || weak || (blocked && !result.confirmed)) {
       this.id = null; this.count = 0;
       return null;
     }

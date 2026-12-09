@@ -108,3 +108,23 @@ class HttpResponsivenessTests(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+
+class PerformanceWarningTests(unittest.TestCase):
+    def test_power_saving_battery_and_onedrive_are_reported(self):
+        from platform_runtime import performance_warnings
+        saver_mode = '961cc777-2547-4f9d-8174-7d86181b8a7a'
+        warnings = performance_warnings(r'C:\Users\centr\OneDrive\Documents\LSM', 'win32', (True, True, saver_mode))
+        text = ' '.join(warnings)
+        for expected in ('OneDrive', 'ahorro de batería', 'cargador', 'Mejor eficiencia'):
+            self.assertIn(expected, text)
+
+    def test_plugged_in_windows_and_mac_have_no_warnings(self):
+        from platform_runtime import performance_warnings
+        self.assertEqual(performance_warnings(r'C:\LSM', 'win32', (False, False, None)), [])
+        self.assertEqual(performance_warnings('/Users/equipo/LSM', 'darwin'), [])
+
+    def test_unreadable_power_status_never_breaks_startup(self):
+        from platform_runtime import performance_warnings
+        with patch('platform_runtime._windows_power_status', side_effect=OSError('sin powrprof')):
+            self.assertEqual(performance_warnings(r'C:\LSM', 'win32'), [])
