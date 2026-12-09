@@ -8,7 +8,7 @@
 
 const SENA_LESSONS = [
   {
-    id: 'saludar', icon: '👋', title: 'Saludar y presentarme',
+    id: 'saludar', title: 'Saludar y presentarme',
     goal: 'Saluda, di tu nombre y pregunta el de la otra persona.',
     phrases: [
       { text: 'Hola, buenos días.', signs: ['Hola', 'Buenos días'] },
@@ -24,7 +24,7 @@ const SENA_LESSONS = [
     ],
   },
   {
-    id: 'escuela', icon: '🏫', title: 'En la escuela',
+    id: 'escuela', title: 'En la escuela',
     goal: 'Pide ayuda al maestro y habla con tus compañeros.',
     phrases: [
       { text: 'Hoy voy a la escuela.', signs: ['Hoy', 'Ir', 'Escuela'] },
@@ -36,7 +36,7 @@ const SENA_LESSONS = [
     ],
   },
   {
-    id: 'ubicacion', icon: '🗺️', title: 'Llegar a un lugar',
+    id: 'ubicacion', title: 'Llegar a un lugar',
     goal: 'Pregunta cómo llegar y di a dónde quieres ir.',
     phrases: [
       { text: '¿Dónde está mi casa?', signs: ['Casa', 'Dónde'] },
@@ -47,7 +47,7 @@ const SENA_LESSONS = [
     ],
   },
   {
-    id: 'hospital', icon: '🏥', title: 'En el hospital',
+    id: 'hospital', title: 'En el hospital',
     goal: 'Explica cómo te sientes y pide que te escriban.',
     phrases: [
       { text: 'Me duele aquí.', signs: ['Dolor'] },
@@ -59,7 +59,7 @@ const SENA_LESSONS = [
     ],
   },
   {
-    id: 'ayuda', icon: '🆘', title: 'Pedir ayuda',
+    id: 'ayuda', title: 'Pedir ayuda',
     goal: 'Pide ayuda rápido en una emergencia.',
     phrases: [
       { text: '¡Ayuda!', signs: ['Ayuda'] },
@@ -70,7 +70,7 @@ const SENA_LESSONS = [
     ],
   },
   {
-    id: 'comer', icon: '🍎', title: 'Comer y comprar',
+    id: 'comer', title: 'Comer y comprar',
     goal: 'Pide comida y pregunta precios.',
     phrases: [
       { text: 'Tengo hambre.', signs: ['Tener', 'Hambre'] },
@@ -136,4 +136,60 @@ class SenaPracticeRun {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { SENA_LESSONS, SenaLessonBook, SenaPracticeRun };
+// ── Matemáticas para alumnos sordos ─────────────────────────────────────────
+// Todo se resuelve con la vista: puntos en marcos de diez, monedas dibujadas y
+// botones grandes. No depende del sonido. Si el modelo activo reconoce el
+// número, también se puede contestar con la seña.
+const SENA_NUMBER_WORDS = ['Cero', 'Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez'];
+
+class SenaMathGames {
+  constructor(random = Math.random) {
+    this.random = random;
+    this.scores = {};
+  }
+  int(low, high) { return low + Math.floor(this.random() * (high - low + 1)); }
+  // Cuatro opciones distintas cercanas a la respuesta, en orden ascendente.
+  choices(answer, low, high, count = 4) {
+    const options = new Set([answer]);
+    for (let spread = 1; options.size < count && spread <= high - low; spread++)
+      for (const value of [answer - spread, answer + spread])
+        if (value >= low && value <= high && options.size < count && this.random() < .8) options.add(value);
+    for (let value = low; options.size < count && value <= high; value++) options.add(value);
+    return [...options].sort((a, b) => a - b);
+  }
+  count(max = 10) {
+    const n = this.int(1, max);
+    return { kind: 'count', n, answer: n };
+  }
+  compare(max = 10) {
+    const left = this.int(1, max);
+    let right = this.int(1, max - 1);
+    if (right >= left) right += 1;
+    return { kind: 'compare', left, right, answer: left > right ? 'left' : 'right' };
+  }
+  // Monedas mexicanas de 1, 2, 5 y 10 pesos; el total no pasa de 20.
+  money() {
+    const coins = [];
+    const pieces = this.int(2, 4);
+    while (coins.length < pieces) {
+      const value = [1, 2, 5, 10][this.int(0, 3)];
+      if (coins.reduce((sum, c) => sum + c, 0) + value <= 20) coins.push(value);
+      else if (coins.length >= 2) break;
+    }
+    coins.sort((a, b) => b - a);
+    const answer = coins.reduce((sum, c) => sum + c, 0);
+    return { kind: 'money', coins, answer, choices: this.choices(answer, 1, 20) };
+  }
+  // Solo el primer intento cuenta como acierto; se puede reintentar sin límite.
+  record(kind, question, correct) {
+    const score = this.scores[kind] || (this.scores[kind] = { correct: 0, total: 0 });
+    if (!question.answered) {
+      score.total += 1;
+      score.correct += Number(correct);
+      question.answered = true;
+    }
+    return score;
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = { SENA_LESSONS, SenaLessonBook, SenaPracticeRun, SenaMathGames, SENA_NUMBER_WORDS };

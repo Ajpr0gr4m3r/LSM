@@ -46,6 +46,14 @@ function learningNext() {
   $("learning-answer").value = "";
   $("learning-feedback").textContent = "";
   delete $("learning-feedback").dataset.state;
+  if (typeof mathFrames === "function") {
+    $("learning-figure").replaceChildren(q.operation === "add" ? mathSum(q.a, q.b) : mathFrames(q.a, q.b));
+    mathKeypad($("learning-keypad"), 0, 10, (value) => {
+      $("learning-answer").value = value;
+      $("learning-answer-form").requestSubmit();
+    });
+    mathSignButton($("learning-sign-answer"), q.answer, `${q.a} ${q.operation === "add" ? "+" : "−"} ${q.b}`, "learning-practice-panel");
+  }
 }
 function learningOpen() {
   if (!mathPractice.question) learningNext();
@@ -81,11 +89,14 @@ if (typeof document !== "undefined") {
     button.append(numeral, label);
     button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => {
-      automaticSpeech.enqueue(word, "es-MX");
       for (const tile of $("learning-numbers").children)
         tile.setAttribute("aria-pressed", String(tile === button));
+      // Para alumnos sordos: cantidad con puntos, sin depender del sonido.
+      $("learning-number-show").hidden = false;
+      $("learning-number-digit").textContent = index + 1;
+      $("learning-number-figure").replaceChildren(mathFrames(index + 1));
       $("learning-number-status").textContent =
-        `${index + 1} · ${word}. Abre la lección para ver su seña.`;
+        `${index + 1} · ${word}. Mira el video para ver su seña en LSM.`;
     });
     $("learning-numbers").append(button);
   }
@@ -117,6 +128,7 @@ if (typeof document !== "undefined") {
       : result.correct
         ? "correct"
         : "error";
+    if (result.valid) mathMark($("learning-keypad"), Number($("learning-answer").value), result.correct);
     $("learning-score").textContent =
       `${mathPractice.correct} ${mathPractice.correct === 1 ? "acierto" : "aciertos"} en el primer intento de ${mathPractice.total} ${mathPractice.total === 1 ? "ejercicio" : "ejercicios"}`;
   });
@@ -157,15 +169,22 @@ function renderLessonTiles() {
     total += earned;
     const tile = lessonNode('button', undefined, 'lesson-tile');
     tile.type = 'button'; tile.setAttribute('role', 'listitem');
-    tile.append(lessonNode('span', lesson.icon, 'lesson-icon'), lessonNode('strong', lesson.title),
-      lessonNode('span', `${'⭐'.repeat(earned) || '☆'} · ${ready} de ${lesson.phrases.length} frases para practicar`, 'help'));
+    const bar = lessonNode('span', undefined, 'lesson-progress');
+    const fill = lessonNode('span'); fill.style.setProperty('--done', `${Math.round(earned / lesson.phrases.length * 100)}%`);
+    bar.append(fill);
+    tile.append(lessonNode('strong', lesson.title), lessonNode('span', lesson.goal, 'help'), bar,
+      lessonNode('span', `${earned} de ${lesson.phrases.length} logradas · ${ready} para practicar`, 'lesson-count'));
     tile.addEventListener('click', () => openLesson(lesson.id));
     host.append(tile);
   }
-  $('lessons-stars').textContent = total ? `Llevas ${total} ${total === 1 ? 'estrella' : 'estrellas'}. ¡Sigue así!` : '';
+  $('lessons-stars').textContent = total ? `Llevas ${total} ${total === 1 ? 'frase lograda' : 'frases logradas'}. ¡Sigue así!` : '';
   const missing = lessonBook.missing(labels);
-  $('lessons-missing').replaceChildren(...(missing.length
-    ? missing.map(item => lessonNode('li', `${item.text}${item.uses > 1 ? ` (${item.uses} frases)` : ''}`, 'chip'))
+  // Números para contestar con señas en Matemáticas.
+  const known = lessonBook.known(labels);
+  const numbers = SENA_NUMBER_WORDS.slice(1).filter(word => !known.has(SenaLessonBook.key(word)));
+  const chips = missing.map(item => lessonNode('li', `${item.text}${item.uses > 1 ? ` (${item.uses} frases)` : ''}`, 'chip'));
+  if (numbers.length) chips.push(lessonNode('li', numbers.length === 10 ? 'Números Uno a Diez (Matemáticas)' : `${numbers.join(', ')} (Matemáticas)`, 'chip'));
+  $('lessons-missing').replaceChildren(...(chips.length ? chips
     : [lessonNode('li', 'Todas las señas de las lecciones ya están en el modelo.', 'help')]));
 }
 function openLesson(id) {
@@ -173,13 +192,14 @@ function openLesson(id) {
   if (!lesson) return;
   lessonOpenId = id;
   const labels = lessonLabels(), stars = lessonStars();
-  $('lesson-title').textContent = `${lesson.icon} ${lesson.title}`;
+  $('lesson-title').textContent = lesson.title;
   $('lesson-goal').textContent = lesson.goal;
   const list = $('lesson-phrases');
   list.replaceChildren();
   lesson.phrases.forEach((phrase, index) => {
     const item = lessonNode('li', undefined, 'lesson-phrase');
-    const head = lessonNode('p', `${stars[`${id}:${index}`] ? '⭐ ' : ''}${phrase.text}`, 'lesson-phrase-text');
+    const head = lessonNode('p', phrase.text, 'lesson-phrase-text');
+    if (stars[`${id}:${index}`]) { head.append(lessonNode('span', 'Lograda', 'lesson-done')); item.classList.add('is-done'); }
     const signs = lessonNode('div', undefined, 'chips');
     for (const step of lessonBook.plan(phrase, labels))
       signs.append(lessonNode('span', step.label ? step.text : `${step.text} · por grabar`, step.label ? 'chip' : 'chip chip-muted'));
@@ -217,14 +237,16 @@ function renderPractice() {
   if (!practiceRun) { banner.hidden = true; return; }
   banner.hidden = false;
   const lesson = lessonBook.lessons.find(item => item.id === practiceRun.lessonId);
-  const phrase = lesson.phrases[practiceRun.phraseIndex];
+  const phraseText = practiceRun.title || lesson.phrases[practiceRun.phraseIndex].text;
+  $('practice-back').textContent = practiceRun.math ? 'Volver a Matemáticas' : 'Volver a la lección';
   if (practiceRun.done) {
-    $('practice-text').textContent = `¡Lo lograste! ⭐ «${phrase.text}»`;
-    $('practice-progress').textContent = 'Ganaste una estrella. Vuelve a la lección para seguir con otra frase.';
+    $('practice-text').textContent = `¡Lo lograste! «${phraseText}»`;
+    $('practice-progress').textContent = practiceRun.math ? 'Respuesta correcta. Vuelve a Matemáticas para otro ejercicio.'
+      : 'Frase lograda. Vuelve a la lección para seguir con otra frase.';
     return;
   }
   $('practice-text').textContent = `Haz la seña: «${practiceRun.current.text}»`;
-  $('practice-progress').textContent = `Frase: ${phrase.text} · seña ${practiceRun.position + 1} de ${practiceRun.steps.length}. Activa la cámara si está apagada.`;
+  $('practice-progress').textContent = `${practiceRun.math ? 'Ejercicio' : 'Frase'}: ${phraseText} · seña ${practiceRun.position + 1} de ${practiceRun.steps.length}. Activa la cámara si está apagada.`;
 }
 function startPractice(lessonId, phraseIndex) {
   const lesson = lessonBook.lessons.find(item => item.id === lessonId);
@@ -242,16 +264,19 @@ if (typeof document !== 'undefined' && lessonBook) {
   $('show-phrase-close').addEventListener('click', () => $('show-phrase-dialog').close());
   $('show-phrase-speak').addEventListener('click', () => automaticSpeech.enqueue($('show-phrase-text').textContent, 'es-MX'));
   $('practice-back').addEventListener('click', () => {
-    const lessonId = practiceRun?.lessonId;
+    const run = practiceRun;
     practiceRun = null; renderPractice();
-    navigateStudio('learning').then(() => { if (lessonId) openLesson(lessonId); });
+    navigateStudio('learning').then(() => {
+      if (run?.math) mathAfterSign(run);
+      else if (run?.lessonId) openLesson(run.lessonId);
+    });
   });
   $('practice-cancel').addEventListener('click', () => { practiceRun = null; renderPractice(); });
   document.addEventListener('sena:confirmed', event => {
     if (!practiceRun || practiceRun.done) return;
     const outcome = practiceRun.confirm(event.detail);
     if (outcome === 'done') {
-      saveLessonStar(practiceRun.lessonId, practiceRun.phraseIndex);
+      if (!practiceRun.math) saveLessonStar(practiceRun.lessonId, practiceRun.phraseIndex);
       automaticSpeech.enqueue('¡Muy bien!', 'es-MX');
     }
     if (outcome) renderPractice();
@@ -260,5 +285,141 @@ if (typeof document !== 'undefined' && lessonBook) {
     if (event.detail.view === 'learning') { if (lessonOpenId) openLesson(lessonOpenId); else renderLessonTiles(); }
     if (event.detail.view !== 'translator' && practiceRun?.done) { practiceRun = null; }
     renderPractice();
+  });
+}
+
+// ── Matemáticas visuales para alumnos sordos ────────────────────────────────
+const mathGames = typeof SenaMathGames !== 'undefined' ? new SenaMathGames() : null;
+const mathCurrent = {};
+// Marcos de diez: la forma más clara de ver una cantidad sin contar de uno en uno.
+// «crossed» tacha los últimos puntos (restas).
+function mathFrames(n, crossed = 0, tone = '') {
+  const wrap = lessonNode('div', undefined, 'ten-frames');
+  wrap.setAttribute('role', 'img');
+  wrap.setAttribute('aria-label', crossed ? `${n} puntos, ${crossed} tachados` : `${n} puntos`);
+  const frames = Math.max(1, Math.ceil(n / 10));
+  for (let f = 0; f < frames; f++) {
+    const frame = lessonNode('div', undefined, `ten-frame${tone ? ` ${tone}` : ''}`);
+    for (let i = 0; i < 10; i++) {
+      const index = f * 10 + i;
+      const cell = lessonNode('span', undefined, 'ten-cell');
+      if (index < n) cell.classList.add('is-dot');
+      if (index < n && index >= n - crossed) cell.classList.add('is-crossed');
+      frame.append(cell);
+    }
+    wrap.append(frame);
+  }
+  return wrap;
+}
+function mathSum(a, b) {
+  const row = lessonNode('div', undefined, 'math-sum');
+  row.append(mathFrames(a), lessonNode('span', '+', 'math-sign'), mathFrames(b, 0, 'is-second'));
+  return row;
+}
+function mathKeypad(host, low, high, onPick, values = null) {
+  host.replaceChildren();
+  for (const value of values || Array.from({ length: high - low + 1 }, (_, i) => low + i)) {
+    const button = lessonNode('button', String(value), 'math-key');
+    button.type = 'button';
+    button.dataset.value = value;
+    button.addEventListener('click', () => onPick(value));
+    host.append(button);
+  }
+}
+function mathMark(host, value, correct) {
+  for (const key of host.children) {
+    if (Number(key.dataset.value) !== value) continue;
+    key.classList.toggle('is-correct', correct);
+    key.classList.toggle('is-wrong', !correct);
+  }
+}
+function mathFeedback(id, correct, score, text) {
+  const node = $(id);
+  node.dataset.state = correct ? 'correct' : 'error';
+  node.textContent = text || (correct ? '¡Correcto!' : 'Casi. Cuenta otra vez y vuelve a intentarlo.');
+  $(id.replace('feedback', 'score')).textContent = `${score.correct} de ${score.total} al primer intento`;
+}
+// Contestar con señas: solo si el modelo activo reconoce ese número (Uno–Diez).
+function mathSignButton(button, answer, title, panel) {
+  const word = SENA_NUMBER_WORDS[answer];
+  const label = answer >= 1 && answer <= 10 && lessonBook ? lessonBook.known(lessonLabels()).get(SenaLessonBook.key(word)) : null;
+  button.hidden = !label;
+  button.onclick = !label ? null : () => {
+    practiceRun = new SenaPracticeRun('matematicas', 0, [{ text: word, label }]);
+    Object.assign(practiceRun, { math: true, title: `${title} = ${answer}`, panel });
+    renderPractice();
+    navigateStudio('translator').then(() => {
+      if (typeof translatorDirection === 'function' && $('translator-sign-pane').hidden) return translatorDirection(false);
+    });
+  };
+}
+function mathAfterSign(run) {
+  const tab = document.querySelector(`[data-learning-panel="${run.panel}"]`);
+  if (tab) tab.click();
+  if (run.done && run.panel === 'learning-count-panel') {
+    const q = mathCurrent.count;
+    mathFeedback('math-count-feedback', true, mathGames.record('count', q, true), '¡Correcto! Lo contestaste con señas.');
+  }
+  $(run.panel)?.scrollIntoView?.({ block: 'start' });
+}
+function mathCount() {
+  const q = mathCurrent.count = mathGames.count(10);
+  $('math-count-figure').replaceChildren(mathFrames(q.n));
+  $('math-count-feedback').textContent = '';
+  mathKeypad($('math-count-keypad'), 1, 10, value => {
+    const correct = value === q.answer;
+    mathMark($('math-count-keypad'), value, correct);
+    mathFeedback('math-count-feedback', correct, mathGames.record('count', q, correct));
+  });
+  mathSignButton($('math-count-sign'), q.answer, '¿Cuántos puntos hay?', 'learning-count-panel');
+}
+function mathCompare() {
+  const q = mathCurrent.compare = mathGames.compare(10);
+  const host = $('math-compare-options');
+  host.replaceChildren();
+  for (const side of ['left', 'right']) {
+    const button = lessonNode('button', undefined, 'math-compare-option');
+    button.type = 'button';
+    button.append(mathFrames(q[side]));
+    button.addEventListener('click', () => {
+      const correct = side === q.answer;
+      button.classList.toggle('is-correct', correct);
+      button.classList.toggle('is-wrong', !correct);
+      mathFeedback('math-compare-feedback', correct, mathGames.record('compare', q, correct),
+        correct ? `¡Correcto! ${q[q.answer]} es mayor que ${q[side === 'left' ? 'right' : 'left']}.` : 'Ese grupo tiene menos. Compara otra vez.');
+    });
+    host.append(button);
+  }
+  $('math-compare-feedback').textContent = '';
+}
+function mathMoney() {
+  const q = mathCurrent.money = mathGames.money();
+  const host = $('math-money-coins');
+  host.replaceChildren();
+  for (const value of q.coins) {
+    const coin = lessonNode('span', `$${value}`, `coin coin-${value}`);
+    coin.setAttribute('aria-label', `moneda de ${value} ${value === 1 ? 'peso' : 'pesos'}`);
+    host.append(coin);
+  }
+  $('math-money-feedback').textContent = '';
+  mathKeypad($('math-money-choices'), 0, 0, value => {
+    const correct = value === q.answer;
+    mathMark($('math-money-choices'), value, correct);
+    mathFeedback('math-money-feedback', correct, mathGames.record('money', q, correct),
+      correct ? `¡Correcto! Son ${q.answer} pesos.` : 'Casi. Suma moneda por moneda.');
+  }, q.choices);
+  for (const key of $('math-money-choices').children) key.textContent = `$${key.dataset.value}`;
+}
+if (typeof document !== 'undefined' && mathGames) {
+  $('math-count-next').addEventListener('click', mathCount);
+  $('math-compare-next').addEventListener('click', mathCompare);
+  $('math-money-next').addEventListener('click', mathMoney);
+  mathCount(); mathCompare(); mathMoney();
+  // El modelo activo puede cambiar: actualizar «Contestar con señas» sin cambiar el ejercicio.
+  document.addEventListener('sena:navigate', event => {
+    if (event.detail.view !== 'learning') return;
+    const q = mathPractice.question;
+    if (q) mathSignButton($('learning-sign-answer'), q.answer, `${q.a} ${q.operation === 'add' ? '+' : '−'} ${q.b}`, 'learning-practice-panel');
+    mathSignButton($('math-count-sign'), mathCurrent.count.answer, '¿Cuántos puntos hay?', 'learning-count-panel');
   });
 }

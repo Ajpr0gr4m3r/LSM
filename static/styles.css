@@ -2934,7 +2934,6 @@ input[type="checkbox"][role="switch"]:checked::before {
   border:1px solid var(--line); border-radius:14px; background:var(--surface-2); color:var(--ink); cursor:pointer; min-height:150px; }
 .lesson-tile:hover, .lesson-tile:focus-visible { border-color:var(--accent); }
 .lesson-tile strong { font-size:1.2rem; }
-.lesson-icon { font-size:2.6rem; line-height:1; }
 .lesson-detail { margin-bottom:1.5rem; }
 .lesson-phrases { list-style:none; padding:0; margin:1rem 0 0; display:grid; gap:1rem; }
 .lesson-phrase { border:1px solid var(--line); border-radius:12px; padding:1rem 1.1rem; }
@@ -2951,3 +2950,181 @@ input[type="checkbox"][role="switch"]:checked::before {
 .show-phrase { max-width:min(92vw,900px); width:92vw; text-align:center; }
 .show-phrase-text { font-size:clamp(2rem,8vw,4.5rem); font-weight:700; line-height:1.15; margin:1.5rem 0; color:var(--ink); }
 @media (max-width:760px) { .lesson-tiles { grid-template-columns:1fr 1fr; } .lesson-tile { min-height:130px; padding:1rem; } }
+
+/* ── Lecciones sin calcomanías: título, objetivo y avance ─────────────────── */
+.lesson-tile { gap: .5rem; min-height: 0; }
+.lesson-tile .help { margin: 0; }
+.lesson-progress { display: block; width: 100%; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin-top: .25rem; }
+.lesson-progress > span { display: block; height: 100%; width: var(--done, 0%); background: var(--accent); }
+.lesson-count { font-size: 13px; color: var(--muted); }
+.lesson-done { margin-left: .6rem; font-size: 12px; font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: 99px; padding: .15rem .55rem; vertical-align: middle; }
+.lesson-phrase.is-done { border-color: var(--accent); }
+
+/* ── Matemáticas visuales ─────────────────────────────────────────────────── */
+.math-intro { margin-top: 2rem; }
+.math-intro .help { margin-top: -.5rem; }
+.learning-tabs { flex-wrap: wrap; }
+.math-figure { display: flex; justify-content: center; margin: 1rem 0 1.25rem; }
+.ten-frames { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.ten-frame { display: grid; grid-template-columns: repeat(5, 34px); grid-auto-rows: 34px; gap: 6px; padding: 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); }
+.ten-cell { border-radius: 50%; border: 2px dashed var(--line); }
+.ten-cell.is-dot { border: 0; background: var(--accent); }
+.ten-frame.is-second .ten-cell.is-dot { background: var(--ink); }
+.ten-cell.is-dot.is-crossed { position: relative; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.ten-cell.is-crossed::before, .ten-cell.is-crossed::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--danger); border-radius: 2px; transform: rotate(45deg); }
+.ten-cell.is-crossed::after { transform: rotate(-45deg); }
+.math-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
+.math-sign { font-size: 40px; font-weight: 700; color: var(--ink); }
+.math-keypad { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; max-width: 640px; margin: 0 auto 1rem; }
+.math-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 480px; }
+.math-key { min-height: 64px; font-size: 26px; font-weight: 700; border-radius: 12px; background: var(--surface); border: 2px solid var(--line); color: var(--ink); }
+.math-key:hover { border-color: var(--accent); }
+.math-key.is-correct, .math-key.is-correct:hover:not(:disabled), .math-compare-option.is-correct, .math-compare-option.is-correct:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.math-key.is-wrong, .math-key.is-wrong:hover:not(:disabled), .math-compare-option.is-wrong, .math-compare-option.is-wrong:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); text-decoration: line-through; }
+.math-feedback { min-height: 2.2em; font-size: 20px; font-weight: 700; text-align: center; }
+.math-feedback[data-state="correct"] { color: var(--accent); }
+.math-feedback[data-state="error"] { color: var(--danger); }
+.math-compare { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 1rem 0; }
+.math-compare-option { padding: 12px; border: 3px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.math-compare-option.is-correct .ten-frame { background: var(--surface); }
+.math-coins { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 1rem 0 1.5rem; }
+.coin { display: grid; place-items: center; border-radius: 50%; font-weight: 800; color: #3b2a12; background: radial-gradient(circle at 35% 30%, #f3e2a4, #c9a54b); border: 3px solid #a7832f; }
+.coin-1 { width: 58px; height: 58px; font-size: 17px; }
+.coin-2 { width: 64px; height: 64px; font-size: 18px; }
+.coin-5 { width: 72px; height: 72px; font-size: 20px; }
+.coin-10 { width: 82px; height: 82px; font-size: 22px; background: radial-gradient(circle at 35% 30%, #f6ecc8 0 38%, #b9bcc1 40% 100%); border-color: #8d9096; }
+.number-show { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; margin: 0 0 1rem; padding: 1rem; border-radius: 14px; background: var(--surface-2); }
+.number-show strong { font-size: 84px; line-height: 1; font-weight: 700; color: var(--accent); }
+.number-show .math-figure { margin: 0; }
+#learning-sign-answer, #math-count-sign { font-weight: 600; }
+.math-panel .mini-badge:empty { display: none; }
+@media (max-width: 760px) {
+  .ten-frame { grid-template-columns: repeat(5, 26px); grid-auto-rows: 26px; gap: 5px; }
+  .math-key { min-height: 56px; font-size: 22px; }
+  .number-show strong { font-size: 64px; }
+}
+
+/* ── Colores de Seña: guinda ─────────────────────────────────────────────────
+   Claro: blanco y guinda. Oscuro: negro y guinda. Solo cambian colores; la
+   distribución del rediseño se mantiene. */
+:root {
+  --guinda: #6c1d45;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f2f4;
+  --surface-3: #ece4e8;
+  --line: #e2d8dd;
+  --ink: #1f1a1d;
+  --muted: #675e63;
+  --accent: var(--guinda);
+  --accent-hover: #561637;
+  --accent-soft: #f5e7ee;
+  --focus: #8e2a5c;
+  --on-accent: #ffffff;
+  --sidebar: var(--guinda);
+  --sidebar-ink: #ffffff;
+  --sidebar-muted: #e6c9d7;
+  --signal: #ffffff;
+  --visor: #141013;
+  --rail-ink: var(--sidebar-ink);
+  --series-train: #6c1d45;
+  --series-validation: #b0724f;
+}
+html[data-theme="dark"] {
+  --bg: #0d0c0d;
+  --surface: #18151a;
+  --surface-2: #221d22;
+  --surface-3: #2d252b;
+  --line: #3a3036;
+  --ink: #f3eef1;
+  --muted: #b9adb3;
+  --accent: #c4507c;
+  --accent-hover: #d46a92;
+  --accent-soft: #3a1a2a;
+  --focus: #d46a92;
+  --on-accent: #ffffff;
+  --sidebar: #4a1230;
+  --sidebar-ink: #ffffff;
+  --sidebar-muted: #d8b4c6;
+  --signal: #ffffff;
+  --visor: #0a090a;
+  --series-train: #d46a92;
+  --series-validation: #e2be7c;
+}
+.sidebar {
+  background: var(--sidebar);
+  color: var(--sidebar-ink);
+  border-right: 0;
+}
+.sidebar .brand,
+.sidebar button[data-view],
+.navigation-utilities > button,
+#nav-collapse,
+#studio-admin-toggle {
+  color: var(--sidebar-ink);
+}
+.navigation-caption,
+.sidebar-foot {
+  color: var(--sidebar-muted);
+}
+.sidebar button[aria-current="true"] {
+  background: color-mix(in srgb, var(--sidebar-ink) 16%, transparent);
+  color: var(--sidebar-ink);
+  box-shadow: inset 3px 0 var(--sidebar-ink);
+}
+.sidebar button:hover {
+  background: color-mix(in srgb, var(--sidebar-ink) 10%, transparent);
+}
+.brand-mark {
+  background: var(--sidebar-ink);
+  color: var(--sidebar);
+}
+.brand-period {
+  color: var(--sidebar-ink);
+}
+.sidebar-foot small {
+  color: var(--sidebar-muted);
+}
+/* Superficies de la cámara: los grises verdosos del rediseño pasan a neutros. */
+.camera-placeholder,
+.camera-top,
+.camera-bottom {
+  color: #f1edef;
+}
+.camera-placeholder p,
+.camera-placeholder .ghost {
+  color: #c9bfc4;
+}
+#camera-state,
+.phone-camera > .mini-badge {
+  background: #2a2126;
+  color: #f1edef;
+}
+.batch-counter {
+  color: var(--guinda);
+}
+dialog::backdrop {
+  background: #140a1080;
+}
+/* En el celular el menú se oculta: la barra superior lleva el guinda. */
+@media (max-width: 760px) {
+  .app-header {
+    background: var(--sidebar);
+    border-bottom: 0;
+  }
+  .app-header .header-trail,
+  .app-header .header-trail b,
+  .app-header .header-trail span,
+  #mobile-menu {
+    color: var(--sidebar-ink);
+  }
+  #mobile-menu {
+    background: transparent;
+    border-color: color-mix(in srgb, var(--sidebar-ink) 40%, transparent);
+  }
+  .app-header select,
+  .app-header .icon-button {
+    background: var(--surface);
+    color: var(--ink);
+  }
+}
