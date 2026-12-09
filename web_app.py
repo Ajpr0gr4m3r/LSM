@@ -7,6 +7,7 @@ import errno
 import hashlib
 from importlib import import_module
 from collections import deque
+from contextlib import contextmanager
 from functools import lru_cache
 import json
 import os
@@ -25,6 +26,9 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import uuid
+
+from platform_runtime import configure_cpu_runtime
+configure_cpu_runtime()
 
 try:
     import numpy as np
@@ -1635,6 +1639,25 @@ def check_camera_dependencies():
             ) from error
 
 
+class RuntimeBusyError(Exception):
+    """La solicitud no empezó: otra operación sigue usando el motor."""
+
+
+class RequestBodyTimeout(Exception):
+    """El cliente no terminó de enviar el cuerpo HTTP."""
+
+
+@contextmanager
+def runtime_request_lock(runtime):
+    # No acumular peticiones indefinidamente detrás de un detector lento.
+    if not runtime.lock.acquire(timeout=2):
+        raise RuntimeBusyError('El motor está ocupado. Espera unos segundos y reintenta.')
+    try:
+        yield
+    finally:
+        runtime.lock.release()
+
+
 # Implementa las rutas HTTP, la entrega de recursos y los controles de origen y autorización.
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -1643,6 +1666,33 @@ class Handler(BaseHTTPRequestHandler):
     def setup(self):
         super().setup()
         self.connection.settimeout(30)
+
+    def handle_one_request(self):
+        self._request_started = False
+        try:
+            super().handle_one_request()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # El navegador cerró la conexión; no es un fallo del modelo.
+            self.close_connection = True
+
+    def log_error(self, format, *args):
+        if format == 'Request timed out: %r' and not self._request_started:
+            # Conexión persistente o anticipada sin una petición pendiente.
+            return
+        super().log_error(format, *args)
+
+    def read_body(self, length):
+        try:
+            body = self.rfile.read(length)
+        except TimeoutError as error:
+            raise RequestBodyTimeout('No se terminó de recibir la solicitud. Reintenta.') from error
+        if len(body) != length:
+            raise ValueError('Solicitud incompleta.')
+        return body
+
+    def engine_busy(self):
+        return self.send_data(503, {'error': 'El motor está ocupado. Reintenta en unos segundos.',
+                                    'code': 'server_busy'})
 
     # Registra solicitudes evitando ruido por fotogramas y exposición de llaves de salas en rutas.
     def log_message(self, format, *args):
@@ -1725,6 +1775,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # Entrega la aplicación, la página móvil autorizada, recursos permitidos y estado autenticado.
     def do_GET(self):
+        self._request_started = True
         route = urlsplit(self.path).path
         phone_asset = route in {'/static/phone.js', '/static/speech.js', '/static/styles.css', '/static/vendor/manrope.woff2'} and self.trusted_phone_host()
         if not self.trusted_host() and not phone_asset and not (route.startswith('/phone/') and self.trusted_phone_host()):
@@ -1734,8 +1785,10 @@ class Handler(BaseHTTPRequestHandler):
             if (len(parts) != 3 or not self.trusted_phone_host()):
                 return self.send_data(404, {'error': 'Enlace de teléfono no disponible.'})
             try:
-                with RUNTIME.lock:
+                with runtime_request_lock(RUNTIME):
                     RUNTIME.conversation(parts[1], parts[2], 'phone')
+            except RuntimeBusyError:
+                return self.engine_busy()
             except ValueError:
                 return self.send_data(410, 'Este enlace de conversación venció. Genera otro desde Seña.', 'text/plain; charset=utf-8')
             return self.send_data(200, (ROOT / 'static' / 'phone.html').read_bytes(), 'text/html; charset=utf-8')
@@ -1746,8 +1799,13 @@ class Handler(BaseHTTPRequestHandler):
             if not auth:
                 return self.send_data(401, {'error': 'Se perdió el acceso. Recarga la página e inténtalo de nuevo.'})
         if route == '/api/state':
-            with RUNTIME.lock:
-                return self.send_data(200, team_access.shared_state(RUNTIME, auth['user'], auth['csrf']))
+            try:
+                with runtime_request_lock(RUNTIME):
+                    result = team_access.shared_state(RUNTIME, auth['user'], auth['csrf'])
+            except RuntimeBusyError:
+                return self.engine_busy()
+            # No mantener el motor bloqueado mientras un cliente recibe el JSON.
+            return self.send_data(200, result)
         if route.startswith('/api/translator/media/'):
             from sign_media import resolve_media
             try:
@@ -1788,6 +1846,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # Valida tamaño, JSON, origen, token y permisos antes de ejecutar cada operación de la API.
     def do_POST(self):
+        self._request_started = True
         origin = self.headers.get('Origin')
         expected = {getattr(self.server, 'public_origin', None)} if getattr(self.server, 'public_origin', None) else {f'http://127.0.0.1:{self.server.server_port}', f'http://localhost:{self.server.server_port}'}
         route = urlsplit(self.path).path
@@ -1798,12 +1857,19 @@ class Handler(BaseHTTPRequestHandler):
                 length = int(self.headers.get('Content-Length', '0'))
                 if length <= 0 or length > 2_000_000:
                     raise ValueError('Solicitud vacía o demasiado grande.')
-                payload = json.loads(self.rfile.read(length))
+                payload = json.loads(self.read_body(length))
                 if not isinstance(payload, dict):
                     raise ValueError('Solicitud no válida.')
-                with RUNTIME.lock:
+                with runtime_request_lock(RUNTIME):
                     result = RUNTIME.phone_request(route, payload)
                 return self.send_data(200, result)
+            except RuntimeBusyError:
+                return self.engine_busy()
+            except RequestBodyTimeout as exc:
+                self.close_connection = True
+                return self.send_data(408, {'error': str(exc), 'code': 'request_timeout'})
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                self.close_connection = True
             except (ValueError, KeyError, TypeError) as exc:
                 return self.send_data(400, {'error': str(exc)})
             except Exception as exc:
@@ -1825,7 +1891,7 @@ class Handler(BaseHTTPRequestHandler):
             max_length = 48 * 1024 * 1024 if urlsplit(self.path).path in ('/api/dataset/import', '/api/synthetic/source') else 2000000
             if length <= 0 or length > max_length:
                 raise ValueError('Solicitud vacía o demasiado grande.')
-            payload = json.loads(self.rfile.read(length))
+            payload = json.loads(self.read_body(length))
             if not isinstance(payload, dict):
                 raise ValueError('Solicitud no válida.')
             route = urlsplit(self.path).path
@@ -1843,7 +1909,7 @@ class Handler(BaseHTTPRequestHandler):
                                             'code': 'model_preparing'})
             if route == '/api/session' and payload.get('shared_consent') is True:
                 check_camera_dependencies()
-            with RUNTIME.lock:
+            with runtime_request_lock(RUNTIME):
                 auth = team_access.authenticate(self, ACCOUNTS)
                 if not auth:
                     return self.send_data(401, {'error': 'Se perdió el acceso. Recarga la página e inténtalo de nuevo.'})
@@ -1936,6 +2002,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_data(200, result)
         except PermissionError as exc:
             self.send_data(403, {'error': str(exc)})
+        except RuntimeBusyError:
+            return self.engine_busy()
+        except RequestBodyTimeout as exc:
+            self.close_connection = True
+            return self.send_data(408, {'error': str(exc), 'code': 'request_timeout'})
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            self.close_connection = True
         except (ValueError, KeyError, TypeError) as exc:
             self.send_data(400, {'error': str(exc)})
         except Exception as exc:
@@ -1948,6 +2021,10 @@ def prepare_startup_models(runtime):
     """Deja que la portada cargue mientras se comprueba el modelo más reciente."""
     try:
         if not runtime.training():
+            from profile_unification import migrate_legacy_phrases
+            merged = migrate_legacy_phrases()
+            if not merged.get('cached') and (merged['real_added'] or merged['synthetic_added']):
+                print(f"LSM unificado: {merged['real_added']} tomas reales y {merged['synthetic_added']} sintéticas incorporadas; originales conservados.", flush=True)
             for profile in LANGUAGES:
                 selected = activate_latest_version(profile['id'])
                 if selected:

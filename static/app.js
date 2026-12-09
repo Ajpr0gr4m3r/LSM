@@ -1,11 +1,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 let state,
-  language = ['lsm', 'lsm_frases'].includes(
-    localStorage.getItem('sena-profile'),
-  )
-    ? localStorage.getItem('sena-profile')
-    : 'lsm',
+  language = 'lsm',
   mode = 'test',
   session = null,
   stream = null;
@@ -54,6 +50,10 @@ async function api(path, body, preparingRetries = 8) {
           headers: { 'Content-Type': 'application/json', 'X-LSM-Token': state?.token || '' },
           body: JSON.stringify(body),
         };
+  // Un fetch sin plazo deja la cámara esperando para siempre ante un motor bloqueado.
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const deadline = controller ? setTimeout(() => controller.abort(), path === '/api/session' ? 90000 : 60000) : null;
+  if (controller) options.signal = controller.signal;
   let response, data;
   try {
     response = await fetch(path, options);
@@ -65,10 +65,19 @@ async function api(path, body, preparingRetries = 8) {
     }
   } catch (error) {
     // Un fallo de transporte es recuperable; un error HTTP o JSON inválido no lo es.
+    if (controller?.signal.aborted) {
+      const timeout = new Error(path === '/api/frame'
+        ? 'El servidor tardó demasiado. Reintenta conectar la detección desde la vista previa.'
+        : 'El servidor tardó demasiado. La operación podría seguir en curso; revisa su estado antes de repetirla.');
+      timeout.requestTimeout = true;
+      throw timeout;
+    }
     if (error.name === 'TypeError' || error.name === 'NetworkError') {
       error.networkFailure = true;
     }
     throw error;
+  } finally {
+    if (deadline !== null) clearTimeout(deadline);
   }
   if (!response.ok) {
     if (response.status === 401 && typeof recoverAccess === 'function') recoverAccess();
@@ -78,8 +87,8 @@ async function api(path, body, preparingRetries = 8) {
       );
     }
     // El servidor rechaza sin procesar mientras carga el modelo: reintentar es seguro.
-    if (response.status === 503 && data?.code === 'model_preparing' && preparingRetries > 0) {
-      if (typeof notice === 'function') notice('Cargando el modelo… la detección empezará en unos segundos.');
+    if (response.status === 503 && ['model_preparing', 'server_busy'].includes(data?.code) && preparingRetries > 0) {
+      if (typeof notice === 'function') notice(data.code === 'server_busy' ? 'El motor está ocupado. Esperando sin abrir otra cámara…' : 'Cargando el modelo… la detección empezará en unos segundos.');
       await new Promise((resolve) => setTimeout(resolve, 2500));
       return api(path, body, preparingRetries - 1);
     }
@@ -522,6 +531,8 @@ async function refresh() {
   stateRequest = api('/api/state')
     .then((data) => {
       if (typeof accountState !== 'undefined' && accountIdentity !== accountState?.user?.id) return;
+      // Un solo espacio LSM, también al conectar con un servidor anterior.
+      data.profiles = data.profiles.filter(item => item.id === 'lsm');
       const changed = JSON.stringify(data) !== JSON.stringify(state);
       state = data;
       if (changed) render();
@@ -1005,7 +1016,7 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
       timer = setTimeout(() => sendFrame(mark, failures + 1), 500 * (failures + 1));
       return;
     }
-    if (error.status >= 500 && !recording && !countdown && !batch.active) {
+    if ((error.status >= 500 || error.requestTimeout) && !recording && !countdown && !batch.active) {
       const previous = session;
       session = null;
       frameReady = false;

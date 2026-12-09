@@ -16,11 +16,13 @@ CAPTURE_FPS = 10
 LANGUAGES = [
     {'id': 'lsm', 'code': 'LSM', 'name': 'Lengua de Señas Mexicana', 'region': 'México', 'written': 'Español', 'locale': 'es-MX',
      'kind': 'senas', 'frame_stride': 1},
-    # Frases y oraciones completas («Hola, ¿cómo estás?»). Cada toma conserva 1 de cada
-    # 2 fotogramas: los mismos 30 fotogramas cubren ≈6 s en lugar de ≈3 s. Tiene su
-    # propio dataset y su propio modelo (carpetas lsm_frases), sin tocar las letras.
-    {'id': 'lsm_frases', 'code': 'LSM·F', 'name': 'LSM · Frases y oraciones', 'region': 'Conversación', 'written': 'Frases',
-     'locale': 'es-MX', 'kind': 'frases', 'frame_stride': 2},
+]
+# Solo para leer/capturar archivos de instalaciones anteriores. No es una
+# segunda lengua ni una opción visible; sus tomas se consolidan en LSM.
+LEGACY_PROFILES = [
+    {'id': 'lsm_frases', 'code': 'LSM·F', 'name': 'Archivo histórico de frases LSM',
+     'region': 'México', 'written': 'Español', 'locale': 'es-MX',
+     'kind': 'frases', 'frame_stride': 2},
 ]
 
 # Estas son etiquetas de significado; NO son ejemplos ni modelos de las señas.
@@ -39,7 +41,7 @@ WORDS = {
 
 # Valida el identificador y devuelve los datos del perfil de lengua de señas.
 def language_info(language):
-    for item in LANGUAGES:
+    for item in LANGUAGES + LEGACY_PROFILES:
         if item['id'] == language:
             return item
     raise ValueError('Lengua de señas desconocida.')

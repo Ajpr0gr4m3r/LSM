@@ -1108,5 +1108,45 @@
     "id": "custom_d84b14d000734f5191fae14468db5a5f",
     "text": "Cero",
     "meaning": "Cero"
+  },
+  {
+    "id": "custom_e71a1d463abc4c8daa0b620f129c88cb",
+    "text": "¿Dónde vives?",
+    "meaning": "¿Dónde vives?"
+  },
+  {
+    "id": "custom_7136f8627e314e3b9063f78d69f587a7",
+    "text": "Soy oyente",
+    "meaning": "Soy oyente"
+  },
+  {
+    "id": "custom_36e57034bf5a4b3ca7b8eabe1b5ded88",
+    "text": "Estoy aprendiendo lengua de señas",
+    "meaning": "Estoy aprendiendo lengua de señas"
+  },
+  {
+    "id": "custom_dea80e58faac44cc968c5a739dc81cc3",
+    "text": "Estoy mal",
+    "meaning": "Estoy mal"
+  },
+  {
+    "id": "custom_938c285fe69f48338027de43ab8abf80",
+    "text": "Más o menos",
+    "meaning": "Más o menos"
+  },
+  {
+    "id": "custom_ba168b62464e4948bde520e9b8388692",
+    "text": "¿Y tú?",
+    "meaning": "¿Y tú?"
+  },
+  {
+    "id": "custom_5b9b3094c00845a09dfb4b58211df82b",
+    "text": "¿Qué significa?",
+    "meaning": "¿Qué significa?"
+  },
+  {
+    "id": "custom_d85d7966b6744c3788507bb5a13db542",
+    "text": "Cuídate",
+    "meaning": "Cuídate"
   }
 ]

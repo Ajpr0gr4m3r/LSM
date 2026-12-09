@@ -75,3 +75,34 @@ test('periodic dataset refresh does not block an active or starting camera', asy
   c.stream=null;c.cameraStarting=true;poll();assert.equal(calls,0);
   c.cameraStarting=false;poll();assert.equal(calls,1);
 });
+
+test('API bounds stalled requests and does not mark an ambiguous timeout as safe to replay', async()=>{
+  let deadline, cleared=false;
+  class Controller {
+    constructor(){this.signal={aborted:false};}
+    abort(){this.signal.aborted=true;this.reject(Object.assign(new Error('aborted'),{name:'AbortError'}));}
+  }
+  let controller;
+  const c={state:{token:'token'},AbortController:class extends Controller{constructor(){super();controller=this;}},
+    setTimeout(fn){deadline=fn;return 1;},clearTimeout(){cleared=true;},
+    fetch:async()=>new Promise((resolve,reject)=>{controller.reject=reject;})};
+  vm.createContext(c);vm.runInContext(apiCode,c);
+  const request=c.api('/api/frame',{});deadline();
+  await assert.rejects(request,e=>e.requestTimeout===true&&!e.networkFailure);
+  assert.equal(cleared,true);
+});
+
+test('API retries only explicit server-busy rejection before work starts',async()=>{
+  let requests=0;
+  const c={state:{token:'token'},setTimeout(fn){fn();},
+    fetch:async()=>++requests===1?{ok:false,status:503,json:async()=>({code:'server_busy'})}:
+      {ok:true,json:async()=>({ready:true})}};
+  vm.createContext(c);vm.runInContext(apiCode,c);
+  assert.equal((await c.api('/api/frame',{})).ready,true);assert.equal(requests,2);
+});
+
+test('a stalled detector preserves the preview and requires explicit reconnection', async()=>{
+  const c=harness();c.api=async()=>{throw Object.assign(new Error('timeout'),{requestTimeout:true});};
+  await c.sendFrame(1);assert.equal(c.stopped,0);assert.equal(c.session,null);
+  assert.equal(c.$('retry-camera-connection').hidden,false);assert.equal(c.scheduled.length,0);
+});
