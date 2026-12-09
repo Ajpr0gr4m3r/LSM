@@ -62,6 +62,7 @@ function animate(canvas, frames, framing = null) {
   if (frames.length < 2) return;
   const timer = setInterval(() => {
     if (!canvas.isConnected) return clearInterval(timer);
+    if (!canvas.getClientRects().length || document.hidden) return;
     index = (index + 1) % frames.length;
     drawSkeleton(canvas, frames[index], bounds);
   }, 300);
@@ -97,6 +98,7 @@ function syntheticOpen() {
   $('synthetic-labels').replaceChildren(...labels.map((l) => makeOption(l.text, l.text)));
   syntheticLoadDatasetOptions();
   syntheticRefresh();
+  void syntheticBatchRefresh();
 }
 
 let syntheticDatasetOptions = [];
@@ -205,7 +207,8 @@ function transformText(params) {
     camara_inclinada_izquierda:'Cámara inclinada', camara_inclinada_derecha:'Cámara inclinada',
     perspectiva_izquierda:'Perspectiva izquierda', perspectiva_derecha:'Perspectiva derecha', combinado:'Combinado'};
   const lighting = {luz_baja:'Luz baja', luz_intensa:'Luz intensa', sombra_lateral:'Sombra lateral'};
-  return [scenarios[params.scenario], lighting[params.illumination], `mano ${pct(hand.scale ?? 1)}`, `distancia ${pct(params.body_scale ?? 1)}`,
+  return [scenarios[params.scenario], lighting[params.illumination], `mano ${pct(hand.scale ?? 1)}`, `tamaño en encuadre ${Math.round((params.body_scale ?? 1)*(params.camera_scale ?? 1)*100)} %`,
+    ({lejos:'Cámara: lejos',medio_lejos:'Cámara: media-lejos',media:'Cámara: media',medio_cerca:'Cámara: media-cerca',cerca:'Cámara: cerca'})[params.distance_band],
     `giro ${Math.round(hand.roll ?? 0)}°`, `velocidad ${pct(params.speed ?? 1)}`].filter(Boolean).join(' · ');
 }
 
@@ -328,7 +331,7 @@ async function syntheticGenerate() {
     synthetic.job = await syntheticRequest('/api/synthetic/generate', {
       label, count, level: $('synthetic-level').value, seed: Number($('synthetic-seed').value) || 0,
       sources: synthetic.sources.filter((s) => s.state === 'ready').map((s) => s.id),
-      semantic_check: $('synthetic-semantic').checked, scenarios: $('synthetic-scenarios').checked });
+      semantic_check: $('synthetic-semantic').checked, scenarios: $('synthetic-scenarios').checked, distance: $('synthetic-distance').checked });
   } catch (error) {
     notice(error.message, true);
   } finally {
@@ -534,3 +537,90 @@ $('synthetic-record-stop').addEventListener('click', () => { recorder.stop = tru
 new MutationObserver(() => {
   if ($('view-synthetic').hidden && !$('synthetic-recorder').hidden && !recorder.recording) closeRecorder();
 }).observe($('view-synthetic'), { attributes: true, attributeFilter: ['hidden'] });
+
+
+// Lotes: una cola en el servidor; el navegador no mantiene miles de secuencias.
+const syntheticBatch = {options:[],selected:new Set(),loading:false,job:null,poll:null,failures:0,loadError:null};
+function syntheticBatchError(error) {
+  return error.status === 404
+    ? 'El servidor abierto todavía no incluye la generación por lotes. Reinicia web_app.py y recarga la página; tus tomas guardadas se conservan.'
+    : error.message;
+}
+async function syntheticBatchLoad() {
+  if (syntheticBatch.loading) return;
+  syntheticBatch.loading=true;
+  $('synthetic-batch-selection').textContent='Consultando tomas reales…';
+  try {
+    const result=await syntheticRequest('/api/synthetic/batch-options');
+    syntheticBatch.options=result.options;syntheticBatch.loadError=null;
+    const available=new Set(result.options.filter(row=>row.eligible).map(row=>row.id));
+    syntheticBatch.selected=new Set([...syntheticBatch.selected].filter(id=>available.has(id)));
+    syntheticBatchRenderOptions();
+  } catch(error) { syntheticBatch.loadError=syntheticBatchError(error);$('synthetic-batch-selection').textContent=syntheticBatch.loadError; }
+  finally { syntheticBatch.loading=false; }
+}
+function syntheticBatchRenderOptions() {
+  const query=$('synthetic-batch-search').value.trim().toLocaleLowerCase('es-MX');
+  const host=$('synthetic-batch-labels');host.replaceChildren();
+  for(const row of syntheticBatch.options.filter(row=>row.text.toLocaleLowerCase('es-MX').includes(query))) {
+    const label=document.createElement('label');label.className='check-row';
+    const input=document.createElement('input');input.type='checkbox';input.value=row.id;
+    input.checked=syntheticBatch.selected.has(row.id);input.disabled=!row.eligible||syntheticBatch.job?.state==='running';
+    const text=document.createElement('span');text.textContent=`${row.text} · ${row.samples} reales`;
+    input.addEventListener('change',()=>{if(input.checked)syntheticBatch.selected.add(row.id);else syntheticBatch.selected.delete(row.id);syntheticBatchRenderSelection();});
+    label.append(input,text);host.append(label);
+  }
+  syntheticBatchRenderSelection();
+}
+function syntheticBatchRenderSelection() {
+  const eligible=syntheticBatch.options.filter(row=>row.eligible).length;
+  const running=syntheticBatch.job?.state==='running';
+  $('synthetic-batch-selection').textContent=syntheticBatch.loadError||`${syntheticBatch.selected.size} seleccionadas · ${eligible} etiquetas con tomas · ${syntheticBatch.options.length-eligible} sin tomas reales.`;
+  $('synthetic-batch-start').disabled=running||!syntheticBatch.selected.size;
+  $('synthetic-batch-all').disabled=running||!eligible;
+  $('synthetic-batch-cancel').disabled=!running;
+  $('synthetic-batch-select-all').disabled=running;
+  $('synthetic-batch-select-none').disabled=running;
+}
+async function syntheticBatchStart(all=false) {
+  const labels=all?syntheticBatch.options.filter(row=>row.eligible).map(row=>row.id):[...syntheticBatch.selected];
+  const count=Number($('synthetic-batch-count').value);
+  if(!labels.length||!Number.isInteger(count)||count<1||count>10000)return notice('Selecciona señas y una cantidad de 1 a 10000 por seña.',true);
+  if(!window.confirm(`Se intentarán generar hasta ${labels.length*count} sintéticas (${count} por cada una de ${labels.length} señas) y se guardarán por etiqueta. Las rechazadas no se guardan. ¿Iniciar?`))return;
+  $('synthetic-batch-start').disabled=true;$('synthetic-batch-all').disabled=true;
+  try {
+    const data=await syntheticRequest('/api/synthetic/batch-start',{labels,count,level:$('synthetic-batch-level').value,
+      seed:Number($('synthetic-batch-seed').value),distance:$('synthetic-batch-distance').checked,
+      semantic_check:$('synthetic-batch-semantic').checked,scenarios:true});
+    syntheticBatch.job=data.batch;syntheticBatchRenderOptions();await syntheticBatchRefresh();
+  } catch(error) {notice(error.message,true);await syntheticBatchRefresh();syntheticBatchRenderSelection();}
+}
+async function syntheticBatchRefresh() {
+  clearTimeout(syntheticBatch.poll);
+  try {
+    const previousState=syntheticBatch.job?.state;
+    const data=await syntheticRequest('/api/synthetic/batch-state');syntheticBatch.job=data.batch;syntheticBatch.failures=0;
+    const job=data.batch;
+    if(!job){$('synthetic-batch-status').textContent='Listo para generar. No hay un lote en curso.';return;}
+    $('synthetic-batch-progress').max=job.rows.length;$('synthetic-batch-progress').value=job.completed;
+    const states={running:'Generando',done:'Lote finalizado',cancelled:'Cancelado',error:'Error'};
+    $('synthetic-batch-status').textContent=`${states[job.state]||job.state} · ${job.completed}/${job.rows.length} etiquetas · ${job.saved} sintéticas nuevas guardadas.${job.error?' '+job.error:''}`;
+    const host=$('synthetic-batch-results');host.replaceChildren();
+    const rowStates={pending:'En cola',selecting:'Buscando base',generating:'Generando',done:'Completa',partial:'Parcial',cancelled:'Cancelada',skipped:'Omitida',error:'Error; conserva lo ya guardado'};
+    for(const row of job.rows){const entry=document.createElement('p');entry.textContent=`${row.text}: ${rowStates[row.state]||row.state} · ${row.saved} nuevas · ${row.existing} ya existentes · ${row.rejected} descartadas${row.error?' · '+row.error:''}`;host.append(entry);}
+    syntheticBatchRenderSelection();
+    if(job.state==='running'&&currentView==='synthetic')syntheticBatch.poll=setTimeout(syntheticBatchRefresh,1200);
+    else if(previousState==='running'&&job.state!=='running'){await refresh();await syntheticRefresh();}
+  } catch(error){
+    $('synthetic-batch-status').textContent=syntheticBatchError(error)+(error.status!==404&&syntheticBatch.job?.state==='running'?' El lote puede seguir en el servidor; se volverá a consultar su estado.':'');
+    if(error.status!==404&&currentView==='synthetic'&&syntheticBatch.job?.state==='running')syntheticBatch.poll=setTimeout(syntheticBatchRefresh,Math.min(10000,2000*(++syntheticBatch.failures)));
+  }
+}
+$('synthetic-batch-panel').addEventListener('toggle',()=>{if($('synthetic-batch-panel').open){void syntheticBatchLoad();void syntheticBatchRefresh();}});
+$('synthetic-batch-search').addEventListener('input',syntheticBatchRenderOptions);
+$('synthetic-batch-select-all').addEventListener('click',()=>{syntheticBatch.selected=new Set(syntheticBatch.options.filter(row=>row.eligible).map(row=>row.id));syntheticBatchRenderOptions();});
+$('synthetic-batch-select-none').addEventListener('click',()=>{syntheticBatch.selected.clear();syntheticBatchRenderOptions();});
+$('synthetic-batch-start').addEventListener('click',()=>syntheticBatchStart(false));
+$('synthetic-batch-all').addEventListener('click',()=>syntheticBatchStart(true));
+$('synthetic-batch-cancel').addEventListener('click',async()=>{if(!syntheticBatch.job)return;try{await syntheticRequest('/api/synthetic/batch-cancel',{batch:syntheticBatch.job.id});await syntheticBatchRefresh();}catch(error){notice(error.message,true);}});
+document.addEventListener('sena:navigate',event=>{if(event.detail.view!=='synthetic')clearTimeout(syntheticBatch.poll);});

@@ -3140,3 +3140,8 @@ dialog::backdrop {
 @media(min-width:761px){
  .model-switcher[data-state="ready"] .help{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 }
+
+.batch-generation-panel{border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:24px;background:var(--surface);}
+.batch-labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px;max-height:300px;overflow:auto;margin:12px 0;}
+.batch-labels label{margin:0;padding:8px 0;font-size:14px;}.batch-labels label:has(input:disabled){color:var(--muted);}
+.batch-results{max-height:300px;overflow:auto;}.batch-results p{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}

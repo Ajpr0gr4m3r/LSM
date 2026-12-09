@@ -326,7 +326,7 @@ Cuando el buffer está lleno:
 - Si cambias este valor, debes recolectar datos nuevamente.
 
 **MediaPipe no detecta las manos:**
-- Asegúrate de estar usando `mediapipe==0.10.14` (última versión con Holistic estable).
+- El entorno histórico usaba `mediapipe==0.10.14`. Para instalaciones actuales usa la versión fijada en `requirements.txt` (0.10.21, con `solutions.holistic`) y el iniciador actualizado.
 - Verifica que no haya objetos brillantes o similares a manos en el fondo.
 
 

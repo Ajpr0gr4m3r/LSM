@@ -1506,16 +1506,8 @@ class Runtime:
             if not output['rejection_reason']:
                 output['rejection_reason'] = 'Seña ambigua. Mantén el gesto o vuelve a empezar.'
             output['phase'] = 'uncertain'
-            # Una sola ventana dudosa (parpadeo del seguimiento) no borra el avance:
-            # se reinicia solo tras dos rechazos seguidos o si cambia la propuesta.
-            session.stable_misses += 1
-            if session.stable_misses >= STABILITY_TOLERATED_MISSES + 1 or session.stable_label != label['id']:
-                session.stable_label, session.stable_count, session.stable_misses = None, 0, 0
-        elif session.stable_label == label['id']:
-            session.stable_count += 1
-            session.stable_misses = 0
-        else:
-            session.stable_label, session.stable_count, session.stable_misses = label['id'], 1, 0
+        from recognition_stability import update_stability
+        update_stability(session, label['id'], decision, details.get('code'), STABILITY_TOLERATED_MISSES)
         immediate_test = not general and payload.get('mode') == 'test' and confidence >= .90 - 1e-7 and decision
         switching = session.gesture_confirmed and label['id'] != session.last_confirmed
         # A new sign can follow the previous one without a no-hands gap.
@@ -1524,7 +1516,7 @@ class Runtime:
         # calibrated stability requirement. No confidence threshold is reduced.
         required = max(3, stability_frames) if switching else (3 if immediate_test else max(3, stability_frames))
         output['stability_required'] = required
-        output['stability'] = min(session.stable_count, required)
+        output['stability'] = min(session.stable_count, required) if session.stable_label == label['id'] else 0
         if decision and session.gesture_confirmed and label['id'] == session.last_confirmed:
             output['phase'] = 'held'
         votes = sum(accepted and identifier == label['id'] for identifier, accepted in session.recent_decisions)
@@ -1544,6 +1536,9 @@ class Runtime:
     # Valida clases, épocas y estado y lanza el entrenamiento en un proceso separado.
     def start_training(self, language, epochs, label_ids=None, strategy="baseline", synthetic_mode='real', synthetic_ratio=1.):
         language_info(language)
+        from synthetic_batches import BATCHES
+        if BATCHES.running():
+            raise ValueError('Termina o cancela la generación por lotes antes de entrenar.')
         if synthetic_mode not in ('real', 'mixed', 'synthetic'):
             raise ValueError('Modo de datos desconocido.')
         try:
@@ -1586,6 +1581,22 @@ def synthetic_route(route, payload):
     from synthetic_jobs import STUDIO
     import synthetic_dataset
     language = payload.get('language')
+    from synthetic_batches import BATCHES
+    if route == '/api/synthetic/batch-options':
+        return {'options': BATCHES.options(language)}
+    if route == '/api/synthetic/batch-state':
+        return BATCHES.state(language)
+    if route == '/api/synthetic/batch-cancel':
+        return BATCHES.cancel(language, payload.get('batch'))
+    if route == '/api/synthetic/batch-start':
+        if RUNTIME.training() or any(job['state'] == 'running' for job in STUDIO.jobs.values()):
+            raise ValueError('Espera a que termine el entrenamiento o la generación individual.')
+        bundle = RUNTIME.load_model(language)
+        return BATCHES.start(language, payload.get('labels'), payload.get('count'),
+            payload.get('level', 'equilibrado'), payload.get('seed', 42), bundle,
+            payload.get('distance', True), payload.get('semantic_check', True), payload.get('scenarios', True))
+    if route in ('/api/synthetic/generate', '/api/synthetic/clear') and BATCHES.running():
+        raise ValueError('Termina o cancela el lote antes de iniciar otra generación o borrar sintéticas.')
     if route == '/api/synthetic/state':
         result = STUDIO.state(language, payload.get('job'), int(payload.get('start') or 0))
         result['stored'] = synthetic_dataset.inventory(language)
@@ -1610,7 +1621,7 @@ def synthetic_route(route, payload):
             raise ValueError('Espera a que termine el entrenamiento.')
         bundle = RUNTIME.load_model(language) if payload.get('semantic_check', True) else None
         return STUDIO.start(language, payload.get('label'), payload.get('sources'), payload.get('count'),
-                            payload.get('level', 'equilibrado'), payload.get('seed', 0), bundle, payload.get('scenarios', False))
+                            payload.get('level', 'equilibrado'), payload.get('seed', 0), bundle, payload.get('scenarios', False), payload.get('distance', False))
     if route == '/api/synthetic/cancel':
         return STUDIO.cancel(payload.get('job'))
     if route == '/api/synthetic/review':
@@ -1903,6 +1914,10 @@ class Handler(BaseHTTPRequestHandler):
                 team_access.authorize(RUNTIME, auth['user'], route, payload)
                 from sign_media import public_catalog
                 return self.send_data(200, public_catalog())
+            if route in ('/api/synthetic/batch-state', '/api/synthetic/batch-cancel'):
+                # Estado/cancelación no esperan al bloqueo de una inferencia lenta.
+                team_access.authorize(RUNTIME, auth['user'], route, payload)
+                return self.send_data(200, synthetic_route(route, payload))
             if (route not in ('/api/admin/unlock', '/api/admin/lock', '/api/close', '/api/translator/catalog')
                     and not RUNTIME.startup_models_ready.wait(timeout=10)):
                 return self.send_data(503, {'error': 'El modelo aún se está preparando. Inténtalo en unos segundos.',
@@ -1917,6 +1932,10 @@ class Handler(BaseHTTPRequestHandler):
                     result = team_access.studio_access_post(self, route, payload, ACCOUNTS, RUNTIME, auth)
                     return self.send_data(200, result)
                 team_access.authorize(RUNTIME, auth['user'], route, payload)
+                if route in ('/api/dataset/delete', '/api/dataset/move', '/api/admin/delete-recordings', '/api/models/activate'):
+                    from synthetic_batches import BATCHES
+                    if BATCHES.running():
+                        raise ValueError('Termina o cancela el lote antes de cambiar modelos o modificar sus muestras base.')
                 if route == '/api/conversation/create':
                     if payload.get('shared_consent') is not True:
                         raise ValueError('Confirma que los mensajes y las señas se compartirán en esta conversación temporal.')

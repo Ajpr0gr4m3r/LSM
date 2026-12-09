@@ -63,7 +63,7 @@ un dominio y HTTPS. Un enlace de localhost de otra computadora no sirve. La cám
 requiere HTTPS fuera de localhost ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)).
 
 1. Usa una máquina con Python 3.11 y un entorno compatible con TensorFlow 2.15,
-   MediaPipe 0.10.14 y NumPy 1.x, como el entorno existente. Instala las dependencias
+   MediaPipe 0.10.21 y NumPy 1.x. Instala las dependencias
    del proyecto. No se ha probado todavía la instalación en un servidor Linux nuevo.
 2. Copia el código y, por un canal privado, `web_data/` y `models/` al mismo directorio.
    Conserva `web_data/admin/auth.json` (solo hash, nunca contraseña en claro).

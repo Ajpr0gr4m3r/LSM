@@ -1802,6 +1802,27 @@
             <div id="legacy-note" class="legacy-note" hidden=""></div>
           </section>
           <section id="view-synthetic" class="view synthetic-view" hidden="">
+            <details id="synthetic-batch-panel" class="batch-generation-panel">
+              <summary>Generar varias señas o todo el Dataset</summary>
+              <p class="help">Elige etiquetas con tomas reales. Se generan y guardan sintéticas en su propia etiqueta, por bloques. Las etiquetas vacías o sin una base válida se informan como omitidas.</p>
+              <div class="synthetic-row">
+                <label>Generaciones por seña<input id="synthetic-batch-count" type="number" min="1" max="10000" value="250"></label>
+                <label>Nivel<select id="synthetic-batch-level"><option value="conservador">Conservador</option><option value="equilibrado" selected>Equilibrado</option><option value="avanzado">Avanzado</option></select></label>
+                <label>Semilla<input id="synthetic-batch-seed" type="number" value="42"></label>
+              </div>
+              <label class="check-row"><input id="synthetic-batch-distance" type="checkbox" checked>Variar distancia relativa: persona más lejos, intermedia y más cerca</label>
+              <label class="check-row"><input id="synthetic-batch-semantic" type="checkbox" checked>Comprobar con el modelo cuando la seña esté aprendida</label>
+              <label for="synthetic-batch-search">Buscar letras, palabras u oraciones</label>
+              <input id="synthetic-batch-search" type="search" placeholder="Buscar en el Dataset">
+              <div class="input-row"><button id="synthetic-batch-select-all" type="button" class="secondary">Seleccionar con tomas</button><button id="synthetic-batch-select-none" type="button" class="text-button">Limpiar selección</button></div>
+              <p id="synthetic-batch-selection" class="help" role="status"></p>
+              <div id="synthetic-batch-labels" class="batch-labels"></div>
+              <div class="input-row"><button id="synthetic-batch-start" type="button" class="primary" disabled>Generar y guardar seleccionadas</button><button id="synthetic-batch-all" type="button" class="secondary" disabled>Generar todo el Dataset</button><button id="synthetic-batch-cancel" type="button" class="text-button" disabled>Cancelar lote</button></div>
+              <p class="help">Solo se guardan variantes que pasan los controles. Cancelar conserva lo ya guardado. Las sintéticas no aumentan el número de tomas reales ni garantizan una mejora de precisión.</p>
+              <progress id="synthetic-batch-progress" max="1" value="0" aria-label="Avance del lote"></progress>
+              <p id="synthetic-batch-status" class="help" role="status">Ningún lote iniciado.</p>
+              <div id="synthetic-batch-results" class="batch-results"></div>
+            </details>
             <div class="synthetic-grid">
               <nav class="wizard-navigation" aria-label="Pasos de generación">
                 <button
@@ -2026,6 +2047,8 @@
                     encuadre, inclinación y perspectiva limitada. El nivel
                     controla la amplitud; se conserva el orden del movimiento.
                   </p>
+                  <label class="check-row"><input id="synthetic-distance" type="checkbox" checked>Simular distancia entre cámara y persona: lejos, media y cerca</label>
+                  <p class="help">Varía el tamaño de toda la persona en el encuadre conservando la relación entre manos y torso. Es una simulación sobre puntos, no una reconstrucción de video o distancias en metros.</p>
                   <label for="synthetic-level">Nivel de variación</label>
                   <select id="synthetic-level">
                     <option value="conservador">

@@ -113,11 +113,13 @@ class Params:
     seed: int = 0
     scenario: str = 'variacion'
     illumination: str = 'original'
+    camera_scale: float = 1.
+    distance_band: str = 'original'
 
     def summary(self):
         data = asdict(self)
         data['shift'] = [round(float(v), 4) for v in self.shift]
-        for key in ('body_scale', 'roll_deg', 'speed', 'noise'):
+        for key in ('body_scale', 'roll_deg', 'speed', 'noise', 'camera_scale'):
             data[key] = round(float(data[key]), 4)
         data['hands'] = [{k: (round(float(v), 4) if np.isscalar(v) else [round(float(x), 4) for x in v])
                           for k, v in hand.items()} for hand in self.hands]
@@ -227,6 +229,21 @@ def time_warp(sequence, speed, offset):
     return out.astype(np.float32)
 
 
+def project_distance(sequence, scale):
+    """Distancia relativa de cámara: escala torso, cara y manos conjuntamente.
+
+    No estima metros ni cambia articulaciones o puntos ausentes.
+    """
+    out = np.array(sequence, dtype=np.float32, copy=True)
+    center = torso_center(sequence)
+    for region, width in ((POSE,4),(FACE,3),(HANDS[0],3),(HANDS[1],3)):
+        block = out[:, region].reshape(len(out), -1, width)
+        present = np.any(block[..., :3] != 0, axis=-1)
+        block[..., :2][present] = center + (block[..., :2][present]-center)*scale
+        block[..., 2][present] *= scale
+    return out
+
+
 def apply(sequence, params: Params):
     """Aplica una transformación completa a una secuencia (30, 492)."""
     sequence = np.asarray(sequence, np.float32)
@@ -258,7 +275,7 @@ def apply(sequence, params: Params):
             block[present, :2] = xy + np.asarray(params.shift, np.float32)
             block[present, 2] *= params.body_scale
             frame[region] = block.reshape(-1)
-    return out.astype(np.float32)
+    return project_distance(out, params.camera_scale) if params.camera_scale != 1 else out.astype(np.float32)
 
 
 # ── Validación ──────────────────────────────────────────────────────────────
@@ -420,7 +437,7 @@ class Result:
 
 
 def generate(source, count, level=DEFAULT_LEVEL, seed=0, static=False, label_text=None,
-             semantic_check=None, progress=None, cancelled=None, max_attempts_factor=6, batch=25, scenarios=False):
+             semantic_check=None, progress=None, cancelled=None, max_attempts_factor=6, batch=25, scenarios=False, distance=False):
     """Genera ``count`` variaciones válidas de ``source`` (30, 492).
 
     ``semantic_check(batch) -> list[bool]`` (opcional) confirma que el modelo
@@ -453,8 +470,18 @@ def generate(source, count, level=DEFAULT_LEVEL, seed=0, static=False, label_tex
             attempts += 1
             params = (scenario_params(config, rng, static, confusable, (int(seed) % len(SCENARIOS)) + attempts - 1)
                       if scenarios else sample_params(config, rng, static, confusable))
+            if distance:
+                band = (attempts - 1) % 5
+                params.camera_scale = float((.65, .8, 1., 1.2, 1.35)[band] + rng.uniform(-.025,.025))
+                params.distance_band = ('lejos','medio_lejos','media','medio_cerca','cerca')[band]
+                params.body_scale = 1.  # Una sola escala de distancia, sin cancelarla con otra.
+                if params.scenario in ('cerca', 'lejos'):
+                    params.camera_scale = float(rng.uniform(1.15,1.38) if params.scenario == 'cerca' else rng.uniform(.62,.82))
+                    params.distance_band = params.scenario
             sample = apply(source, params)
             reference = time_warp(source, params.speed, params.offset) if (params.speed != 1 or params.offset) else source
+            if params.camera_scale != 1:
+                reference = project_distance(reference, params.camera_scale)
             reason = validator.check(source, sample, reference)
             if reason:
                 rejected[reason] += 1

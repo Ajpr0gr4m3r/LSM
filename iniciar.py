@@ -24,7 +24,7 @@ DEPENDENCY_CHECK = '''
 from importlib.metadata import version
 from importlib.util import find_spec
 if (version('tensorflow') != '2.15.1' or version('keras') != '2.15.0'
-        or version('mediapipe') != '0.10.14'
+        or version('mediapipe') != '0.10.21'
         or any(find_spec(module) is None for module in
                ('numpy', 'cv2', 'sklearn', 'matplotlib', 'seaborn'))):
     raise SystemExit(1)
@@ -76,6 +76,8 @@ for name in ('numpy', 'cv2', 'mediapipe', 'tensorflow', 'keras'):
     started = time.monotonic()
     module = __import__(name)
     print(name, getattr(module, '__version__', '?'), round(time.monotonic()-started, 2), 's', flush=True)
+    if name == 'mediapipe' and not callable(getattr(getattr(getattr(module, 'solutions', None), 'holistic', None), 'Holistic', None)):
+        raise RuntimeError('MediaPipe no incluye solutions.holistic.Holistic. Reinstala con iniciar.py --instalar.')
 """
     try:
         result = subprocess.run([str(ENV_PYTHON), '-u', '-c', code], cwd=ROOT, timeout=120)
@@ -101,6 +103,9 @@ def main():
             print('Instalando las dependencias de Seña…', flush=True)
             subprocess.run([str(ENV_PYTHON), '-m', 'pip', 'install', '-r', 'requirements.txt'],
                            cwd=ROOT, check=True)
+            if not passes([str(ENV_PYTHON)], DEPENDENCY_CHECK):
+                raise RuntimeError('Las dependencias instaladas no coinciden con requirements.txt. '
+                                   'Revisa los errores de instalación antes de iniciar el servidor.')
         if args.diagnostico:
             return diagnose()
         return subprocess.call([str(ENV_PYTHON), '-u', 'web_app.py', *web_args], cwd=ROOT)

@@ -51,7 +51,7 @@ def _reserved_fingerprints(language):
     return {h for h, role in stored.get('samples', {}).items() if role != 'train'}
 
 
-def representative_seed(language, label_id):
+def representative_seed(language, label_id, reserved_extra=()):
     """Toma más representativa de una seña sin modelo: manos visibles en casi todos
     los cuadros y la más parecida, en promedio, al resto de sus tomas (medoide).
 
@@ -59,9 +59,13 @@ def representative_seed(language, label_id):
     queda en validación o prueba, sus sintéticas se descartan automáticamente
     (``select_for_training``), así que no hay fuga hacia la evaluación.
     """
-    reserved = _reserved_fingerprints(language)
+    reserved = _reserved_fingerprints(language) | set(reserved_extra)
     candidates = []
-    for path in sorted((dataset_dir(language) / label_id).glob('*.npz')):
+    paths = sorted((dataset_dir(language) / label_id).glob('*.npz'))
+    if len(paths) > 256:
+        # Subconjunto distribuido y determinista para limitar memoria en datasets grandes.
+        paths = [paths[int(i)] for i in np.linspace(0,len(paths)-1,256,dtype=int)]
+    for path in paths:
         try:
             sequence = load_sequence(path)
         except (OSError, ValueError, KeyError):
@@ -76,7 +80,9 @@ def representative_seed(language, label_id):
     candidates = [c for c in candidates if c[0] >= min(.9, best_visibility)]
     features = np.stack([prepare_sequence(c[2]).reshape(len(c[2]), -1)[::3].ravel() for c in candidates])
     features = (features - features.mean(0)) / (features.std(0) + 1e-6)
-    distances = np.sqrt(((features[:, None, :] - features[None, :, :]) ** 2).mean(-1))
+    # Matriz N×N, sin el tensor N×N×características que agotaba RAM.
+    norms = np.sum(features*features, axis=1)
+    distances = np.sqrt(np.maximum(0, (norms[:,None]+norms[None,:]-2*(features@features.T))/features.shape[1]))
     mean_distance = distances.mean(1)
     index = int(np.argmin(mean_distance))
     # «Puntuación» comparable para la interfaz: 1 = la más central posible.

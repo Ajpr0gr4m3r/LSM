@@ -82,3 +82,25 @@ class ScenarioTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class CameraDistanceTests(unittest.TestCase):
+    def test_distance_changes_full_person_scale_and_keeps_missing_points(self):
+        original=sequence(moving=True,both=True)
+        original[:,4:8]=0
+        far=generator.project_distance(original,.65)
+        near=generator.project_distance(original,1.35)
+        self.assertFalse(np.any(far[:,4:8]))
+        palm=lambda x:np.linalg.norm(x[:,generator.HANDS[1]].reshape(30,21,3)[:,9,:2]-x[:,generator.HANDS[1]].reshape(30,21,3)[:,0,:2],axis=1).mean()
+        self.assertAlmostEqual(palm(far)/palm(original),.65,places=4)
+        self.assertAlmostEqual(palm(near)/palm(original),1.35,places=4)
+        pose_a=original[:,:132].reshape(30,33,4);pose_b=near[:,:132].reshape(30,33,4)
+        np.testing.assert_array_equal(pose_a[:,:,3],pose_b[:,:,3])
+
+    def test_distance_generation_is_valid_reproducible_and_spans_near_far(self):
+        original=sequence(moving=True,both=True)
+        a=generator.generate(original,20,seed=42,distance=True,scenarios=True)
+        b=generator.generate(original,20,seed=42,distance=True,scenarios=True)
+        self.assertGreater(len(a.samples),0)
+        self.assertTrue(any(p.camera_scale<.85 for p in a.params))
+        self.assertTrue(any(p.camera_scale>1.15 for p in a.params))
+        for first,second in zip(a.samples,b.samples):np.testing.assert_array_equal(first,second)

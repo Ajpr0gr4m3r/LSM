@@ -27,15 +27,23 @@ class SenaVideoTranslator {
 }
 
 const accessibleSpeech = new SenaCandidateSpeech();
-function resetAccessibleSpeech() { accessibleSpeech.reset(); }
+function resetAccessibleSpeech() { accessibleSpeech.reset(); $('speech-live-status').textContent = ''; delete $('speech-live-status').dataset.sign; }
 function handleAccessibleSpeech(result) {
   if (!['recognition', 'translator'].includes(currentView) || $('transcript-voice').value === 'off') return;
   const eachSign = currentView === 'translator' || transcriptSpeaksEachSign();
   if (!eachSign) return;
   const reading = accessibleSpeech.update(result, performance.now(), $('speech-provisional').checked);
-  if (!reading) return;
+  if (!reading) {
+    const current = result.candidate || result.proposed_candidate;
+    const previous = $('speech-live-status');
+    if (previous.dataset.sign && (!result.hands || current?.id !== previous.dataset.sign)) {
+      previous.textContent = ''; delete previous.dataset.sign;
+    }
+    return;
+  }
   lastSpoken = reading.sign.text;
   $('speak').disabled = !window.speechSynthesis;
+  $('speech-live-status').dataset.sign = reading.sign.id;
   $('speech-live-status').textContent = `${reading.provisional ? 'Lectura provisional' : 'Lectura confirmada'}: ${reading.sign.text} · ${Math.round(reading.confidence*100)} %`;
   automaticSpeech.enqueue(reading.sign.text, profile()?.locale || 'es-MX');
 }

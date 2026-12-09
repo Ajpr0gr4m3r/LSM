@@ -17,8 +17,8 @@ keras==2.15.0                       # Versión con la que se guardaron los archi
 
 # ── Visión por Computadora ────────────────────────────────────────
 opencv-contrib-python>=4.8.0,<4.12.0                # Captura, procesamiento y UI de video
-mediapipe==0.10.14          # Detección Holistic (manos, pose, cara)
-                                    # API solutions usada por Seña; no actualizar sin migración
+mediapipe==0.10.21                  # Holistic legacy; paquete disponible para Python 3.11 / Windows x64
+                                    # Mantener sincronizado con iniciar.py; no usar versiones sin solutions
 
 # ── Ciencia de Datos ──────────────────────────────────────────────
 numpy>=1.24.0,<2.0.0               # Operaciones matriciales (compatible con TF)

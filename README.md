@@ -72,7 +72,9 @@ Usa el entorno de Python 3.11 creado **en esa computadora** con `requirements.tx
 
 El rig dibuja puntos de cabeza, torso y manos sobre el video en vivo. Actívalo desde el visor en Dataset o Probar modelo. Los puntos desaparecen después de 850 ms sin actualización y el estado cambia a «Esperando nueva detección…». Esto indica una demora del procesamiento, no necesariamente que la cámara se haya desconectado. Durante el uso de cámara se suspenden las consultas automáticas del inventario; las actualizaciones solicitadas al guardar o terminar una tanda se conservan.
 
-La aplicación web usa la cámara del navegador y un servidor Python local. El entorno de referencia es **Python 3.11 de 64 bits** en macOS (Intel/Apple Silicon), Windows x86-64 y Linux x86-64. Esto no garantiza soporte para cualquier arquitectura o versión de sistema: MediaPipe 0.10.14 y TensorFlow deben disponer de paquetes compatibles. Windows ARM y otros equipos requieren una comprobación específica antes de considerarlos compatibles. Crea `.venv` en cada computadora; nunca copies el entorno virtual entre sistemas.
+La aplicación web usa la cámara del navegador y un servidor Python local. El entorno de referencia es **Python 3.11 de 64 bits** en macOS (Intel/Apple Silicon), Windows x86-64 y Linux x86-64. Esto no garantiza soporte para cualquier arquitectura o versión de sistema: MediaPipe 0.10.21 y TensorFlow deben disponer de paquetes compatibles. Windows ARM y otros equipos requieren una comprobación específica antes de considerarlos compatibles. Crea `.venv` en cada computadora; nunca copies el entorno virtual entre sistemas.
+
+MediaPipe se fija en **0.10.21**, conservando `solutions.holistic`, y el iniciador comprueba esa misma versión para evitar reinstalarla en cada arranque. Si tu copia de Windows aún intenta instalar 0.10.14, actualiza juntos `requirements.txt` e `iniciar.py` y ejecuta `py -3.11 iniciar.py --instalar --diagnostico`; después inicia con `py -3.11 iniciar.py`. El diagnóstico de detectores es `.\.venv\Scripts\python.exe diagnostico_mediapipe.py`. Las pruebas de carga no demuestran que la precisión entre versiones sea idéntica; evalúa el modelo con tomas reales antes de sustituir una instalación de referencia.
 
 `requirements.txt` instala una sola distribución de OpenCV: `opencv-contrib-python`, que también necesita MediaPipe. Si tu entorno ya tiene `opencv-python` y `opencv-contrib-python` instalados simultáneamente, detén Seña y corrígelo con el Python del entorno. En Windows:
 
@@ -455,6 +457,18 @@ Antes de modificar umbrales o dimensiones, lee el código y la versión de metad
 - `static/rig.js`: dibujador auxiliar histórico; la superposición activa de manos se implementa en `app.js`.
 - `static/accounts.js`: acceso de las instalaciones públicas/de equipo; en modo local no es necesario iniciar sesión.
 - `static/vendor/`: fuente Manrope e iconos SVG locales; evita depender de una CDN.
+
+## Generación por distancia y por lotes
+
+En **Admin → Generador**, abre **Generar varias señas o todo el Dataset**. Puedes buscar y marcar letras, palabras y oraciones, o usar **Generar todo el Dataset** para las etiquetas que ya tienen tomas reales. La cantidad es **por etiqueta** (250 por defecto); antes de iniciar se muestra el máximo total. Las clases vacías no se inventan y Espacio sigue siendo un comando.
+
+El servidor busca una toma real de entrenamiento o una base representativa que no esté reservada para evaluación. Procesa de forma secuencial, con un máximo de 32 variantes en memoria por bloque, y guarda cada resultado en la carpeta sintética de su etiqueta. Reales y sintéticas no se mezclan. La interfaz muestra guardadas, existentes, rechazadas y omisiones por clase. Cancelar conserva lo guardado; si se pierde la conexión, el lote puede seguir en el servidor. No se inicia entrenamiento automáticamente.
+
+**Variar distancia relativa** escala de forma conjunta torso, cara y manos; contempla encuadres cercanos, intermedios y lejanos sin alterar articulaciones ni inventar puntos ausentes. Es una simulación geométrica sobre landmarks, no una fotografía nueva ni una medición en metros. Las guardas geométricas y, cuando es posible, el modelo siguen comprobando las variantes; no se fuerza el total si no se obtienen suficientes muestras válidas. Las fotos/videos importados conservan las opciones existentes para redetectar cambios de iluminación.
+
+Mientras corre un lote se bloquean el entrenamiento, el cambio de modelo y las modificaciones de las muestras base. Hay un límite de 100 000 variantes solicitadas por lote y una comprobación conservadora de espacio libre. Las etiquetas que no tienen una base utilizable se omiten con su motivo.
+
+Una lectura dudosa aislada por confianza puede conservar el progreso aceptado de la seña anterior, pero nunca suma confirmaciones del rival rechazado. Se siguen exigiendo decisiones aceptadas, los mismos umbrales y los controles de forma y movimiento. La lectura provisional antigua deja de mostrarse cuando cambia la propuesta o desaparecen las manos. Estas mejoras no garantizan una exactitud concreta: el efecto del aumento debe comprobarse al entrenar y evaluar con tomas reales independientes.
 
 ## Modelos, evaluación y límites
 

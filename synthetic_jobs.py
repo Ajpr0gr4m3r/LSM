@@ -173,7 +173,7 @@ class SyntheticStudio:
         return {'removed': bool(source)}
 
     # ── Generación ──────────────────────────────────────────────────────────
-    def start(self, language, label_text, source_ids, count, level, seed, semantic_bundle=None, scenarios=False):
+    def start(self, language, label_text, source_ids, count, level, seed, semantic_bundle=None, scenarios=False, distance=False):
         language_info(language)
         label_text = str(label_text or '').strip()
         if not label_text:
@@ -200,7 +200,7 @@ class SyntheticStudio:
         job = {'id': job_id, 'language': language, 'label': label_text, 'level': level, 'seed': seed,
                'count': count, 'state': 'running', 'done': 0, 'attempts': 0, 'rejected': Counter(),
                'samples': [], 'cancel': False, 'error': None, 'started': time.time(),
-               'sources': [s['id'] for s in sources], 'semantic': None, 'bundle': semantic_bundle, 'scenarios': bool(scenarios)}
+               'sources': [s['id'] for s in sources], 'semantic': None, 'bundle': semantic_bundle, 'scenarios': bool(scenarios), 'distance': bool(distance)}
         self.jobs = {job_id: job}  # un trabajo activo; el anterior sin guardar se descarta
         threading.Thread(target=self._run, args=(job, sources, semantic_bundle), daemon=True).start()
         return self.public_job(job)
@@ -265,7 +265,7 @@ class SyntheticStudio:
                 result = generator.generate(
                     original, amount, job['level'], seed=job['seed'] + position * 9973,
                     static=source['static'], label_text=job['label'], semantic_check=check,
-                    progress=progress, cancelled=lambda: job['cancel'], scenarios=job.get('scenarios', False))
+                    progress=progress, cancelled=lambda: job['cancel'], scenarios=job.get('scenarios', False), distance=job.get('distance', False))
                 job['attempts'] += result.attempts
                 job['rejected'].update(result.rejected)
                 for sample, params in zip(result.samples, result.params):
@@ -307,7 +307,7 @@ class SyntheticStudio:
             check, _ = self._semantic_check(job.get('bundle'), job['label'], source['sequence'])
             result = generator.generate(source['sequence'], 1, job['level'],
                                         seed=int(time.time() * 1000) % (2**31), static=source['static'],
-                                        label_text=job['label'], semantic_check=check, scenarios=job.get('scenarios', False))
+                                        label_text=job['label'], semantic_check=check, scenarios=job.get('scenarios', False), distance=job.get('distance', False))
             if not result.samples:
                 raise ValueError('No se obtuvo una variación válida; prueba de nuevo.')
             item.update(points=result.samples[0], params=result.params[0], status='pending')
