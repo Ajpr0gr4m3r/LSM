@@ -14,5 +14,11 @@
     "text": "¿Cómo te llamas?",
     "threshold": 0.6,
     "margin": 0.25
+  },
+  "mucho_gusto": {
+    "text": "Mucho gusto",
+    "threshold": 0.55,
+    "margin": 0.25,
+    "_evidencia": "f674dbaa (3 tomas de validación, la calibración no le dio soporte): en las tomas de prueba ninguna otra seña lo propuso con ≥0.55 y margen ≥0.25 (df651d05 tampoco); sus propias tomas tienen mediana 0.97."
   }
 }

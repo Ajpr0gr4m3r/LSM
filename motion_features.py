@@ -139,6 +139,57 @@ def augment_speed(points, targets, seed=42, low=.45, high=.72):
     return varied, targets.copy()
 
 
+# Señas dentro de una frase: antes de cada seña viene el final de otra.
+def augment_context(points, targets, seed=7, low=.45, high=.72, blend=3):
+    """Una variante por toma: la seña comprimida (1.4–2.2× más rápida) al final
+    de la ventana y, antes, el final de OTRA seña (también acelerada), unidas
+    con una transición corta. Así el modelo aprende a reconocer la seña que
+    acaba de terminar aunque la ventana todavía tenga la anterior, como pasa
+    al señar una frase seguida. La etiqueta es siempre la seña del final.
+    """
+    from recognition_features import regions
+    rng = np.random.default_rng(seed)
+    classes = np.argmax(targets, axis=1)
+    varied = np.empty_like(points)
+
+    def compress(sequence, count):
+        length = len(sequence)
+        positions = np.linspace(0, length - 1, count)
+        low_i = np.floor(positions).astype(int); high_i = np.ceil(positions).astype(int)
+        alpha = (positions - low_i)[:, None]
+        fast = sequence[low_i] * (1 - alpha) + sequence[high_i] * alpha
+        for original, region in zip(regions(sequence), regions(fast)):
+            present = np.any(original[..., :3] != 0, axis=-1)
+            valid = present[low_i] & present[high_i]
+            region[..., :3] = np.where(valid[..., None], region[..., :3], 0)
+        return fast
+
+    for i, sequence in enumerate(points):
+        length = len(sequence)
+        count = max(8, int(round(length * rng.uniform(low, high))))
+        own = compress(sequence, count)
+        others = np.flatnonzero(classes != classes[i])
+        front = length - count
+        if front <= 0 or not len(others):
+            varied[i] = own[-length:] if len(own) >= length else np.concatenate([np.repeat(own[:1], length - len(own), 0), own])
+            continue
+        other = points[int(rng.choice(others))]
+        previous = compress(other, max(front, int(round(len(other) * rng.uniform(low, high)))))[-front:]
+        window = np.concatenate([previous, own])
+        # Transición: la mano va del final de una seña al inicio de la siguiente.
+        start = front
+        for k in range(1, min(blend, front) + 1):
+            weight = k / (min(blend, front) + 1)
+            mixed = (1 - weight) * window[start - min(blend, front) - 1 + k] + weight * own[0]
+            target = window[start - min(blend, front) - 1 + k]
+            for region_new, region_old, region_own in zip(regions(mixed[None])[:], regions(target[None]), regions(own[:1])):
+                both = np.any(region_old[..., :3] != 0, axis=-1) & np.any(region_own[..., :3] != 0, axis=-1)
+                region_new[..., :3] = np.where(both[..., None], region_new[..., :3], region_old[..., :3])
+            window[start - min(blend, front) - 1 + k] = mixed
+        varied[i] = window[-length:]
+    return varied, targets.copy()
+
+
 # Comprueba el filtro temporal con variantes congeladas, invertidas o recortadas; no mide precisión global.
 def motion_challenges(points, targets, profile, guard, labels):
     """Synthetic trajectory checks on held-out recordings, not unknown-sign FAR.

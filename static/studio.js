@@ -29,7 +29,7 @@ const headings = {
   home: ['Inicio', 'Inicio', 'Tu espacio de comunicación.'],
   recognition: ['CÁMARA', 'Probar modelo', 'Realiza una seña del vocabulario entrenado.'],
   translator: ['COMUNICACIÓN', 'Traductor', 'Seña a voz y voz a seña con demostraciones disponibles.'],
-  learning: ['APRENDER', 'Aprendizaje', 'Números en LSM, sumas y restas a tu ritmo.'],
+  learning: ['APRENDER', 'Aprendizaje', 'Frases para tu día a día: escuela, hospital, pedir ayuda y más.'],
   conversation: ['COMUNICACIÓN', 'Sala de conversación', 'Intercambia mensajes escritos y señas desde dos dispositivos.'],
   deletreo: ['EXPERIMENTAL', 'Deletreo', 'Combina letras confirmadas para escribir palabras en español.'],
   dataset: ['EJEMPLOS', 'Dataset', 'Graba, nombra y revisa las tomas de cada seña.'],
@@ -102,6 +102,8 @@ function renderAlternatives(items) {
 }
 // Cambia de vista y mueve el único espacio de cámara a Dataset o Reconocimiento.
 async function navigateStudio(view) {
+  // «Probar modelo» se retiró: el Traductor usa la misma cámara y resultados.
+  if (view === 'recognition') view = 'translator';
   if (!Object.hasOwn(headings, view) ||
       (view === 'conversation' && !SENA_FEATURES.conversation) ||
       (ADMIN_VIEWS.has(view) && !state?.user?.studio_admin)) view = 'home';
@@ -733,6 +735,34 @@ async function modifySamples(action) {
     studioBusy = false;
   }
 }
+// Pide confirmación antes de cambiar la versión con la que trabaja toda la app.
+function askActivateVersion(version) {
+  const dialog = $('version-dialog');
+  const when = new Date(version.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+  const accuracy = version.test_accuracy === undefined ? '' : ` · prueba real ${(version.test_accuracy * 100).toFixed(1)} %`;
+  $('version-dialog-description').textContent =
+    `Versión ${version.version.slice(0, 8)} del ${when}: ${version.labels.length} señas${accuracy}. ` +
+    'El Traductor y el Aprendizaje empezarán a usarla en cuanto aceptes.';
+  $('version-dialog-error').hidden = true;
+  const accept = $('version-dialog-accept');
+  accept.disabled = false;
+  accept.onclick = async () => {
+    accept.disabled = true;
+    try {
+      await api('/api/models/activate', { language, version: version.version });
+      dialog.close();
+      notice(`Versión ${version.version.slice(0, 8)} activada.`);
+      await loadVersions();
+      if (typeof refresh === 'function') refresh();
+    } catch (e) {
+      $('version-dialog-error').textContent = e.message;
+      $('version-dialog-error').hidden = false;
+      accept.disabled = false;
+    }
+  };
+  $('version-dialog-cancel').onclick = () => dialog.close();
+  dialog.showModal();
+}
 // Consulta las versiones guardadas y sus métricas para el perfil activo.
 async function loadVersions() {
   const list = $('model-versions');
@@ -865,6 +895,14 @@ function renderVersions() {
       metrics,
       node('p', version.provenance?.note || 'Histórico: sin agrupación documentada.'),
     );
+    if (version.active) {
+      card.append(node('p', 'Esta es la versión que usan el Traductor y el Aprendizaje.', 'help'));
+    } else {
+      const use = node('button', 'Usar esta versión', 'primary');
+      use.type = 'button';
+      use.addEventListener('click', () => askActivateVersion(version));
+      card.append(use);
+    }
     const details = node('details');
     details.append(node('summary', 'Comparar y ver curvas'));
     // Las tablas y curvas históricas se construyen solo al abrir su versión.

@@ -147,7 +147,7 @@ async function sendConversationMessage(event) {
 }
 // Acumula una confirmación de la cámara de computadora en el borrador de su sala.
 async function publishRecognizedSign(text, confidence) {
-  if (!conversationRoom || currentView !== 'recognition') return;
+  if (!conversationRoom || !['recognition', 'translator'].includes(currentView)) return;
   try {
     const data = await api('/api/conversation/sign', {...conversationRoom, text, confidence});
     conversationRender(data);

@@ -2924,3 +2924,30 @@ input[type="checkbox"][role="switch"]:checked::before {
   padding: 0;
   margin: 16px 0 0;
 }
+
+/* ── Aprendizaje por situaciones (alumnos de primaria y secundaria) ───────── */
+.lessons-intro { margin-bottom:1.25rem; }
+.lessons-intro h2 { font-size:clamp(1.6rem,4vw,2.4rem); margin:.25rem 0 .5rem; }
+.lessons-stars { font-weight:600; color:var(--accent); min-height:1.2em; }
+.lesson-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+.lesson-tile { display:flex; flex-direction:column; align-items:flex-start; gap:.4rem; text-align:left; padding:1.25rem;
+  border:1px solid var(--line); border-radius:14px; background:var(--surface-2); color:var(--ink); cursor:pointer; min-height:150px; }
+.lesson-tile:hover, .lesson-tile:focus-visible { border-color:var(--accent); }
+.lesson-tile strong { font-size:1.2rem; }
+.lesson-icon { font-size:2.6rem; line-height:1; }
+.lesson-detail { margin-bottom:1.5rem; }
+.lesson-phrases { list-style:none; padding:0; margin:1rem 0 0; display:grid; gap:1rem; }
+.lesson-phrase { border:1px solid var(--line); border-radius:12px; padding:1rem 1.1rem; }
+.lesson-phrase-text { font-size:1.35rem; font-weight:600; margin:0 0 .25rem; color:var(--ink); }
+.lesson-phrase .chip { font-size:.85rem; padding:.3rem .6rem; }
+.chip-muted { opacity:.6; border-style:dashed; }
+.lessons-teacher { margin:0 0 1.5rem; }
+.lessons-teacher summary { cursor:pointer; font-weight:600; }
+.lessons-more { margin:1rem 0; font-size:1.2rem; }
+.practice-banner { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between;
+  border:2px solid var(--accent); border-radius:14px; padding:1rem 1.25rem; margin-bottom:1rem; background:var(--surface-2); }
+.practice-banner p { margin:.2rem 0; }
+#practice-text { font-size:clamp(1.3rem,3.5vw,2rem); font-weight:700; color:var(--ink); }
+.show-phrase { max-width:min(92vw,900px); width:92vw; text-align:center; }
+.show-phrase-text { font-size:clamp(2rem,8vw,4.5rem); font-weight:700; line-height:1.15; margin:1.5rem 0; color:var(--ink); }
+@media (max-width:760px) { .lesson-tiles { grid-template-columns:1fr 1fr; } .lesson-tile { min-height:130px; padding:1rem; } }
