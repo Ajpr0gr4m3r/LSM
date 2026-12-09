@@ -922,6 +922,7 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
       expected_label: $('expected-label').value || null,
       show_hand_rig: $('show-hand-rig').checked,
       mode: mode === 'test' && $('snapshot-mode').checked ? 'preview' : mode,
+      sensitive: (localStorage.getItem('sena-confirmation') || 'sensitive') === 'sensitive',
       strict: localStorage.getItem('sena-confirmation') === 'strict',
     };
     // Celulares y equipos modestos: la mano se detecta aquí y solo viajan los puntos.

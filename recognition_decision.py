@@ -267,6 +267,13 @@ def decision_details(points, probabilities, metadata, strict=False, test_mode=Fa
     if row.get('supported') is False:
         return dict(accepted=False, code='unsupported_class',
                     reason='Esta clase se confunde con otras en validación. El porcentaje mostrado no basta para confirmarla. Revisa sus ejemplos y añade nuevas sesiones.')
+    # Adjust only this live prediction, after phrase overrides. Keep rejection
+    # sentinels, rival margins and all geometry gates intact.
+    if metadata.get('live_sensitive') and not strict:
+        threshold = float(row.get('threshold', policy.get('threshold', .85)))
+        if .35 < threshold <= 1:
+            policy = {**policy, 'classes': {**policy.get('classes', {}), str(index):
+                {**row, 'threshold': max(.35, round(threshold - .05, 8))}}}
     # In test mode, a very high calibrated score may use the agreed 90%
     # acceptance floor. Shape, motion and ambiguity checks still apply.
     if test_mode and not strict and float(p[index]) >= .90 - 1e-7:
