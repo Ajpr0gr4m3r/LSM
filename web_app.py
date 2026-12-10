@@ -2001,6 +2001,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(404, {'error': 'Video no disponible.'})
         files = {'/': ('index.html', 'text/html; charset=utf-8'),
                  '/static/speech.js': ('speech.js', 'text/javascript; charset=utf-8'),
+                 '/static/voice_sign.js': ('voice_sign.js', 'text/javascript; charset=utf-8'),
                  '/static/accounts.js': ('accounts.js', 'text/javascript; charset=utf-8'),
                  '/static/conversation.js': ('conversation.js', 'text/javascript; charset=utf-8'),
                  '/static/phone.js': ('phone.js', 'text/javascript; charset=utf-8'),
@@ -2090,11 +2091,24 @@ class Handler(BaseHTTPRequestHandler):
                 team_access.authorize(RUNTIME, auth['user'], route, payload)
                 from sign_media import public_catalog
                 return self.send_data(200, public_catalog())
+            if route == '/api/translator/landmarks':
+                # Voz a seña: una toma real de la seña para dibujarla. Lee un archivo; sin
+                # bloquear el modelo ni la cámara de nadie.
+                team_access.authorize(RUNTIME, auth['user'], route, payload)
+                from sign_media import sign_landmarks
+                text = payload.get('text')
+                if not isinstance(text, str) or not 0 < len(text) <= 80:
+                    return self.send_data(400, {'error': 'Indica la seña que quieres ver.'})
+                try:
+                    return self.send_data(200, sign_landmarks(text))
+                except ValueError as error:
+                    return self.send_data(404, {'error': str(error)})
             if route in ('/api/synthetic/batch-state', '/api/synthetic/batch-cancel'):
                 # Estado/cancelación no esperan al bloqueo de una inferencia lenta.
                 team_access.authorize(RUNTIME, auth['user'], route, payload)
                 return self.send_data(200, synthetic_route(route, payload))
-            if (route not in ('/api/admin/unlock', '/api/admin/lock', '/api/close', '/api/translator/catalog')
+            if (route not in ('/api/admin/unlock', '/api/admin/lock', '/api/close', '/api/translator/catalog',
+                              '/api/translator/landmarks')
                     and not RUNTIME.startup_models_ready.wait(timeout=10)):
                 return self.send_data(503, {'error': 'El modelo aún se está preparando. Inténtalo en unos segundos.',
                                             'code': 'model_preparing'})

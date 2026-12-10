@@ -3155,3 +3155,23 @@ dialog::backdrop {
 /* Configuración → Audio → Probar voz */
 .voice-test-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .75rem; }
 .voice-test-row .help { margin: 0; }
+
+/* ── Voz a seña: pregunta y fichas de señas ─────────────────────────────── */
+.sign-strip-host { margin: 1rem 0; }
+.sign-strip { display: grid; gap: .6rem; }
+.sign-strip-text { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700; line-height: 1.2; margin: 0; color: var(--ink); }
+.sign-strip-result { font-size: 1.25rem; font-weight: 700; color: var(--ok); margin: 0; }
+.sign-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; list-style: none; margin: 0; padding: 0; counter-reset: sign; }
+.sign-card { display: grid; justify-items: center; gap: .35rem; padding: .7rem .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); counter-increment: sign; position: relative; }
+.sign-card::before { content: counter(sign); position: absolute; top: .4rem; left: .55rem; font-size: .75rem; color: var(--muted); }
+.sign-card.missing { background: var(--warning-soft); border-color: var(--warning); }
+.sign-symbol { font-size: 2rem; font-weight: 700; line-height: 1; color: var(--ink); }
+.sign-symbol.word { font-size: 1.15rem; text-align: center; }
+.sign-name { font-size: .9rem; color: var(--muted); }
+.sign-media { display: grid; place-items: center; min-height: 180px; width: 100%; }
+.sign-canvas { width: 170px; height: 170px; border-radius: var(--radius-sm); background: var(--bg); }
+.sign-missing { font-weight: 700; color: var(--warning); text-align: center; }
+.warning-text { color: var(--warning); }
+.dictation-figure { gap: 12px; align-items: center; flex-wrap: wrap; }
+.dictation-figure:empty { display: none; }
+.dictation-operator { font-size: 2rem; font-weight: 700; color: var(--ink); }

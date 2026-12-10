@@ -49,7 +49,19 @@ function handleAccessibleSpeech(result) {
 }
 
 let translatorEntries = null, translatorLoading = null, translatorPlan = [], translatorPosition = 0;
-let translatorRecognition = null;
+let translatorRecorded = [], translatorCatalogError = '';
+const translatorSigns = new Map();
+// Toma grabada de una seña (una sola petición por seña; se reutiliza en Aprendizaje).
+function translatorFetchSign(text) {
+  const key = typeof senaKey === 'function' ? senaKey(text) : String(text);
+  if (!translatorSigns.has(key)) {
+    const request = api('/api/translator/landmarks', {text}).catch(error => { translatorSigns.delete(key); throw error; });
+    translatorSigns.set(key, request);
+  }
+  return translatorSigns.get(key);
+}
+// Índice de lo que sí se puede mostrar: videos del catálogo y tomas grabadas.
+function translatorIndex() { return new SenaSignIndex(translatorEntries || [], translatorRecorded || []); }
 async function translatorOpen() {
   if (!$('translator-voice-pane').hidden) await translatorLoad();
 }
@@ -61,16 +73,23 @@ async function translatorLoad() {
     try {
       const response = await api('/api/translator/catalog', {language});
       translatorEntries = response.entries || [];
-      $('translator-status').textContent = `${translatorEntries.length} demostraciones disponibles. Puedes escribir o usar el micrófono.`;
-    } catch (error) { $('translator-status').textContent = error.message; }
-    finally { translatorLoading = null; }
+      translatorRecorded = response.recorded || [];
+      translatorCatalogError = '';
+      $('translator-status').textContent = `${translatorRecorded.length} señas grabadas y ${translatorEntries.length} videos disponibles. Puedes escribir o usar el micrófono.`;
+    } catch (error) {
+      // Antes, sin catálogo «Mostrar señas» no hacía nada. Ahora se muestra el texto y cada
+      // palabra se marca «Seña no encontrada»; se reintenta en la siguiente pregunta.
+      translatorEntries = null; translatorRecorded = [];
+      translatorCatalogError = `No se pudo cargar el catálogo de señas (${error.message}). Se muestra el texto; vuelve a intentarlo.`;
+      $('translator-status').textContent = translatorCatalogError;
+    } finally { translatorLoading = null; }
   })();
   return translatorLoading;
 }
 function translatorStop() {
   translatorPlan = [];
   $('translator-video').pause();
-  if (translatorRecognition) { translatorRecognition.abort(); translatorRecognition = null; }
+  translatorVoice.stop();
   $('translator-microphone').textContent = 'Usar micrófono';
 }
 async function translatorDirection(voice) {
@@ -99,51 +118,62 @@ function translatorPlay(position) {
   $('translator-credit').append(link);
   video.play().catch(() => { $('translator-status').textContent = 'Pulsa reproducir en el video para comenzar.'; });
 }
-async function translatorTranslate() {
-  await translatorLoad();
-  if (!translatorEntries || currentView !== 'translator' || $('translator-voice-pane').hidden) return;
-  if (translatorRecognition) { translatorRecognition.abort(); translatorRecognition = null; }
+const translatorStrip = typeof document !== 'undefined' && typeof SenaSignStrip !== 'undefined'
+  ? new SenaSignStrip($('translator-signs'), {fetchSign: translatorFetchSign, playVideo: entry => translatorPlayEntry(entry)})
+  : null;
+function translatorPlayEntry(entry) {
+  const position = translatorPlan.indexOf(entry);
+  if (position < 0) translatorPlan = [entry];
+  translatorPlay(Math.max(0, position));
+}
+// Texto → (matemáticas) → fichas de señas. Siempre deja algo visible: el texto, cada seña o
+// «Seña no encontrada» en la palabra que no exista.
+async function translatorTranslate(heard = '', confidence = null) {
+  translatorVoice.stop();
   const text = $('translator-input').value.trim();
   if (!text) { $('translator-status').textContent = 'Escribe o di un mensaje primero.'; return; }
-  const plan = new SenaVideoTranslator(translatorEntries).plan(text);
-  translatorPlan = plan.sequence;
-  $('translator-missing').textContent = plan.missing.length
-    ? `Aún sin demostración: ${[...new Set(plan.missing)].join(', ')}. Estas palabras no se reproducirán.` : '';
-  $('translator-sequence').replaceChildren(...plan.sequence.map((entry, i) => {
+  $('translator-status').textContent = `Buscando las señas de «${text}»…`;
+  await translatorLoad();
+  const parsed = SenaSpokenMath.parse(text, translatorIndex());
+  translatorStrip.render(parsed, {heard: typeof heard === 'string' ? heard : '', confidence});
+  document.querySelector('.translation-empty')?.setAttribute('hidden', '');
+  translatorPlan = parsed.tokens.filter(token => token.video).map(token => token.video);
+  const missing = parsed.tokens.filter(token => !token.found).map(token => token.label);
+  $('translator-missing').textContent = missing.length
+    ? `Sin seña en el catálogo: ${[...new Set(missing)].join(', ')}. Se marcan «Seña no encontrada».` : '';
+  $('translator-sequence').replaceChildren(...translatorPlan.map((entry, i) => {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'chip'; button.textContent = entry.text;
     button.addEventListener('click', () => translatorPlay(i)); return button;
   }));
-  if (plan.sequence.length) translatorPlay(0);
-  else { $('translator-video').pause(); $('translator-video').hidden = true; $('translator-current').textContent = ''; $('translator-status').textContent = 'Todavía no hay una demostración para ese mensaje.'; }
+  const found = parsed.tokens.length - missing.length;
+  $('translator-status').textContent = translatorCatalogError
+    || `${parsed.math ? 'Pregunta de matemáticas. ' : ''}${found} de ${parsed.tokens.length} señas disponibles.`;
+  if (translatorPlan.length) translatorPlay(0);
+  else { $('translator-video').pause(); $('translator-video').hidden = true; $('translator-current').textContent = ''; }
 }
-function translatorMicrophone() {
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Recognition) { $('translator-status').textContent = 'Este navegador no admite reconocimiento de voz. Escribe el mensaje o usa Chrome o Edge.'; return; }
-  if (translatorRecognition) { translatorRecognition.stop(); return; }
-  const recognition = new Recognition();
-  translatorRecognition = recognition;
-  recognition.lang = 'es-MX'; recognition.continuous = false; recognition.interimResults = true;
-  recognition.onstart = () => { $('translator-microphone').textContent = 'Dejar de escuchar'; $('translator-status').textContent = 'Escuchando…'; };
-  recognition.onresult = event => {
-    if (translatorRecognition !== recognition || currentView !== 'translator') return;
-    const text = Array.from(event.results, result => result[0].transcript).join(' ');
-    $('translator-input').value = text.slice(0, 300);
-    if (event.results[event.results.length-1].isFinal) { recognition.stop(); void translatorTranslate(); }
-  };
-  recognition.onerror = event => {
-    if (event.error === 'aborted') return;
-    $('translator-status').textContent = event.error === 'not-allowed' ? 'Permite el micrófono en tu navegador o escribe el mensaje.'
-      : event.error === 'no-speech' ? 'No se escuchó una frase. Pulsa el micrófono para intentarlo otra vez.'
-        : 'No se pudo reconocer la voz. Revisa la conexión o escribe el mensaje.';
-  };
-  recognition.onend = () => { if (translatorRecognition === recognition) translatorRecognition = null; $('translator-microphone').textContent = 'Usar micrófono'; };
-  try { recognition.start(); } catch (_) { translatorRecognition = null; $('translator-status').textContent = 'No se pudo iniciar el micrófono. Puedes escribir el mensaje.'; }
-}
+// El micrófono usa SenaVoiceInput: estados claros, sin bloquear la cámara ni la página.
+// Sin voice_sign.js (pruebas aisladas) queda un micrófono inactivo en vez de romper la página.
+const translatorVoice = typeof SenaVoiceInput === 'undefined' ? {stop() {}, toggle() {}} : new SenaVoiceInput({
+  onInterim: text => {
+    $('translator-input').value = text.slice(0, SENA_VOICE_CONFIG.maxChars);
+    $('translator-status').textContent = `Escuchando: «${text}»`;
+  },
+  onFinal: (text, confidence) => {
+    $('translator-input').value = text.slice(0, SENA_VOICE_CONFIG.maxChars);
+    void translatorTranslate(text, confidence);
+  },
+  onState: (message, state) => {
+    if (typeof document === 'undefined') return;
+    if (message) $('translator-status').textContent = message;
+    $('translator-microphone').textContent = state === 'listening' ? 'Dejar de escuchar' : 'Usar micrófono';
+  },
+});
+function translatorMicrophone() { translatorVoice.toggle(); }
 
 if (typeof document !== 'undefined') {
   $('translator-to-voice').addEventListener('click', () => translatorDirection(false));
   $('translator-to-sign').addEventListener('click', () => translatorDirection(true));
-  $('translator-translate').addEventListener('click', translatorTranslate);
+  $('translator-translate').addEventListener('click', () => translatorTranslate());
   $('translator-microphone').addEventListener('click', translatorMicrophone);
   $('translator-stop').addEventListener('click', () => { translatorStop(); $('translator-status').textContent = 'Reproducción y micrófono detenidos.'; });
   $('translator-video').addEventListener('ended', () => translatorPlay(translatorPosition+1));

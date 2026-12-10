@@ -22,6 +22,7 @@
     <script defer="" src="/static/synthetic.js"></script>
     <script defer="" src="/static/accounts.js"></script>
     <script defer="" src="/static/conversation.js"></script>
+    <script defer="" src="/static/voice_sign.js"></script>
     <script defer="" src="/static/translator.js"></script>
     <script defer="" src="/static/lessons.js"></script>
     <script defer="" src="/static/learning.js"></script>
@@ -919,6 +920,7 @@
                     disponibles.
                   </p>
                 </div>
+                <div id="translator-signs" class="sign-strip-host" aria-live="polite" hidden=""></div>
                 <video
                   id="translator-video"
                   controls=""
@@ -1008,10 +1010,42 @@
                 aria-pressed="false"
                 aria-controls="learning-money-panel"
               >
-                Dinero
+                Dinero</button
+              ><button
+                class="secondary"
+                type="button"
+                data-learning-panel="learning-dictation-panel"
+                aria-pressed="false"
+                aria-controls="learning-dictation-panel"
+              >
+                Pregunta dictada
               </button>
             </div>
             <div class="learning-grid">
+              <article class="card" id="learning-dictation-panel" hidden="">
+                <p class="eyebrow">VOZ A SEÑA</p>
+                <h2>Pregunta del profesor</h2>
+                <p class="help">
+                  El profesor dice la pregunta (por ejemplo «¿Cuánto es dos más
+                  dos?») y el alumno ve el texto y cada seña en orden. Si una seña
+                  no está grabada se marca «Seña no encontrada».
+                </p>
+                <label for="dictation-input">Pregunta</label>
+                <div class="input-row">
+                  <input id="dictation-input" type="text" maxlength="300" placeholder="¿Cuánto es dos más dos?" autocomplete="off" />
+                </div>
+                <div class="input-row">
+                  <button id="dictation-microphone" type="button" class="secondary">Dictar con el micrófono</button
+                  ><button id="dictation-show" type="button" class="primary">Mostrar al alumno</button
+                  ><button id="dictation-answer" type="button" class="text-button" hidden="">Mostrar resultado</button>
+                </div>
+                <p id="dictation-status" class="help" role="status">
+                  El micrófono solo se activa al pulsar. Funciona en Chrome o Edge y
+                  puede necesitar internet; también puedes escribir la pregunta.
+                </p>
+                <div id="dictation-figure" class="math-figure dictation-figure" aria-hidden="true"></div>
+                <div id="dictation-result" class="sign-strip-host" aria-live="polite" hidden=""></div>
+              </article>
               <article class="card" id="learning-numbers-panel">
                 <p class="eyebrow">NÚMEROS EN LSM</p>
                 <h2>Del uno al diez</h2>

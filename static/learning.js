@@ -458,3 +458,73 @@ if (typeof document !== 'undefined' && mathGames) {
     mathSignButton($('math-count-sign'), mathCurrent.count.answer, '¿Cuántos puntos hay?', 'learning-count-panel');
   });
 }
+
+// ── Pregunta dictada (voz a seña para el alumno) ─────────────────────────────
+// El profesor dice «¿Cuánto es dos más dos?»: se muestra «¿Cuánto es 2 + 2?», los puntos de
+// cada número (hasta 20) y una ficha por seña (toma grabada o «Seña no encontrada»).
+let dictationParsed = null, dictationHeard = '', dictationConfidence = null;
+const dictationStrip = typeof document !== 'undefined' && typeof SenaSignStrip !== 'undefined' && $('dictation-result')
+  ? new SenaSignStrip($('dictation-result'), {
+      fetchSign: text => translatorFetchSign(text),
+      playVideo: entry => window.open(entry.url, '_blank', 'noopener'),
+    })
+  : null;
+function dictationFigure(parsed) {
+  const host = $('dictation-figure');
+  host.replaceChildren();
+  if (!parsed?.math || typeof mathFrames !== 'function') return;
+  const parts = parsed.tokens.filter(token => token.kind !== 'word');
+  const numbers = parts.filter(token => token.kind === 'number').map(token => Number(token.label));
+  if (!numbers.length || numbers.some(n => !Number.isInteger(n) || n < 0 || n > 20)) return;
+  for (const token of parts) {
+    if (token.label === '=') break;
+    host.append(token.kind === 'number' ? mathFrames(Number(token.label)) : lessonNode('span', token.label, 'dictation-operator'));
+  }
+}
+async function dictationShow(heard = '', confidence = null) {
+  dictationVoice.stop();
+  const text = $('dictation-input').value.trim();
+  if (!text) { $('dictation-status').textContent = 'Di o escribe una pregunta, por ejemplo «¿Cuánto es dos más dos?».'; return; }
+  $('dictation-status').textContent = `Buscando las señas de «${text}»…`;
+  await translatorLoad();
+  dictationParsed = SenaSpokenMath.parse(text, translatorIndex());
+  dictationHeard = typeof heard === 'string' ? heard : '';
+  dictationConfidence = confidence;
+  dictationStrip.render(dictationParsed, {heard: dictationHeard, confidence});
+  dictationFigure(dictationParsed);
+  const answer = $('dictation-answer');
+  answer.hidden = !(dictationParsed.math && dictationParsed.result !== null);
+  answer.textContent = 'Mostrar resultado';
+  const missing = dictationParsed.tokens.filter(token => !token.found).length;
+  $('dictation-status').textContent = translatorCatalogError || (dictationParsed.math
+    ? `Pregunta lista: ${dictationParsed.tokens.length - missing} de ${dictationParsed.tokens.length} señas disponibles.`
+    : 'No parece una operación: se muestran las señas de cada palabra.');
+}
+const dictationVoice = typeof SenaVoiceInput === 'undefined' ? {stop() {}, toggle() {}} : new SenaVoiceInput({
+  onInterim: text => {
+    if (typeof document === 'undefined') return;
+    $('dictation-input').value = text.slice(0, SENA_VOICE_CONFIG.maxChars);
+    $('dictation-status').textContent = `Escuchando: «${text}»`;
+  },
+  onFinal: (text, confidence) => {
+    $('dictation-input').value = text.slice(0, SENA_VOICE_CONFIG.maxChars);
+    void dictationShow(text, confidence);
+  },
+  onState: (message, state) => {
+    if (typeof document === 'undefined') return;
+    if (message) $('dictation-status').textContent = message;
+    $('dictation-microphone').textContent = state === 'listening' ? 'Dejar de escuchar' : 'Dictar con el micrófono';
+  },
+});
+if (typeof document !== 'undefined' && dictationStrip && $('dictation-show')) {
+  $('dictation-show').addEventListener('click', () => dictationShow());
+  $('dictation-input').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void dictationShow(); } });
+  $('dictation-microphone').addEventListener('click', () => dictationVoice.toggle());
+  $('dictation-answer').addEventListener('click', () => {
+    if (!dictationParsed) return;
+    const showing = $('dictation-answer').textContent === 'Ocultar resultado';
+    dictationStrip.render(dictationParsed, {heard: dictationHeard, confidence: dictationConfidence, showResult: !showing});
+    $('dictation-answer').textContent = showing ? 'Mostrar resultado' : 'Ocultar resultado';
+  });
+  document.addEventListener('sena:navigate', event => { if (event.detail.view !== 'learning') dictationVoice.stop(); });
+}
