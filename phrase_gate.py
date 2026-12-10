@@ -18,10 +18,12 @@
    filtros la bloquearon todo el tiempo. Si la MISMA palabra sigue arriba con
    ≥ SUSTAIN_CONFIDENCE durante SUSTAIN_SECONDS seguidos, solo se relaja el filtro
    de MOVIMIENTO; la forma de la mano tiene que seguir dentro de los ejemplos de esa
-   palabra (distancia ≤ 1) y no parecerse más a otra seña (rival ≤ 1). Medido: el
-   Hola real queda en forma ≤ 0.97 y rival ≤ 0.97; una «O» que el modelo leía como
-   Hola con 97 % tenía forma 1.48 y rival 4.3, y sigue rechazada. No aplica a letras
-   (una sola letra), a clases sin soporte ni a lecturas con poca confianza.
+   palabra (distancia ≤ 1) y no parecerse mucho más a otra seña (rival ≤ 1.6; la mano
+   abierta de Hola se parece a la de otras señas abiertas). Medido en 3 grabaciones
+   reales: el Hola de la persona queda en forma ≤ 0.97 y rival ≤ 1.44; una «O» que el
+   modelo leía como Hola con 97 % tenía forma 1.48 y rival 4.3, y sigue rechazada.
+   No aplica a letras (una sola letra), a clases sin soporte ni a lecturas con poca
+   confianza. Ese segundo seguro ya cuenta como estabilidad: no se espera otra vez.
 """
 import os
 import re
@@ -31,7 +33,8 @@ PHRASE_RELEASE_SECONDS = float(os.environ.get('SENA_PHRASE_RELEASE', '0.8'))
 SUSTAIN_SECONDS = float(os.environ.get('SENA_SUSTAIN_SECONDS', '1.0'))
 SUSTAIN_CONFIDENCE = float(os.environ.get('SENA_SUSTAIN_CONFIDENCE', '0.90'))
 NOVELTY_CODES = ('hand', 'rival', 'temporal')
-SHAPE_LIMIT = 1.0        # forma y rival: dentro del rango de los ejemplos de esa palabra
+SHAPE_LIMIT = 1.0        # forma: dentro del rango de los ejemplos de esa palabra
+RIVAL_LIMIT = 1.6        # rival: no mucho más parecida a otra seña
 
 
 def is_phrase(label):
@@ -60,7 +63,7 @@ def accept_sustained(details, label, held_for, scores=None):
             and len(str(label.get('text', ''))) >= 2 and held_for >= SUSTAIN_SECONDS):
         return details
     evidence = scores() if scores else {}
-    if evidence.get('hand', 0.) <= SHAPE_LIMIT and evidence.get('rival', 0.) <= SHAPE_LIMIT:
+    if evidence.get('hand', 0.) <= SHAPE_LIMIT and evidence.get('rival', 0.) <= RIVAL_LIMIT:
         return {'accepted': True, 'code': None, 'reason': None, 'sustained': True}
     return details
 
