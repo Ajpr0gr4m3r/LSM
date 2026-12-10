@@ -9,6 +9,7 @@ let phoneFrameCanvas = null;
 let phoneMessagesSignature = null;
 const phoneSpeech = new SenaSpeechQueue(window.speechSynthesis, window.SpeechSynthesisUtterance,
   error => { $p('phone-connection').textContent = typeof senaSpeechErrorMessage === 'function' ? senaSpeechErrorMessage(error) : 'Voz no disponible'; });
+if (typeof senaUnlockSpeech === 'function') senaUnlockSpeech(phoneSpeech);
 // Envía peticiones móviles con la llave temporal de la sala sin utilizar cuentas del estudio.
 async function phoneApi(route, body = {}) {
   const response = await fetch(route, {method: 'POST', headers: {'Content-Type': 'application/json'},

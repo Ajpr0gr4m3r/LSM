@@ -4,8 +4,8 @@
 // Gestiona la voz con una cola breve y sin cortar el mensaje que ya está sonando.
 class SenaSpeechQueue {
   // Conserva el sintetizador y prepara la consulta de voces instaladas.
-  // startTimeout: si la voz no empieza en ese tiempo, se da por fallida (Chrome a veces
-  // se queda «hablando» sin sonido y nunca avisa: sin esto la cola se bloqueaba para siempre).
+  // startTimeout: si la voz no empieza en ese tiempo, se da por fallida (Chrome y Safari a
+  // veces se quedan «hablando» sin sonido y nunca avisan: sin esto la cola se bloqueaba).
   constructor(synthesis, Utterance, onError = () => {}, {startTimeout = 2500, baseDuration = 4000, perCharacter = 150} = {}) {
     this.synthesis = synthesis;
     this.Utterance = Utterance;
@@ -14,7 +14,10 @@ class SenaSpeechQueue {
     this.pending = [];
     this.current = null;
     this.waiting = false;
-    this.remoteFailed = false;   // una voz en línea falló (p. ej. sin internet): usar solo voces instaladas
+    this.locked = false;          // el navegador pidió un toque del usuario («not-allowed»)
+    this.unlocked = false;        // ya hubo un toque en la página (ver senaUnlockSpeech)
+    this.remoteFailed = false;    // una voz en línea falló (p. ej. sin internet): usar solo voces instaladas
+    this.badVoices = new Set();   // voces que no sonaron en esta computadora
     this.lastVoice = null;
     // Some browsers load installed voices asynchronously. Query them early,
     // then again at playback time rather than caching an empty first result.
@@ -29,17 +32,32 @@ class SenaSpeechQueue {
     if (this.pending.some(item => item.text === text && item.locale === locale)) return;
     // Keep announcements near the live gesture instead of building a long lag.
     if (this.pending.length >= 4) this.pending.shift();
-    this.pending.push({text, locale});
+    this.pending.push({text, locale, attempt: 0});
     this.playNext();
   }
 
-  // Voz instalada del idioma pedido; luego cualquiera del idioma; si una voz en línea
-  // ya falló, solo voces instaladas (sin voz explícita el navegador usa la predeterminada).
+  // Primer toque o tecla en la página: Safari y Chrome solo dejan hablar después de
+  // una acción del usuario. Una frase vacía y muda «abre» la voz para el resto de la visita.
+  unlock() {
+    if (!this.synthesis || !this.Utterance) return;
+    try {
+      const silent = new this.Utterance('');
+      silent.volume = 0;
+      this.synthesis.speak(silent);
+    } catch (_) { /* sin voz en este navegador */ }
+    this.locked = false;
+    this.playNext();
+  }
+
+  // Voz instalada del idioma pedido; luego cualquiera del idioma. Se saltan las voces que
+  // ya fallaron aquí y, si una voz en línea falló, todas las voces en línea. Sin voz
+  // explícita (null) el navegador usa su voz predeterminada.
   chooseVoice(locale) {
     const normalize = lang => String(lang || '').replaceAll('_', '-').toLowerCase();
     const desired = normalize(locale);
     const base = desired.split('-')[0];
-    const voices = (this.synthesis.getVoices?.() || []).filter(v => !this.remoteFailed || v.localService);
+    const voices = (this.synthesis.getVoices?.() || [])
+      .filter(v => !this.badVoices.has(v.voiceURI || v.name) && (!this.remoteFailed || v.localService));
     return voices.find(v => v.localService && normalize(v.lang) === desired)
       || voices.find(v => v.localService && normalize(v.lang).split('-')[0] === base)
       || voices.find(v => normalize(v.lang) === desired)
@@ -49,11 +67,11 @@ class SenaSpeechQueue {
 
   // Selecciona voz e idioma y reproduce el siguiente mensaje al terminar el anterior.
   playNext() {
-    if (this.current || this.waiting || !this.pending.length) return;
+    if (this.current || this.waiting || this.locked || !this.pending.length) return;
     const item = this.pending.shift();
     const {text, locale} = item;
     const utterance = new this.Utterance(text);
-    const voice = this.chooseVoice(locale);
+    const voice = item.attempt >= 2 ? null : this.chooseVoice(locale);
     utterance.lang = locale;
     utterance.rate = 1;
     utterance.pitch = 1;
@@ -70,11 +88,20 @@ class SenaSpeechQueue {
       clear();
       this.current = null;
       this.waiting = true;
-      if (error && !['canceled', 'interrupted'].includes(error)) {
-        if (voice && !voice.localService && !item.retried) {
-          // La voz en línea no respondió: se repite una vez con una voz instalada.
-          this.remoteFailed = true;
-          this.pending.unshift({...item, retried: true});
+      if (error === 'not-allowed') {
+        // Falta un toque del usuario: la seña espera y suena en cuanto toque la página.
+        this.locked = true;
+        this.pending.unshift(item);
+        this.onError(error);
+      } else if (error && !['canceled', 'interrupted'].includes(error)) {
+        if (item.attempt < 2) {
+          // Otra oportunidad con otra voz (o la predeterminada): la seña no se pierde.
+          if (voice) {
+            this.badVoices.add(voice.voiceURI || voice.name);
+            if (!voice.localService) this.remoteFailed = true;
+          }
+          this.pending.unshift({...item, attempt: voice ? item.attempt + 1 : 2});
+          if (!voice) this.onError(error);
         } else {
           this.onError(error);
         }
@@ -82,7 +109,8 @@ class SenaSpeechQueue {
       // Starting synchronously inside onend can stall speech in WebKit.
       setTimeout(() => { this.waiting = false; this.playNext(); }, 60);
     };
-    // Si se dio por fallida, primero se libera la cola y después se cancela el motor.
+    // Si se dio por fallida, primero se libera la cola y después se cancela el motor
+    // (cancelar también desatasca un motor que se quedó «hablando» en silencio).
     const abandon = reason => {
       if (this.current !== utterance) return;
       finish(reason);
@@ -103,6 +131,18 @@ class SenaSpeechQueue {
     }, this.startTimeout);
     endTimer = setTimeout(() => abandon('timeout'), this.baseDuration + this.perCharacter * text.length);
   }
+}
+
+// Abre la voz con el primer toque, clic o tecla de la página, y de nuevo si el
+// navegador la vuelve a bloquear.
+function senaUnlockSpeech(queue) {
+  if (typeof document === 'undefined' || typeof document.addEventListener !== 'function' || !queue) return;
+  const unlock = () => {
+    if (queue.unlocked && !queue.locked) return;
+    queue.unlocked = true;
+    queue.unlock();
+  };
+  for (const type of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(type, unlock, true);
 }
 
 // Mensaje claro para cada falla de la voz del navegador.

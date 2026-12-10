@@ -6,6 +6,7 @@ let conversationSeen = new Set();
 const conversationEmpty = $('conversation-empty');
 const conversationSpeech = new SenaSpeechQueue(window.speechSynthesis, window.SpeechSynthesisUtterance,
   error => { $('conversation-status').textContent = typeof senaSpeechErrorMessage === 'function' ? senaSpeechErrorMessage(error) : 'Voz no disponible'; });
+if (typeof senaUnlockSpeech === 'function') senaUnlockSpeech(conversationSpeech);
 
 // Dibuja mensajes y borradores temporales y anuncia solamente respuestas nuevas de la otra persona.
 function conversationRender(data) {

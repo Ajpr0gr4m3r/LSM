@@ -1378,6 +1378,7 @@ const automaticSpeech = new SenaSpeechQueue(window.speechSynthesis, window.Speec
     notice(message, true);
     if ($('voice-test-status')) $('voice-test-status').textContent = message;
   });
+senaUnlockSpeech(automaticSpeech);
 // Configuración → Audio → «Probar voz»: comprueba el sonido sin hacer una seña.
 function testVoice() {
   if (!window.speechSynthesis) {

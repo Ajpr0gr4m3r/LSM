@@ -360,7 +360,7 @@ Lo que se corrigió con esas pruebas:
 | Personas zurdas | 13–14 % de tomas bien | `handedness.py`: si la mano que señala es la otra, la ventana se refleja (en LSM la mano dominante no cambia la seña). `SENA_HANDEDNESS=0` lo apaga. | 58–64 % (diestros: 67 %) |
 | Muy poca luz | manos en 16 % de los cuadros | `image_enhance.py`: aclara la imagen oscura antes de buscar las manos (servidor y navegador). `SENA_LIGHT_FIX=0` lo apaga. | 28 % (poca luz: 48 → 51 %) |
 | Muy cerca o muy abajo en la imagen | las manos salen del cuadro | Aviso de encuadre: «Sube las manos…», «Estás muy cerca…», «Tu cara sale…» | depende de que la persona se acomode |
-| La voz no sonaba | una seña confirmada con < 60 % no se leía, y si el navegador se quedaba «mudo» una vez, ya no volvía a hablar | se lee toda seña confirmada; si la voz no empieza en 2.5 s se cancela y sigue la cola; sin internet se cambia a una voz instalada; botón **Configuración → Audio → Probar voz** | — |
+| La voz no sonaba | una seña confirmada con < 60 % no se leía (en modo Sensible pasa más seguido), y si la voz en español del navegador se atascaba una vez, ya no volvía a hablar | se lee toda seña confirmada; si una voz no empieza en 2.5 s se desatasca el motor y la misma seña se repite con otra voz o la predeterminada; sin internet se usa una voz instalada; el primer toque en la página abre la voz (Safari/Chrome); botón **Configuración → Audio → Probar voz** | con una voz atascada: antes 0 de 6 señas se oyeron, ahora todas |
 
 Lo que NO se arregla con código: señas que el modelo confunde o bloquea aun con la toma original (M, N, Q, P, R, T, W, X, Y, Z, H, J, Gracias, No, Adiós, Te quiero; ver la tabla). Necesitan más tomas, de varias personas, y volver a entrenar.
 
