@@ -44,15 +44,20 @@ SUSTAIN_CONFIDENCE = float(os.environ.get('SENA_SUSTAIN_CONFIDENCE', '0.90'))
 # la mano subiendo: 4.95 → 2.0 → 1.45 y solo bajó de 1.0 a los 1.7 s; para Hola se
 # acepta hasta 2.0. El rival sigue en ≤ 1.6: es lo que separa a Hola de una «O»
 # leída como Hola (rival 4.3); la Hola real tuvo rival 0.93–1.0.
-FAST_SUSTAIN = {'hola': (float(os.environ.get('SENA_HOLA_SUSTAIN_SECONDS', '0.5')),
+# En vivo (otra luz, otro ángulo) la forma de la mano de quien presenta puede quedar
+# aún más lejos de los ejemplos: para Hola no se limita la forma y el rival se acepta
+# hasta 3.0 (la «O» leída como Hola tuvo 4.3). Lo que se exige es que la RED diga
+# Hola con ≥ 0.80 durante 0.4 s seguidos.
+FAST_SUSTAIN = {'hola': (float(os.environ.get('SENA_HOLA_SUSTAIN_SECONDS', '0.4')),
                          float(os.environ.get('SENA_HOLA_SUSTAIN_CONFIDENCE', '0.80')),
-                         float(os.environ.get('SENA_HOLA_SHAPE_LIMIT', '2.0')))}
+                         float(os.environ.get('SENA_HOLA_SHAPE_LIMIT', '99')),
+                         float(os.environ.get('SENA_HOLA_RIVAL_LIMIT', '3.0')))}
 
 
 def sustain_rule(label):
     """(segundos, confianza mínima, límite de forma) para aceptar esta palabra sostenida."""
     return FAST_SUSTAIN.get(str((label or {}).get('text', '')).casefold().strip('¡!¿? '),
-                            (SUSTAIN_SECONDS, SUSTAIN_CONFIDENCE, SHAPE_LIMIT))
+                            (SUSTAIN_SECONDS, SUSTAIN_CONFIDENCE, SHAPE_LIMIT, RIVAL_LIMIT))
 NOVELTY_CODES = ('hand', 'rival', 'temporal')
 SHAPE_LIMIT = 1.0        # forma: dentro del rango de los ejemplos de esa palabra
 RIVAL_LIMIT = 1.6        # rival: no mucho más parecida a otra seña
@@ -81,12 +86,12 @@ def accept_sustained(details, label, held_for, scores=None):
 
     ``scores`` calcula (solo si hace falta) la evidencia de forma, rival y movimiento.
     """
-    seconds, _, shape_limit = sustain_rule(label)
+    seconds, _, shape_limit, rival_limit = sustain_rule(label)
     if not (SUSTAIN_SECONDS > 0 and not details.get('accepted') and details.get('code') in NOVELTY_CODES
             and len(str(label.get('text', ''))) >= 2 and held_for >= seconds):
         return details
     evidence = scores() if scores else {}
-    if evidence.get('hand', 0.) <= shape_limit and evidence.get('rival', 0.) <= RIVAL_LIMIT:
+    if evidence.get('hand', 0.) <= shape_limit and evidence.get('rival', 0.) <= rival_limit:
         return {'accepted': True, 'code': None, 'reason': None, 'sustained': True}
     return details
 
