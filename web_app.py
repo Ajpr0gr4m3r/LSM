@@ -1476,9 +1476,9 @@ class Runtime:
         usable = hands and (quality['usable'] or not session.quality_gate)
         tracking_phase = session.update_recognition_tracking(hands, usable, now)
         if not usable:
-            if tracking_phase != 'tracking-gap' and getattr(session, 'pending_phrase', None):
+            from phrase_gate import hands_released, released_phrase
+            if getattr(session, 'pending_phrase', None) and hands_released(session, now, tracking_phase):
                 # La persona bajó las manos al terminar la frase: se confirma ahora.
-                from phrase_gate import released_phrase
                 label = released_phrase(session, now)
                 if label is not None:
                     output.update(phase='confirmed', confirmed=label, candidate=label,
@@ -1486,6 +1486,11 @@ class Runtime:
                     session.gesture_confirmed = True
                     session.last_confirmed = label['id']
                     session.cooldown = now + COOLDOWN_SECONDS
+                    # El gesto terminó: la siguiente seña (aunque sea la misma frase) empieza de cero.
+                    session.stable_label = None
+                    session.stable_count = 0
+                    session.stable_since_label = None
+                    session.recent_decisions.clear()
                     return output
             if TIMED_WINDOW and HAND_GAP_SECONDS > 0 and tracking_phase == 'tracking-gap':
                 # Se conserva el tiempo y el cuerpo; la mano se reconstruye después.
@@ -1683,7 +1688,7 @@ class Runtime:
                 session.pending_confidence = confidence
                 output['phrase_wait'] = round(remaining, 2)
                 output['stability'] = max(0, required - 1)
-                output['rejection_reason'] = 'Frase en curso: termina la seña completa para confirmarla.'
+                output['rejection_reason'] = 'Frase en curso: termínala y baja las manos para confirmarla.'
         pending = session.pending_phrase
         if pending and decision and label['id'] != pending['label']['id']:
             # Otra seña ya se aceptó: la frase pendiente no se terminó.

@@ -387,3 +387,39 @@ Se agregaron 8 personas con otra complexión (además de distancia, postura y lu
 | P19 Don Pepe · 70 años, lento y con temblor | general | 29/43 | 124/160 (78%) | 18 | 18 |
 | P20 Karla · 15 años, zurda y rápida | general | 26/43 | 111/160 (69%) | 13 | 36 |
 | P21 Héctor · robusto, de lado y lejos | general | 32/43 | 125/160 (78%) | 10 | 25 |
+
+## Cuarta ronda (10 dic, tarde): frases que tardaban o se perdían
+
+**Síntomas reportados:** tarda mucho en confirmar; las señas con movimiento o de varias señas («¿Cómo estás?», «Buenos días») no se detectan; aparece «esperando confirmación», no habla y luego se borra.
+
+**Causa (vista cuadro por cuadro en las 3 grabaciones reales):** la espera de las frases. Una frase solo se confirmaba de dos formas:
+
+- tras 2.4 s estable;
+- al bajar las manos, pero solo si pasaba más de 1 s sin manos.
+
+En la grabación 2, el segundo «¿Cómo estás?» duró 1.6 s y la persona empezó otra seña a los 0.8 s. La frase se quedó en «Frase en curso» y se perdió sin leerse.
+
+Al repetir la misma frase (sin otra seña en medio), el tiempo se contaba desde la vez anterior y se confirmaba a medias. En la grabación 1 pasó a los 0.8 s.
+
+**Cambios:**
+
+- Bajar las manos 0.4 s confirma la frase pendiente (`phrase_gate.hands_released`). En las grabaciones, la cámara pierde la mano 1–3 cuadros a mitad de seña en 52 de 61 huecos, así que esos cortes no la confirman antes de tiempo.
+- La misma frase se puede repetir.
+- La racha de cada frase empieza de cero en cada repetición.
+- Mientras espera, la pantalla dice «¿Cómo estás?» en curso… en vez de «Confirmando…», para que no parezca confirmada.
+
+| Grabación | Antes | Después |
+| --- | --- | --- |
+| rec1 | … ¿Cómo estás? 29.4 · ¿Cómo estás? **33.9** (0.8 s después de empezar) | … ¿Cómo estás? 29.4 · ¿Cómo estás? **35.7** (al terminar) |
+| rec2 | Hola 6.7 · ¿Cómo estás? 12.8 · Mucho gusto 37.8 | Hola 6.7 · ¿Cómo estás? 12.8 · **¿Cómo estás? 34.7** (antes se perdía) · Mucho gusto **37.2** |
+| rec3 | Hola 7.6 · ¿Cómo estás? 12.9 · Hola 34.5 · Buenas tardes 44.7 | igual |
+
+**Simulación (22 personas, frases y palabras):**
+
+- Mismos aciertos: 777 de 880 frente a 779.
+- Un error menos.
+- Las frases se confirman 0.5 s antes al bajar las manos (mediana: de 5.0 a 4.5 s desde que empieza la toma).
+
+Las tomas de prueba de «¿Cómo estás?» ya no están en el repositorio (se borraron en `3c277bd`); esa frase se comprobó con las grabaciones reales.
+
+Si se sostiene la frase sin bajar las manos, se sigue confirmando a los 2.4 s.
