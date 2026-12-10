@@ -86,6 +86,9 @@ LIGHT_MODE_EXIT_MS = LIGHT_MODE_MS * .4
 # segundos. Medido con videos reales: eran ≈14 ms por cuadro en promedio y picos
 # de 45 ms que se sentían como tirones. 0 = en cada cuadro, como en modo normal.
 LIGHT_RECOVERY_SECONDS = float(os.environ.get('SENA_LIGHT_RECOVERY', '0.3'))
+# Zurdos: si la mano que señala es la otra, la ventana se refleja antes de leerla
+# (handedness.py). SENA_HANDEDNESS=0 lo desactiva para comparar.
+HANDEDNESS = os.environ.get('SENA_HANDEDNESS', '1') != '0'
 HANDS = ((366, 429), (429, 492))
 
 
@@ -373,6 +376,8 @@ class Session:
         self.last_inference = 0
         self.last_model = None
         self.confirmed_tail = None
+        self.pending_phrase = None      # frase estable que espera terminar (phrase_gate.py)
+        self.pending_confidence = 0.
 
     def update_recognition_tracking(self, hands, usable, now):
         """Tolera hasta dos cuadros malos sin añadir puntos antiguos al modelo."""
@@ -429,6 +434,7 @@ class Runtime:
         self.snapshot_models = {}
         self.process = None
         self.job_id = None
+        self.math_process = None
         self.recovered_training_checked = False
         self.recovered_training_pid = None
         self.admin = AdminGuard(WEB_DATA / 'admin' / 'auth.json', default_config=TEAM_CONFIG)
@@ -733,7 +739,52 @@ class Runtime:
         old_model = ROOT / 'models' / 'lsm_model.h5'
         return {'profiles': profiles, 'minimum_samples': MIN_SAMPLES, 'recommended_samples': RECOMMENDED_SAMPLES, 'sequence_length': SEQUENCE_LENGTH,
                 'target_fps': CAPTURE_FPS, 'token': TOKEN, 'job': self.job() if include_studio else None,
-                'legacy_model': old_model.is_file(), 'activity': recent_activity() if include_studio else [], 'api_version': 2}
+                'legacy_model': old_model.is_file(), 'activity': recent_activity() if include_studio else [], 'api_version': 2,
+                'performance_warnings': self.performance_warnings(),
+                'math_model': self.math_model_state(include_studio)}
+
+    # Modelo de números del módulo de Matemáticas (math_lsm.py): resumen y entrenamiento.
+    def math_model_state(self, include_studio):
+        import math_lsm
+        info = math_lsm.summary()
+        result = {'labels': info['labels'], 'version': info['version']} if info else None
+        if include_studio:
+            result = {**(info or {}), 'available': bool(info), 'training': self.math_training()}
+            if math_lsm.LOG_PATH.is_file():
+                lines = math_lsm.LOG_PATH.read_text(encoding='utf-8', errors='replace').splitlines()
+                result['log'] = lines[-8:]
+        return result
+
+    def math_training(self):
+        return self.math_process is not None and self.math_process.poll() is None
+
+    def start_math_training(self):
+        """Genera variaciones y entrena en otro proceso: la cámara y la interfaz siguen libres."""
+        import math_lsm
+        if self.math_training() or self.training():
+            raise ValueError('Ya hay un entrenamiento en curso.')
+        math_lsm.LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        math_lsm.LOG_PATH.write_text('', encoding='utf-8')
+        env = os.environ.copy()
+        env.update(TF_CPP_MIN_LOG_LEVEL='2', PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
+        self.math_process = subprocess.Popen(
+            [sys.executable, '-u', str(ROOT / 'math_lsm.py'), '--generar', '--comparar', '--registro', str(math_lsm.LOG_PATH)],
+            cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {'started': True}
+
+    # Ahorro de energía, batería u OneDrive: avisos que explican por qué una PC va lenta.
+    def performance_warnings(self):
+        now = time.monotonic()
+        cached = getattr(self, '_performance_warnings', None)
+        if cached and now - cached[0] < 30:
+            return cached[1]
+        from platform_runtime import performance_warnings
+        try:
+            warnings = performance_warnings(ROOT)
+        except Exception:   # Un aviso nunca debe impedir usar la app.
+            warnings = []
+        self._performance_warnings = (now, warnings)
+        return warnings
 
     # Prepara el comparador de fotos con referencias entrenadas y grabaciones únicas de validación congelada.
     def prepare_snapshot(self, language):
@@ -976,7 +1027,8 @@ class Runtime:
         if image is None or image.shape[0] > 1080 or image.shape[1] > 1920:
             raise ValueError('Imagen inválida o demasiado grande.')
         mirrored = cv2.flip(image, 1)
-        _, result = mediapipe_detection(mirrored, self.image_detector(item))
+        from image_enhance import enhance
+        _, result = mediapipe_detection(enhance(mirrored)[0], self.image_detector(item))
         points = extract_keypoints(result)
         quality = landmark_quality(points)
         warnings = hand_image_quality(mirrored, points)['warnings']
@@ -1250,15 +1302,19 @@ class Runtime:
             session.holistic = mp.solutions.holistic.Holistic(model_complexity=1, min_detection_confidence=.5, min_tracking_confidence=.5)
         stage = time.perf_counter()
         mirrored = cv2.flip(image, 1)
-        _, results = mediapipe_detection(mirrored, session.holistic)
+        # Poca luz: el detector recibe la imagen aclarada; los
+        # avisos de luz siguen midiendo la imagen original (image_enhance.py).
+        from image_enhance import enhance
+        detected, light_fix = enhance(mirrored)
+        _, results = mediapipe_detection(detected, session.holistic)
         tracking_ms = (time.perf_counter()-stage)*1000
         stage = time.perf_counter()
-        results, recovered = self.recover_hand_tracking(session, mirrored, results, now)
+        results, recovered = self.recover_hand_tracking(session, detected, results, now)
         points = extract_keypoints(results)
         hands = hands_detected(results)
         recovery_ms = (time.perf_counter()-stage)*1000
         stage = time.perf_counter()
-        output = {'hands': hands, 'tracking_recovered': recovered, 'buffer': min(len(session.frames) // session.stride, SEQUENCE_LENGTH), 'captured': 0, 'draft_id': None,
+        output = {'hands': hands, 'tracking_recovered': recovered, 'light_fix': light_fix, 'buffer': min(len(session.frames) // session.stride, SEQUENCE_LENGTH), 'captured': 0, 'draft_id': None,
                   'candidate': None, 'confirmed': None, 'confidence': 0, 'stability': 0,
                   'stability_required': STABILITY_FRAMES, 'rejection_reason': None, 'rejection_code': None}
         if payload.get('show_hand_rig') is True:
@@ -1357,7 +1413,23 @@ class Runtime:
     # Separado de la cámara para poder reproducir tomas grabadas y medir la confirmación.
     def recognize(self, session, points, hands, quality, output, now, payload):
         started = time.perf_counter()
-        result = self._recognize(session, points, hands, quality, output, now, payload)
+        math_bundle = None
+        if payload.get('math') is True:
+            import math_lsm
+            math_bundle = math_lsm.load_model()
+        if math_bundle is not None:
+            # Matemáticas: solo números, con su propio modelo y «Seña no encontrada».
+            if getattr(session, 'math_reading', None) is None:
+                session.math_reading = math_lsm.MathReading()
+                session.reset()
+            usable = bool(hands) and (quality.get('usable') or not session.quality_gate)
+            output.update(session.math_reading.step(points, usable, quality.get('message'), now, math_bundle))
+            result = output
+        else:
+            if getattr(session, 'math_reading', None) is not None:
+                session.math_reading = None
+                session.reset()
+            result = self._recognize(session, points, hands, quality, output, now, payload)
         result['recognition_state'] = ('no_hands' if not hands else
             'low_quality' if not quality.get('usable') else 'confirmed' if result.get('confirmed') else
             'accepted' if result.get('candidate') else 'unknown' if result.get('rejection_code') == 'hand' else
@@ -1379,6 +1451,17 @@ class Runtime:
         usable = hands and (quality['usable'] or not session.quality_gate)
         tracking_phase = session.update_recognition_tracking(hands, usable, now)
         if not usable:
+            if tracking_phase != 'tracking-gap' and getattr(session, 'pending_phrase', None):
+                # La persona bajó las manos al terminar la frase: se confirma ahora.
+                from phrase_gate import released_phrase
+                label = released_phrase(session, now)
+                if label is not None:
+                    output.update(phase='confirmed', confirmed=label, candidate=label,
+                                  confidence=session.pending_confidence)
+                    session.gesture_confirmed = True
+                    session.last_confirmed = label['id']
+                    session.cooldown = now + COOLDOWN_SECONDS
+                    return output
             if TIMED_WINDOW and HAND_GAP_SECONDS > 0 and tracking_phase == 'tracking-gap':
                 # Se conserva el tiempo y el cuerpo; la mano se reconstruye después.
                 blank = np.array(points, dtype=np.float32, copy=True)
@@ -1444,6 +1527,12 @@ class Runtime:
             history = np.stack(session.frames)[::-1][::session.stride][::-1]
         if len(history) < SEQUENCE_LENGTH:
             history = np.concatenate([np.repeat(history[:1], SEQUENCE_LENGTH - len(history), 0), history])
+        if HANDEDNESS:
+            # Persona zurda: la ventana se refleja para leerla como las tomas de entrenamiento.
+            from handedness import left_handed, mirror
+            if left_handed(history[-SEQUENCE_LENGTH:]):
+                history = mirror(history)
+                output['mirrored'] = True
         raw_sequence = history[-SEQUENCE_LENGTH:]
         stage = time.perf_counter()
         sequence = prepare_sequence(raw_sequence, metadata.get('preprocessing'))
@@ -1512,6 +1601,12 @@ class Runtime:
             if held_motion(raw_sequence, session.confirmed_tail, previous_index, metadata):
                 details = {'accepted': False, 'code': 'motion_hold',
                            'reason': 'Seña con movimiento ya confirmada. Inicia el siguiente gesto.'}
+        from phrase_gate import accept_sustained, sustained
+        from recognition_decision import evidence
+        details = accept_sustained(details, label, sustained(session, label, confidence, now),
+                                   lambda: evidence(raw_sequence, index, metadata, confidence))
+        if details.get('sustained'):
+            output['accepted_by'] = 'sustained'
         decision = details['accepted']
         session.recent_decisions.append((label['id'], bool(decision)))
         output['rejection_reason'] = details.get('reason')
@@ -1533,6 +1628,9 @@ class Runtime:
         # stability requirement for the selected mode.
         required = max(3, stability_frames) if switching else (3 if immediate_test else max(3, stability_frames))
         output['stability_required'] = required
+        if details.get('sustained') and session.stable_label == label['id']:
+            # Ya lleva SUSTAIN_SECONDS segura y con la forma correcta: cuenta como estable.
+            session.stable_count = max(session.stable_count, required)
         output['stability'] = min(session.stable_count, required) if session.stable_label == label['id'] else 0
         if decision and session.gesture_confirmed and label['id'] == session.last_confirmed:
             output['phase'] = 'held'
@@ -1540,11 +1638,30 @@ class Runtime:
         rivals = any(accepted and identifier != label['id'] for identifier, accepted in session.recent_decisions)
         output['recent_votes'] = votes
         ready = decision and (session.stable_count >= required or (0 < RECENT_VOTES <= votes and not rivals))
+        from phrase_gate import phrase_ready, stable_since
+        stable_since(session, now)
+        if ready and not (session.gesture_confirmed and label['id'] == session.last_confirmed):
+            complete, remaining = phrase_ready(session, label, now)
+            if not complete:
+                # Frase de varias señas: se espera a que termine (o a que baje las manos).
+                ready = False
+                previous = session.pending_phrase
+                since = previous['since'] if previous and previous['label']['id'] == label['id'] else session.stable_since
+                session.pending_phrase = {'label': label, 'since': since}
+                session.pending_confidence = confidence
+                output['phrase_wait'] = round(remaining, 2)
+                output['stability'] = max(0, required - 1)
+                output['rejection_reason'] = 'Frase en curso: termina la seña completa para confirmarla.'
+        pending = session.pending_phrase
+        if pending and decision and label['id'] != pending['label']['id']:
+            # Otra seña ya se aceptó: la frase pendiente no se terminó.
+            session.pending_phrase = None
         if ready and (switching or (not session.gesture_confirmed and now >= session.cooldown)):
             output['phase'] = 'confirmed'
             session.gesture_confirmed = True
             output['confirmed'] = label
             session.last_confirmed = label['id']
+            session.pending_phrase = None
             session.confirmed_tail = raw_sequence[-8:].copy()
             session.cooldown = now + COOLDOWN_SECONDS
         output['latency_ms'] = round((time.monotonic() - now) * 1000)
@@ -1581,8 +1698,11 @@ class Runtime:
         env['MPLBACKEND'] = 'Agg'
         env['MPLCONFIGDIR'] = str(WEB_DATA / 'cache' / 'matplotlib')
         env['TF_CPP_MIN_LOG_LEVEL'] = '2'
+        # En Windows la salida a archivo usaría cp1252: un «≈» o «→» cerraría el entrenamiento.
+        env['PYTHONUTF8'] = '1'
+        env['PYTHONIOENCODING'] = 'utf-8'
         selection_args = ['--labels', *label_ids] if label_ids is not None else []
-        with (logs / f'{self.job_id}.log').open('w') as output:
+        with (logs / f'{self.job_id}.log').open('w', encoding='utf-8') as output:
             self.process = subprocess.Popen([sys.executable, '-u', str(ROOT / 'web_train.py'),
                                              '--language', language, '--epochs', str(epochs), '--job-id', self.job_id, '--strategy', strategy, *selection_args,
                                              '--synthetic-mode', synthetic_mode, '--synthetic-ratio', str(synthetic_ratio)],
@@ -2028,6 +2148,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError('Espera a que termine el entrenamiento para cambiar de versión.')
                     from studio_services import activate_version
                     result = activate_version(payload.get('language'), str(payload.get('version', '')))
+                elif route == '/api/models/math-train':
+                    result = RUNTIME.start_math_training()
                 elif route == '/api/train':
                     result = RUNTIME.start_training(payload.get('language'), payload.get('epochs', 40), payload.get('labels'), payload.get('strategy', 'baseline'),
                                                     payload.get('synthetic_mode', 'real'), payload.get('synthetic_ratio', 1.))
@@ -2073,6 +2195,13 @@ def prepare_startup_models(runtime):
 
 # Valida los argumentos de arranque, configura el servidor y libera detectores al cerrarlo.
 def main():
+    if sys.platform == 'win32':
+        # Si la salida se redirige a un archivo, Windows usaría cp1252 y un «→» la cerraría.
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.reconfigure(errors='replace')
+            except (AttributeError, ValueError):
+                pass
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--host', default='127.0.0.1', help='Escucha interna; usa un proxy HTTPS para acceso remoto.')
@@ -2144,6 +2273,9 @@ def main():
         address = args.public_url or f'http://127.0.0.1:{server.server_port}'
         print(f'\nPágina de Seña: {address}', flush=True)
         print('Modo: acceso público con administración protegida.' if args.public_url else 'Modo: solo esta computadora, sin inicio de sesión.', flush=True)
+        from platform_runtime import performance_warnings
+        for warning in performance_warnings(ROOT):
+            print(f'Aviso de velocidad: {warning}', flush=True)
         if args.quick_tunnel:
             print('La URL es temporal y deja de funcionar al cerrar esta ventana. Compártela solo con quien corresponda.', flush=True)
         if lan_ip:

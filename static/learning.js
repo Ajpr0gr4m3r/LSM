@@ -181,11 +181,29 @@ function renderLessonTiles() {
   const missing = lessonBook.missing(labels);
   // Números para contestar con señas en Matemáticas.
   const known = lessonBook.known(labels);
-  const numbers = SENA_NUMBER_WORDS.slice(1).filter(word => !known.has(SenaLessonBook.key(word)));
+  const mathKnown = new Set(mathModelLabels().map(label => SenaLessonBook.key(label.text)));
+  const numbers = SENA_NUMBER_WORDS.slice(1).filter(word => !known.has(SenaLessonBook.key(word)) && !mathKnown.has(SenaLessonBook.key(word)));
   const chips = missing.map(item => lessonNode('li', `${item.text}${item.uses > 1 ? ` (${item.uses} frases)` : ''}`, 'chip'));
   if (numbers.length) chips.push(lessonNode('li', numbers.length === 10 ? 'Números Uno a Diez (Matemáticas)' : `${numbers.join(', ')} (Matemáticas)`, 'chip'));
   $('lessons-missing').replaceChildren(...(chips.length ? chips
     : [lessonNode('li', 'Todas las señas de las lecciones ya están en el modelo.', 'help')]));
+}
+// Para maestros (modo administrador): estado del modelo de números y reentrenamiento.
+function renderMathModelAdmin() {
+  const info = typeof state !== 'undefined' ? state?.math_model : null, box = $('math-model-admin');
+  if (!box) return;
+  box.hidden = !(info && 'available' in info);
+  if (box.hidden) return;
+  const test = info.test, other = info.otras_senas;
+  $('math-model-status').textContent = info.available
+    ? `Reconoce: ${info.labels.map(item => item.text).join(', ')}. En tomas reales de prueba confirmó bien ${test.aceptadas - test.falsas_aceptadas} de ${test.tomas}`
+      + ` y mal ${test.falsas_aceptadas}; las demás dicen «Seña no encontrada».`
+      + (other ? ` Otras señas del dataset confundidas con un número: ${(100 * other.tasa).toFixed(1)} %.` : '')
+      + ' Nueve y Diez llevan movimiento y todavía no se leen.'
+    : 'Todavía no hay modelo de números: entrena para habilitar «Contestar con señas».';
+  $('math-model-train').disabled = !!info.training;
+  $('math-model-train').textContent = info.training ? 'Entrenando…' : 'Generar 250 variaciones y entrenar';
+  $('math-model-log').textContent = (info.log || []).join('\n');
 }
 function openLesson(id) {
   const lesson = lessonBook.lessons.find(item => item.id === id);
@@ -246,7 +264,9 @@ function renderPractice() {
     return;
   }
   $('practice-text').textContent = `Haz la seña: «${practiceRun.current.text}»`;
-  $('practice-progress').textContent = `${practiceRun.math ? 'Ejercicio' : 'Frase'}: ${phraseText} · seña ${practiceRun.position + 1} de ${practiceRun.steps.length}. Activa la cámara si está apagada.`;
+  $('practice-progress').textContent = practiceRun.mathModel
+    ? `Ejercicio: ${phraseText}. Haz el número con una mano, a la altura del pecho, y sostenlo un momento. Activa la cámara si está apagada.`
+    : `${practiceRun.math ? 'Ejercicio' : 'Frase'}: ${phraseText} · seña ${practiceRun.position + 1} de ${practiceRun.steps.length}. Activa la cámara si está apagada.`;
 }
 function startPractice(lessonId, phraseIndex) {
   const lesson = lessonBook.lessons.find(item => item.id === lessonId);
@@ -282,7 +302,7 @@ if (typeof document !== 'undefined' && lessonBook) {
     if (outcome) renderPractice();
   });
   document.addEventListener('sena:navigate', event => {
-    if (event.detail.view === 'learning') { if (lessonOpenId) openLesson(lessonOpenId); else renderLessonTiles(); }
+    if (event.detail.view === 'learning') { if (lessonOpenId) openLesson(lessonOpenId); else renderLessonTiles(); renderMathModelAdmin(); }
     if (event.detail.view !== 'translator' && practiceRun?.done) { practiceRun = null; }
     renderPractice();
   });
@@ -339,14 +359,20 @@ function mathFeedback(id, correct, score, text) {
   node.textContent = text || (correct ? '¡Correcto!' : 'Casi. Cuenta otra vez y vuelve a intentarlo.');
   $(id.replace('feedback', 'score')).textContent = `${score.correct} de ${score.total} al primer intento`;
 }
-// Contestar con señas: solo si el modelo activo reconoce ese número (Uno–Diez).
+// Números que reconoce el modelo de Matemáticas (math_lsm.py), aparte del modelo general.
+function mathModelLabels() { return (typeof state !== 'undefined' && state?.math_model?.labels) || []; }
+// Mientras un ejercicio espera la respuesta, la cámara lee solo números (app.js envía math: true).
+function mathReadingActive() { return !!(practiceRun && practiceRun.mathModel && !practiceRun.done); }
+// Contestar con señas: solo si un modelo reconoce ese número; si no, se contesta tocando.
 function mathSignButton(button, answer, title, panel) {
   const word = SENA_NUMBER_WORDS[answer];
-  const label = answer >= 1 && answer <= 10 && lessonBook ? lessonBook.known(lessonLabels()).get(SenaLessonBook.key(word)) : null;
+  const wanted = SenaLessonBook.key(word || '');
+  const mathLabel = answer >= 1 && answer <= 10 ? mathModelLabels().find(item => SenaLessonBook.key(item.text) === wanted) : null;
+  const label = mathLabel || (answer >= 1 && answer <= 10 && lessonBook ? lessonBook.known(lessonLabels()).get(wanted) : null);
   button.hidden = !label;
   button.onclick = !label ? null : () => {
     practiceRun = new SenaPracticeRun('matematicas', 0, [{ text: word, label }]);
-    Object.assign(practiceRun, { math: true, title: `${title} = ${answer}`, panel });
+    Object.assign(practiceRun, { math: true, mathModel: !!mathLabel, title: `${title} = ${answer}`, panel });
     renderPractice();
     navigateStudio('translator').then(() => {
       if (typeof translatorDirection === 'function' && $('translator-sign-pane').hidden) return translatorDirection(false);
@@ -414,6 +440,15 @@ if (typeof document !== 'undefined' && mathGames) {
   $('math-count-next').addEventListener('click', mathCount);
   $('math-compare-next').addEventListener('click', mathCompare);
   $('math-money-next').addEventListener('click', mathMoney);
+  $('math-model-train').addEventListener('click', async () => {
+    $('math-model-train').disabled = true;
+    try { await api('/api/models/math-train', {}); } catch (error) { notice(error.message); }
+    // El entrenamiento corre en otro proceso; aquí solo se consulta el avance.
+    const timer = setInterval(async () => {
+      await refresh(); renderMathModelAdmin();
+      if (!state?.math_model?.training) { clearInterval(timer); renderLessonTiles(); }
+    }, 3000);
+  });
   mathCount(); mathCompare(); mathMoney();
   // El modelo activo puede cambiar: actualizar «Contestar con señas» sin cambiar el ejercicio.
   document.addEventListener('sena:navigate', event => {

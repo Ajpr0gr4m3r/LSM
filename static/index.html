@@ -954,6 +954,12 @@
               <summary>Para maestros: señas que faltan grabar</summary>
               <p class="help">Estas señas aparecen en las lecciones pero el modelo activo todavía no las reconoce. Grábalas en Dataset (al menos 30 tomas en 3 sesiones distintas) y entrena: las frases se habilitan solas.</p>
               <ul id="lessons-missing" class="chips"></ul>
+              <div id="math-model-admin" class="math-model-admin" hidden>
+                <h3>Modelo de números (Matemáticas)</h3>
+                <p id="math-model-status" class="help"></p>
+                <button id="math-model-train" type="button" class="secondary">Generar 250 variaciones y entrenar</button>
+                <pre id="math-model-log" class="math-model-log" aria-live="polite"></pre>
+              </div>
             </details>
             <div class="math-intro">
               <h2 class="lessons-more">Matemáticas</h2>
@@ -2517,6 +2523,10 @@
                     />
                     Leer antes de confirmar (provisional)</label
                   >
+                  <div class="voice-test-row">
+                    <button id="voice-test" type="button" class="secondary">Probar voz</button>
+                    <p id="voice-test-status" class="help" aria-live="polite"></p>
+                  </div>
                   <p class="help">
                     Apagado: solo se leen señas confirmadas. Encendido: también
                     se lee una seña que ya pasó todos los filtros mientras

@@ -68,6 +68,12 @@ def ensure_environment():
 
 def diagnose():
     """Comprueba dependencias nativas en un proceso separado, sin abrir modelos."""
+    from platform_runtime import performance_warnings
+    warnings = performance_warnings(ROOT)
+    for warning in warnings:
+        print(f'Aviso de velocidad: {warning}', flush=True)
+    if not warnings:
+        print('Energía y carpeta: sin avisos de velocidad.', flush=True)
     code = """
 import platform, sys, time
 print('Sistema:', platform.platform(), flush=True)
@@ -106,6 +112,8 @@ def main():
             if not passes([str(ENV_PYTHON)], DEPENDENCY_CHECK):
                 raise RuntimeError('Las dependencias instaladas no coinciden con requirements.txt. '
                                    'Revisa los errores de instalación antes de iniciar el servidor.')
+        # Python en Windows escribe archivos y registros en cp1252 salvo que se pida UTF-8.
+        os.environ.setdefault('PYTHONUTF8', '1')
         if args.diagnostico:
             return diagnose()
         return subprocess.call([str(ENV_PYTHON), '-u', 'web_app.py', *web_args], cwd=ROOT)
