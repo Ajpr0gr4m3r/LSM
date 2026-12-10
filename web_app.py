@@ -1628,6 +1628,9 @@ class Runtime:
         # stability requirement for the selected mode.
         required = max(3, stability_frames) if switching else (3 if immediate_test else max(3, stability_frames))
         output['stability_required'] = required
+        if details.get('sustained') and session.stable_label == label['id']:
+            # Ya lleva SUSTAIN_SECONDS segura y con la forma correcta: cuenta como estable.
+            session.stable_count = max(session.stable_count, required)
         output['stability'] = min(session.stable_count, required) if session.stable_label == label['id'] else 0
         if decision and session.gesture_confirmed and label['id'] == session.last_confirmed:
             output['phase'] = 'held'
