@@ -177,7 +177,7 @@ def first_confirmation(runtime, session_class, stream, fps):
     return None, None
 
 
-def simulate_general(people, limit, version=None, log=print):
+def simulate_general(people, limit, version=None, log=print, hold_seconds=2.5, rest_seconds=0.):
     import web_app
     from replay_recognition import load_split
     from record_decisions import natural, hold
@@ -196,7 +196,12 @@ def simulate_general(people, limit, version=None, log=print):
         for number, (label, points) in enumerate(rows):
             varied = transform(points, person, rng)
             stream, offset = natural(varied, person['speed'], person['dropout'], seed=number + 1000 * p_index)
-            stream = noisy(stream + hold(varied, 25), person, rng)
+            tail = []
+            if rest_seconds > 0:   # al terminar, la persona baja las manos (como en la vida real)
+                rest = np.asarray(varied[-1], np.float32).copy()
+                rest[366:492] = 0
+                tail = [rest] * int(round(rest_seconds * 10))
+            stream = noisy(stream + hold(varied, int(round(hold_seconds * 10))) + tail, person, rng)
             confirmed, at = first_confirmation(runtime, web_app.Session, stream, person['fps'])
             results.append({'modelo': 'general', 'persona': p_index, 'seña': label['text'], 'id': label['id'],
                             'confirmada': confirmed and next(l['text'] for l in metadata['labels'] if l['id'] == confirmed),
@@ -284,6 +289,8 @@ def main():
     parser.add_argument('--limit', type=int, default=4, help='Tomas de prueba por seña')
     parser.add_argument('--version', help='Versión del modelo general (por defecto, la activa)')
     parser.add_argument('--solo', choices=['general', 'números'])
+    parser.add_argument('--sostener', type=float, default=2.5, help='Segundos que se sostiene el final de la seña')
+    parser.add_argument('--bajar-manos', type=float, default=0., help='Segundos con las manos abajo al terminar')
     parser.add_argument('--out')
     parser.add_argument('--report', nargs='+')
     args = parser.parse_args()
@@ -297,7 +304,7 @@ def main():
     if args.solo != 'general':
         results += simulate_math(people)
     if args.solo != 'números':
-        results += simulate_general(people, args.limit, args.version)
+        results += simulate_general(people, args.limit, args.version, hold_seconds=args.sostener, rest_seconds=args.bajar_manos)
     if args.out:
         Path(args.out).write_text(json.dumps(results, ensure_ascii=False), encoding='utf-8')
     print(report(results)[0])

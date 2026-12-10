@@ -376,6 +376,8 @@ class Session:
         self.last_inference = 0
         self.last_model = None
         self.confirmed_tail = None
+        self.pending_phrase = None      # frase estable que espera terminar (phrase_gate.py)
+        self.pending_confidence = 0.
 
     def update_recognition_tracking(self, hands, usable, now):
         """Tolera hasta dos cuadros malos sin añadir puntos antiguos al modelo."""
@@ -1449,6 +1451,17 @@ class Runtime:
         usable = hands and (quality['usable'] or not session.quality_gate)
         tracking_phase = session.update_recognition_tracking(hands, usable, now)
         if not usable:
+            if tracking_phase != 'tracking-gap' and getattr(session, 'pending_phrase', None):
+                # La persona bajó las manos al terminar la frase: se confirma ahora.
+                from phrase_gate import released_phrase
+                label = released_phrase(session, now)
+                if label is not None:
+                    output.update(phase='confirmed', confirmed=label, candidate=label,
+                                  confidence=session.pending_confidence)
+                    session.gesture_confirmed = True
+                    session.last_confirmed = label['id']
+                    session.cooldown = now + COOLDOWN_SECONDS
+                    return output
             if TIMED_WINDOW and HAND_GAP_SECONDS > 0 and tracking_phase == 'tracking-gap':
                 # Se conserva el tiempo y el cuerpo; la mano se reconstruye después.
                 blank = np.array(points, dtype=np.float32, copy=True)
@@ -1588,6 +1601,12 @@ class Runtime:
             if held_motion(raw_sequence, session.confirmed_tail, previous_index, metadata):
                 details = {'accepted': False, 'code': 'motion_hold',
                            'reason': 'Seña con movimiento ya confirmada. Inicia el siguiente gesto.'}
+        from phrase_gate import accept_sustained, sustained
+        from recognition_decision import evidence
+        details = accept_sustained(details, label, sustained(session, label, confidence, now),
+                                   lambda: evidence(raw_sequence, index, metadata, confidence))
+        if details.get('sustained'):
+            output['accepted_by'] = 'sustained'
         decision = details['accepted']
         session.recent_decisions.append((label['id'], bool(decision)))
         output['rejection_reason'] = details.get('reason')
@@ -1616,11 +1635,30 @@ class Runtime:
         rivals = any(accepted and identifier != label['id'] for identifier, accepted in session.recent_decisions)
         output['recent_votes'] = votes
         ready = decision and (session.stable_count >= required or (0 < RECENT_VOTES <= votes and not rivals))
+        from phrase_gate import phrase_ready, stable_since
+        stable_since(session, now)
+        if ready and not (session.gesture_confirmed and label['id'] == session.last_confirmed):
+            complete, remaining = phrase_ready(session, label, now)
+            if not complete:
+                # Frase de varias señas: se espera a que termine (o a que baje las manos).
+                ready = False
+                previous = session.pending_phrase
+                since = previous['since'] if previous and previous['label']['id'] == label['id'] else session.stable_since
+                session.pending_phrase = {'label': label, 'since': since}
+                session.pending_confidence = confidence
+                output['phrase_wait'] = round(remaining, 2)
+                output['stability'] = max(0, required - 1)
+                output['rejection_reason'] = 'Frase en curso: termina la seña completa para confirmarla.'
+        pending = session.pending_phrase
+        if pending and decision and label['id'] != pending['label']['id']:
+            # Otra seña ya se aceptó: la frase pendiente no se terminó.
+            session.pending_phrase = None
         if ready and (switching or (not session.gesture_confirmed and now >= session.cooldown)):
             output['phase'] = 'confirmed'
             session.gesture_confirmed = True
             output['confirmed'] = label
             session.last_confirmed = label['id']
+            session.pending_phrase = None
             session.confirmed_tail = raw_sequence[-8:].copy()
             session.cooldown = now + COOLDOWN_SECONDS
         output['latency_ms'] = round((time.monotonic() - now) * 1000)
