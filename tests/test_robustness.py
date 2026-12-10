@@ -90,6 +90,113 @@ class HandednessTests(unittest.TestCase):
         self.assertTrue(np.any(window[:, 366:429] != 0))
         self.assertFalse(np.any(window[:, 429:492] != 0))
 
+    def test_two_hand_sign_follows_the_hand_of_recent_one_hand_signs(self):
+        # Seña de dos manos que se mueven igual: el movimiento no dice cuál es la dominante.
+        both = np.stack([body(left_hand=hand(.6, .6 - i * .005), right_hand=hand(.4, .6 - i * .005))
+                         for i in range(30)])
+        self.assertFalse(handedness.left_handed(both))
+        self.assertTrue(handedness.two_hands(both))
+        self.assertIsNone(handedness.clear_side(both))
+        one_left = np.stack([body(right_hand=hand(.4, .6)) for _ in range(30)])
+        one_right = np.stack([body(left_hand=hand(.6, .6)) for _ in range(30)])
+        self.assertEqual(handedness.clear_side(one_left), 'left')
+        self.assertEqual(handedness.clear_side(one_right), 'right')
+        # Zurda: sus últimas señas de una mano fueron con la izquierda.
+        self.assertTrue(handedness.remembered_left([('left', 100.), ('left', 110.)], 120.))
+        # Diestra, sin historial, historial mezclado o muy viejo: no se refleja.
+        self.assertFalse(handedness.remembered_left([], 120.))
+        self.assertFalse(handedness.remembered_left([('right', 110.)], 120.))
+        self.assertFalse(handedness.remembered_left([('left', 100.), ('right', 115.)], 120.))
+        self.assertFalse(handedness.remembered_left([('left', 10.)], 120.))
+        # Diestra cuya otra mano se mueve más (una toma real de «Mal»): la memoria manda.
+        still = hand(.6, .7)
+        other_moves = np.stack([body(left_hand=still, right_hand=hand(.4, .6 - i * .01)) for i in range(30)])
+        self.assertTrue(handedness.left_handed(other_moves))
+        self.assertFalse(handedness.should_mirror(other_moves, [('right', 110.)], 120.))
+        self.assertTrue(handedness.should_mirror(other_moves, [], 120.))
+        self.assertTrue(handedness.should_mirror(both, [('left', 110.)], 120.))
+        self.assertFalse(handedness.should_mirror(both, [('left', 110.)], 120., memory=False))
+        # Una sola mano: decide la mano que se ve, no la memoria.
+        self.assertTrue(handedness.should_mirror(one_left, [('right', 110.)], 120.))
+        self.assertFalse(handedness.should_mirror(one_right, [('left', 110.)], 120.))
+
+    def test_server_mirrors_a_two_hand_sign_only_after_left_hand_signs(self):
+        import web_app
+        labels = [{'id': 'hola', 'text': 'Hola'}, {'id': 'si', 'text': 'Sí'}]
+        metadata = {'labels': labels, 'version': 'prueba', 'decision_input': 'single-window-v1'}
+
+        def run(session, frames, start):
+            runtime, result = web_app.Runtime(), None
+            with mock.patch.object(runtime, 'load_model', return_value=(object(), metadata)), \
+                    mock.patch.object(web_app, 'model_predict', return_value=np.array([[.9, .1]], np.float32)), \
+                    mock.patch.object(web_app, 'prepare_sequence', side_effect=lambda s, *_: s), \
+                    mock.patch.object(web_app, 'decision_details', return_value={'accepted': True}):
+                for step, frame in enumerate(frames):
+                    out = {'confidence': 0, 'stability': 0, 'candidate': None, 'confirmed': None,
+                           'rejection_reason': None, 'rejection_code': None}
+                    result = runtime.recognize(session, frame, True, {'usable': True, 'message': ''}, out,
+                                               start + step / 10, {'mode': 'test'})
+            return result
+
+        two = [body(left_hand=hand(.6, .6 - i * .004), right_hand=hand(.4, .6 - i * .004)) for i in range(32)]
+        fresh = web_app.Session('lsm')
+        self.assertFalse(run(fresh, two, 1000.).get('mirrored'))
+        lefty = web_app.Session('lsm')
+        lefty.hand_sides.append(('left', 999.))
+        self.assertTrue(run(lefty, two, 1000.).get('mirrored'))
+        righty = web_app.Session('lsm')
+        righty.hand_sides.append(('right', 999.))
+        self.assertFalse(run(righty, two, 1000.).get('mirrored'))
+        # Una seña de una mano confirmada queda en la memoria con su mano.
+        signer = web_app.Session('lsm')
+        run(signer, [body(right_hand=hand(.4, .6 - i * .004)) for i in range(32)], 2000.)
+        self.assertIn('left', [side for side, _ in signer.hand_sides])
+
+    def test_x_z_no_are_tried_with_the_other_hand_only_after_a_rejection(self):
+        import web_app
+        labels = [{'id': 'x', 'text': 'X'}, {'id': 'a', 'text': 'A'}]
+        metadata = {'labels': labels, 'version': 'prueba', 'decision_input': 'single-window-v1'}
+
+        def run(model_says_in_other_block):
+            def predict(model, batch):
+                other = np.any(batch[0, :, 429:492] != 0)
+                top = model_says_in_other_block if other else 1
+                probs = np.full((1, 2), .1, np.float32)
+                probs[0, top] = .9
+                return probs
+
+            def decide(points, probs, *_, **__):
+                ok = int(np.argmax(probs)) == 0
+                return {'accepted': ok, 'code': None if ok else 'rival', 'reason': None if ok else 'no'}
+            runtime, session, result = web_app.Runtime(), web_app.Session('lsm'), None
+            with mock.patch.object(runtime, 'load_model', return_value=(object(), metadata)), \
+                    mock.patch.object(web_app, 'model_predict', side_effect=predict), \
+                    mock.patch.object(web_app, 'prepare_sequence', side_effect=lambda s, *_: s), \
+                    mock.patch.object(web_app, 'decision_details', side_effect=decide):
+                for step in range(32):
+                    out = {'confidence': 0, 'stability': 0, 'candidate': None, 'confirmed': None,
+                           'rejection_reason': None, 'rejection_code': None}
+                    frame = body(left_hand=hand(.6, .6 - step * .004))      # mano en el bloque habitual
+                    result = runtime.recognize(session, frame, True, {'usable': True, 'message': ''}, out,
+                                               1000. + step / 10, {'mode': 'test'})
+            return result
+        # Con la otra mano el modelo ve X y la acepta: se usa esa lectura.
+        found = run(0)
+        self.assertEqual((found.get('candidate') or {}).get('id'), 'x')
+        self.assertTrue(found.get('mirrored'))
+        # Con la otra mano ve una seña que no es X, Z ni No: no se acepta nada nuevo.
+        other = run(1)
+        self.assertIsNone(other.get('candidate'))
+        self.assertFalse(other.get('mirrored'))
+
+    def test_word_without_validation_precision_does_not_break_recognition(self):
+        # Un modelo cuya validación no predijo nunca una seña guarda «precision: None».
+        from recognition_decision import confident_word_policy
+        policy = {'classes': {'0': {'supported': True, 'threshold': .4, 'margin': .05, 'max_hand_ratio': 1.}}}
+        metadata = {'labels': [{'id': 'adios', 'text': 'Adiós'}],
+                    'validation_by_class': [{'id': 'adios', 'precision': None, 'support': None}]}
+        self.assertIs(confident_word_policy(policy, 0, metadata, .99), policy)
+
 
 class LightTests(unittest.TestCase):
     def test_dark_frames_are_brightened_good_light_is_untouched(self):
@@ -123,6 +230,17 @@ class FramingTests(unittest.TestCase):
         self.assertIn('se salen por abajo', hint)
         quality = landmark_quality(frame)
         self.assertIn('aléjate un paso', quality['message'])
+
+    def test_shoulders_below_the_image_say_how_to_fix_it(self):
+        frame = body(left_hand=hand(.5, .7), shoulders=(.4, .6, 1.08))
+        frame[:132].reshape(33, 4)[[11, 12], 3] = .2
+        hint = framing_hint(self.pose(frame), frame[366:429].reshape(21, 3), frame[429:492].reshape(21, 3))
+        self.assertIn('hombros quedan fuera', hint)
+        self.assertIn('hombros quedan fuera', landmark_quality(frame)['message'])
+        # Hombros no vistos por otra razón (tapados, de lado): no se inventa la causa.
+        hidden = body(left_hand=hand(.5, .7))
+        hidden[:132].reshape(33, 4)[[11, 12], 3] = .2
+        self.assertIsNone(framing_hint(self.pose(hidden), hidden[366:429].reshape(21, 3), hidden[429:492].reshape(21, 3)))
 
     def test_too_close_and_too_far(self):
         close = body(left_hand=hand(.5, .6), shoulders=(.1, .9, .6))

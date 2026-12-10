@@ -64,5 +64,41 @@ class GeometryExpertTests(unittest.TestCase):
             with self.assertRaises(ValueError):apply_vote(x,p,vote)
             with self.assertRaises(ValueError):load_vote({**vote,'sha256':'bad'},directory)
 
+    def test_planar_expert_needs_raw_points_and_matches_live_and_batch(self):
+        from geometry_expert import (planar_features, PLANAR_FEATURE_VERSION, PLANAR_VOTE_VERSION,
+                                     planar_bone_summary)
+        from tools.fit_pooled_forest import fit_reliable_gates
+        raws=np.stack([sequence(moving=bool(i%2)) for i in range(10)])
+        x=np.stack([prepare_sequence(r,CHEST_PREPROCESSING) for r in raws])
+        f=planar_features(x,raws)
+        self.assertEqual(f.shape[1],features(x).shape[1]+planar_bone_summary(raws[0]).shape[0])
+        with self.assertRaises(ValueError):planar_features(x,raws[:3])
+        model=ExtraTreesClassifier(n_estimators=5,random_state=1).fit(f,np.arange(10)%2)
+        with tempfile.TemporaryDirectory() as folder:
+            directory=Path(folder);path=directory/'geometry_forest.npz'
+            export_forest(model,path,PLANAR_FEATURE_VERSION)
+            with self.assertRaises(ValueError):load_forest(path)          # versión equivocada
+            vote={'version':PLANAR_VOTE_VERSION,'feature_version':PLANAR_FEATURE_VERSION,'feature_count':f.shape[1],
+                  'class_count':2,'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+                  'thresholds':[.5,.5],'margins':[.05,.05]}
+            loaded=load_vote(vote,directory);p=np.tile([.9,.1],(len(x),1)).astype(np.float32)
+            batch=apply_vote(x,p,loaded,raw=raws)
+            self.assertTrue(np.any(batch.argmax(1)==1))             # el bosque corrige la clase 1
+            for i in range(len(x)):
+                np.testing.assert_allclose(batch[i],apply_vote(x[i],p[i],loaded,raw=raws[i]),atol=1e-6)
+            # Sin los puntos crudos no se inventan características: queda la red.
+            np.testing.assert_array_equal(apply_vote(x,p,loaded),p)
+            with self.assertRaises(ValueError):load_vote({**vote,'feature_version':FEATURE_VERSION},directory)
+
+    def test_reliable_gates_only_where_out_of_fold_precision_is_high(self):
+        from tools.fit_pooled_forest import fit_reliable_gates
+        sure=np.array([[.9,.1]]*6+[[.2,.8]]*6)
+        thresholds,margins,chosen=fit_reliable_gates(sure,np.array([0]*6+[1]*6))
+        self.assertLess(thresholds[0],1.01);self.assertLess(thresholds[1],1.01)
+        noisy=np.array([[.9,.1]]*6+[[.2,.8]]*6)
+        thresholds,margins,chosen=fit_reliable_gates(noisy,np.array([0]*5+[1]+[1]*6))
+        self.assertEqual(thresholds[0],1.01)                         # 5/6 = 83 %: no corrige
+        self.assertNotIn(0,chosen)
+
 
 if __name__=='__main__':unittest.main()

@@ -61,6 +61,41 @@ PEOPLE = [
      'hand_size': .95, 'mirror': False, 'roll': 10, 'speed': 1.2, 'jitter': .0015, 'dropout': 0, 'fps': 10},
     {'name': 'Raúl · zurdo, manos grandes, lejos', 'scale': .7, 'shift': (-.04, .04), 'hand_height': -.2,
      'hand_size': 1.15, 'mirror': True, 'roll': -6, 'speed': .8, 'jitter': .003, 'dropout': .05, 'fps': 10},
+    # Posturas y distancias extremas (agregadas el 10 dic).
+    {'name': 'Valeria · cuerpo girado 30°', 'scale': 1, 'shift': (.03, 0), 'hand_height': .08, 'hand_size': 1,
+     'mirror': False, 'roll': 0, 'speed': 1, 'jitter': .0015, 'dropout': 0, 'fps': 10, 'yaw': 30},
+    {'name': 'Tomás · cámara alta, mirando hacia abajo', 'scale': .9, 'shift': (0, .05), 'hand_height': -.08,
+     'hand_size': .95, 'mirror': False, 'roll': 0, 'speed': 1.1, 'jitter': .0015, 'dropout': 0, 'fps': 10, 'pitch': 25},
+    {'name': 'Camila · de pie, lejos y a un lado', 'scale': .5, 'shift': (.18, -.08), 'hand_height': -.05,
+     'hand_size': 1, 'mirror': False, 'roll': 0, 'speed': .9, 'jitter': .002, 'dropout': .03, 'fps': 10},
+    {'name': 'Iván · recargado hacia un lado', 'scale': 1.05, 'shift': (-.05, .02), 'hand_height': .03,
+     'hand_size': 1.05, 'mirror': False, 'roll': 4, 'speed': 1, 'jitter': .0015, 'dropout': 0, 'fps': 10, 'lean': .25},
+    {'name': 'Ruth · muy lejos (40 %)', 'scale': .4, 'shift': (0, -.1), 'hand_height': 0,
+     'hand_size': 1, 'mirror': False, 'roll': 0, 'speed': 1, 'jitter': .003, 'dropout': .08, 'fps': 10},
+    # Complexiones y estaturas (agregadas el 10 dic).
+    {'name': 'Mateo · complexión robusta, hombros anchos', 'scale': 1, 'shift': (0, .02), 'hand_height': .05,
+     'hand_size': 1.1, 'mirror': False, 'roll': 0, 'speed': 1, 'jitter': .0015, 'dropout': 0, 'fps': 10,
+     'shoulders': 1.25, 'head': .95},
+    {'name': 'Lupita · delgada, hombros angostos', 'scale': 1, 'shift': (.02, 0), 'hand_height': -.05,
+     'hand_size': .9, 'mirror': False, 'roll': 0, 'speed': 1.05, 'jitter': .0015, 'dropout': 0, 'fps': 10,
+     'shoulders': .8},
+    {'name': 'Leo · 7 años, cabeza grande y brazos cortos', 'scale': .9, 'shift': (0, .1), 'hand_height': -.05,
+     'hand_size': .8, 'mirror': False, 'roll': 0, 'speed': .9, 'jitter': .002, 'dropout': 0, 'fps': 10,
+     'shoulders': .85, 'reach': .85, 'head': 1.25},
+    {'name': 'Andrés · muy alto, brazos largos', 'scale': .95, 'shift': (0, -.08), 'hand_height': .1,
+     'hand_size': 1.12, 'mirror': False, 'roll': 0, 'speed': 1, 'jitter': .0015, 'dropout': 0, 'fps': 10,
+     'reach': 1.15, 'head': .92},
+    {'name': 'Rosa · sentada baja (silla o escritorio alto)', 'scale': 1.05, 'shift': (0, .12), 'hand_height': -.12,
+     'hand_size': 1, 'mirror': False, 'roll': 0, 'speed': 1, 'jitter': .0015, 'dropout': 0, 'fps': 10},
+    {'name': 'Don Pepe · 70 años, lento y con temblor', 'scale': .95, 'shift': (.03, .02), 'hand_height': .05,
+     'hand_size': 1.05, 'mirror': False, 'roll': 0, 'speed': .7, 'jitter': .0035, 'dropout': .03, 'fps': 10,
+     'shoulders': 1.1},
+    {'name': 'Karla · 15 años, zurda y rápida', 'scale': .9, 'shift': (-.04, 0), 'hand_height': 0,
+     'hand_size': .92, 'mirror': True, 'roll': 0, 'speed': 1.3, 'jitter': .002, 'dropout': 0, 'fps': 10,
+     'shoulders': .9},
+    {'name': 'Héctor · robusto, de lado y lejos', 'scale': .65, 'shift': (.08, -.03), 'hand_height': .05,
+     'hand_size': 1.1, 'mirror': False, 'roll': 0, 'speed': 1, 'jitter': .0025, 'dropout': .03, 'fps': 10,
+     'shoulders': 1.2, 'yaw': 20},
 ]
 
 # Pares izquierda/derecha de la pose de MediaPipe (0 = nariz no tiene par).
@@ -98,7 +133,7 @@ def transform(points, person, rng):
     left = points[:, 366:429].reshape(-1, 21, 3)
     right = points[:, 429:492].reshape(-1, 21, 3)
     pose_seen = pose[..., 3] > 0
-    inside_before = np.all((pose[..., :2] >= 0) & (pose[..., :2] <= 1), axis=-1)
+    outside_before = beyond(pose[..., :2])
     visible = np.all(pose[:, [11, 12], 3] >= .4, axis=1)
     if visible.any():
         shoulders = pose[visible][:, [11, 12], :2]
@@ -118,7 +153,7 @@ def transform(points, person, rng):
         face[:] = face[:, face_mirror_order()]
         center = np.array([1 - center[0], center[1]])
         pose_seen = pose[..., 3] > 0
-        inside_before = np.all((pose[..., :2] >= 0) & (pose[..., :2] <= 1), axis=-1)
+        outside_before = beyond(pose[..., :2])
     # 2. Altura de las manos (los brazos acompañan) y tamaño de la mano.
     lift = person['hand_height'] * width
     for hand in (left, right):
@@ -128,6 +163,43 @@ def transform(points, person, rng):
         hand[..., 1] = np.where(seen, hand[..., 1] + lift, 0)
     for joint, share in ARM.items():
         pose[:, joint, 1] = np.where(pose_seen[:, joint], pose[:, joint, 1] + lift * share, 0)
+    # 2a. Complexión: hombros más anchos o angostos (con codos y caderas), brazos más
+    # largos o cortos (las manos se alejan o acercan al centro del pecho) y cabeza más
+    # grande o chica respecto al cuerpo (niños: cabeza grande y brazos cortos).
+    shoulders_factor = person.get('shoulders', 1)
+    if shoulders_factor != 1:
+        for joint in (11, 12, 13, 14, 23, 24):
+            pose[:, joint, 0] = np.where(pose_seen[:, joint], center[0] + (pose[:, joint, 0] - center[0]) * shoulders_factor, 0)
+    reach = person.get('reach', 1)
+    if reach != 1:
+        for hand in (left, right):
+            seen = present(hand)
+            wrist = hand[:, :1, :2]
+            moved = center + (wrist - center) * reach
+            hand[..., :2] = np.where(seen[..., None], hand[..., :2] - wrist + moved, 0)
+        for joint, share in ARM.items():
+            factor = 1 + (reach - 1) * share
+            pose[:, joint, :2] = np.where(pose_seen[:, joint, None], center + (pose[:, joint, :2] - center) * factor, 0)
+    head = person.get('head', 1)
+    if head != 1:
+        nose = pose[:, 0, :2].copy()
+        seen_face = present(face)
+        face[..., :2] = np.where(seen_face[..., None], nose[:, None] + (face[..., :2] - nose[:, None]) * head, 0)
+        for joint in range(1, 11):
+            pose[:, joint, :2] = np.where(pose_seen[:, joint, None], nose + (pose[:, joint, :2] - nose) * head, 0)
+    # 2b. Postura: cuerpo girado (yaw: lo ancho se encoge), cámara alta o baja (pitch: lo
+    # alto se encoge) y cuerpo recargado a un lado (lean: cabeza y hombros se desplazan).
+    yaw, pitch = np.deg2rad(person.get('yaw', 0)), np.deg2rad(person.get('pitch', 0))
+    for region, seen in ((pose, pose_seen), (face, present(face)), (left, present(left)), (right, present(right))):
+        region[..., 0] = np.where(seen, center[0] + (region[..., 0] - center[0]) * np.cos(yaw), 0)
+        region[..., 1] = np.where(seen, center[1] + (region[..., 1] - center[1]) * np.cos(pitch), 0)
+    lean = person.get('lean', 0) * width
+    if lean:
+        head = list(range(0, 11))                      # nariz, ojos, orejas, boca
+        pose[:, head, 0] = np.where(pose_seen[:, head], pose[:, head, 0] + lean, 0)
+        pose[:, [11, 12], 0] = np.where(pose_seen[:, [11, 12]], pose[:, [11, 12], 0] + lean * .5, 0)   # hombros, la mitad
+        seen_face = present(face)
+        face[..., 0] = np.where(seen_face, face[..., 0] + lean, 0)
     # 3. Distancia, inclinación y lugar en la imagen (respecto al centro de los hombros).
     angle = np.deg2rad(person['roll'])
     rotation = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]], np.float32)
@@ -136,15 +208,37 @@ def transform(points, person, rng):
         moved = (region[..., :2] - center) @ rotation.T * person['scale'] + target
         region[..., :2] = np.where(seen[..., None], moved, 0)
         region[..., 2] = np.where(seen, region[..., 2] * person['scale'], 0)
-    # 4. Fuera de la imagen no se detecta: manos y cara desaparecen, la pose pierde visibilidad.
+    # 4. Fuera de la imagen. Calibrado con las tomas reales (MediaPipe): una mano o una
+    # cara con algunos puntos apenas fuera se sigue detectando (hasta ~0.17 fuera), pero
+    # no si la muñeca o el centro de la palma salen; la pose no desaparece de golpe: la
+    # visibilidad baja poco a poco según qué tan fuera queda el punto (codos y caderas
+    # reales: 0.94 dentro, 0.70 a 0.1 fuera, 0.55 a 0.2, 0.15 a 0.3, 0 a 0.4+).
     for hand in (left, right):
-        outside = np.any((hand[:, :, :2] < 0) | (hand[:, :, :2] > 1), axis=(1, 2))
-        hand[outside] = 0
-    face_out = np.any((face[:, :, :2] < 0) | (face[:, :, :2] > 1), axis=(1, 2))
-    face[face_out] = 0
-    pose_out = np.any((pose[..., :2] < 0) | (pose[..., :2] > 1), axis=-1) & inside_before
-    pose[..., 3] = np.where(pose_out & pose_seen, np.minimum(pose[..., 3], .1), pose[..., 3])
+        palm = hand[:, [0, 5, 9, 13, 17], :2].mean(axis=1)
+        lost = (beyond(hand[:, :1, :2])[:, 0] > 0) | (beyond(palm[:, None])[:, 0] > 0) | \
+            (beyond(hand[..., :2]).max(axis=1) > HAND_OUT_LIMIT)
+        hand[lost] = 0
+    seen_face = present(face)
+    face_center = np.where(seen_face.any(axis=1)[:, None],
+                           face[..., :2].sum(axis=1) / np.maximum(seen_face.sum(axis=1), 1)[:, None], .5)
+    face_lost = (beyond(face_center[:, None])[:, 0] > 0) | (beyond(face[..., :2]).max(axis=1) > HAND_OUT_LIMIT)
+    face[face_lost] = 0
+    before = np.interp(outside_before, OUT_DISTANCE, OUT_VISIBILITY)
+    after = np.interp(beyond(pose[..., :2]), OUT_DISTANCE, OUT_VISIBILITY)
+    fade = np.where(before > 0, np.minimum(after / np.maximum(before, 1e-6), 1), 1)
+    pose[..., 3] = np.where(pose_seen, pose[..., 3] * fade, pose[..., 3])
     return points
+
+
+# Qué tan fuera de la imagen queda cada punto (0 = dentro), y la visibilidad relativa
+# que da MediaPipe a un punto de la pose según esa distancia (medido en las tomas reales).
+OUT_DISTANCE = [0, .1, .2, .3, .45]
+OUT_VISIBILITY = [1, .75, .6, .2, 0]
+HAND_OUT_LIMIT = .1
+
+
+def beyond(xy):
+    return np.maximum(np.maximum(-xy, xy - 1), 0).max(axis=-1)
 
 
 def noisy(stream, person, rng):
@@ -164,20 +258,27 @@ def noisy(stream, person, rng):
     return out
 
 
-def first_confirmation(runtime, session_class, stream, fps):
+def first_confirmation(runtime, session_class, stream, fps, sensitive=False, start_after=0.):
     from record_decisions import camera
     session = session_class('lsm')
     for t, frame in camera(stream, fps):
         output = {'confidence': 0, 'stability': 0, 'candidate': None, 'confirmed': None,
                   'rejection_reason': None, 'rejection_code': None}
         result = runtime.recognize(session, frame, bool(np.any(frame[-126:])), {'usable': True, 'message': ''},
-                                   output, 1000. + t, {'mode': 'test'})
-        if result.get('confirmed'):
+                                   output, 1000. + t, {'mode': 'test', 'sensitive': sensitive})
+        if result.get('confirmed') and t >= start_after:
+            alternatives = result.get('alternatives') or []
+            first_confirmation.detail = {
+                'confianza': round(float(result.get('confidence', 0)), 3),
+                'segunda': [alternatives[1]['text'], round(alternatives[1]['confidence'], 3)] if len(alternatives) > 1 else None,
+                'por': result.get('accepted_by'), 'espejo': bool(result.get('mirrored'))}
             return result['confirmed']['id'], t
+    first_confirmation.detail = {}
     return None, None
 
 
-def simulate_general(people, limit, version=None, log=print, hold_seconds=2.5, rest_seconds=0.):
+def simulate_general(people, limit, version=None, log=print, hold_seconds=2.5, rest_seconds=0., sensitive=False,
+                     context=False, only=None):
     import web_app
     from replay_recognition import load_split
     from record_decisions import natural, hold
@@ -190,6 +291,9 @@ def simulate_general(people, limit, version=None, log=print, hold_seconds=2.5, r
     runtime.load_model = lambda language: bundle
     metadata = bundle[1]
     rows = load_split(metadata, 'test', 'lsm', limit)
+    # Sesión continua: antes de cada toma la persona hace una «A» (una sola mano) y baja
+    # las manos, como en el uso real; solo cuenta lo que se confirme después.
+    prime = next(points for label, points in rows if label['text'] == 'A') if context else None
     results = []
     for p_index, person in people:
         rng = np.random.default_rng(100 + p_index)
@@ -201,11 +305,24 @@ def simulate_general(people, limit, version=None, log=print, hold_seconds=2.5, r
                 rest = np.asarray(varied[-1], np.float32).copy()
                 rest[366:492] = 0
                 tail = [rest] * int(round(rest_seconds * 10))
-            stream = noisy(stream + hold(varied, int(round(hold_seconds * 10))) + tail, person, rng)
-            confirmed, at = first_confirmation(runtime, web_app.Session, stream, person['fps'])
+            before = []
+            if context:
+                primed = transform(prime, person, np.random.default_rng(7 + p_index))
+                first, _ = natural(primed, person['speed'], 0., seed=1)
+                down = np.asarray(primed[-1], np.float32).copy()
+                down[366:492] = 0
+                before = first + hold(primed, 10) + [down] * 15
+            start = len(before) / 10.
+            stream = noisy(before + stream + hold(varied, int(round(hold_seconds * 10))) + tail, person, rng)
+            if only and label['text'] not in only:
+                continue      # (el ruido ya se generó: las demás tomas quedan iguales que sin filtro)
+            confirmed, at = first_confirmation(runtime, web_app.Session, stream, person['fps'], sensitive, start)
+            if at is not None:
+                at -= start
             results.append({'modelo': 'general', 'persona': p_index, 'seña': label['text'], 'id': label['id'],
                             'confirmada': confirmed and next(l['text'] for l in metadata['labels'] if l['id'] == confirmed),
-                            'segundos': None if at is None else round(at - offset, 2)})
+                            'segundos': None if at is None else round(at - offset, 2),
+                            **first_confirmation.detail})
         log(f"{person['name']}: listo ({len(rows)} tomas)")
     return results
 
@@ -291,6 +408,10 @@ def main():
     parser.add_argument('--solo', choices=['general', 'números'])
     parser.add_argument('--sostener', type=float, default=2.5, help='Segundos que se sostiene el final de la seña')
     parser.add_argument('--bajar-manos', type=float, default=0., help='Segundos con las manos abajo al terminar')
+    parser.add_argument('--sensible', action='store_true', help='Modo de confirmación «Sensible» (el predeterminado de la app)')
+    parser.add_argument('--contexto', action='store_true',
+                        help='Sesión continua: antes de cada toma se hace una «A» con la misma mano')
+    parser.add_argument('--senas', help='Solo estas señas (texto, separadas por coma)')
     parser.add_argument('--out')
     parser.add_argument('--report', nargs='+')
     args = parser.parse_args()
@@ -304,7 +425,8 @@ def main():
     if args.solo != 'general':
         results += simulate_math(people)
     if args.solo != 'números':
-        results += simulate_general(people, args.limit, args.version, hold_seconds=args.sostener, rest_seconds=args.bajar_manos)
+        results += simulate_general(people, args.limit, args.version, hold_seconds=args.sostener, rest_seconds=args.bajar_manos, sensitive=args.sensible,
+                                   context=args.contexto, only=args.senas and set(args.senas.split(',')))
     if args.out:
         Path(args.out).write_text(json.dumps(results, ensure_ascii=False), encoding='utf-8')
     print(report(results)[0])

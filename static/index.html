@@ -2448,17 +2448,17 @@
                   </button>
                   <label for="inference-mode">Modo de confirmación</label
                   ><select id="inference-mode">
-                    <option value="sensitive">Sensible · desde 35 % según la seña</option>
                     <option value="balanced">
-                      Equilibrado · umbrales del modelo
+                      Equilibrado · umbrales del modelo (recomendado)
                     </option>
+                    <option value="sensitive">Sensible · desde 35 % según la seña</option>
                     <option value="strict">
                       Estricto · mínimo 95 % de confianza
                     </option>
                   </select>
                   <p class="help">
-                    Sensible confirma antes y puede confundir señas parecidas.
-                    Elige Equilibrado para recuperar los umbrales del modelo.
+                    Equilibrado se equivoca menos. Sensible confirma un poco antes,
+                    pero confunde más señas parecidas (p. ej. D, I y J).
                   </p>
                   <div class="local-note">
                     <svg class="icon" aria-hidden="true">
