@@ -6,7 +6,7 @@ class SenaSpeechQueue {
   // Conserva el sintetizador y prepara la consulta de voces instaladas.
   // startTimeout: si la voz no empieza en ese tiempo, se da por fallida (Chrome y Safari a
   // veces se quedan «hablando» sin sonido y nunca avisan: sin esto la cola se bloqueaba).
-  constructor(synthesis, Utterance, onError = () => {}, {startTimeout = 2500, baseDuration = 4000, perCharacter = 150} = {}) {
+  constructor(synthesis, Utterance, onError = () => {}, {startTimeout = 3000, baseDuration = 4000, perCharacter = 150} = {}) {
     this.synthesis = synthesis;
     this.Utterance = Utterance;
     this.onError = onError;
@@ -15,7 +15,6 @@ class SenaSpeechQueue {
     this.current = null;
     this.waiting = false;
     this.locked = false;          // el navegador pidió un toque del usuario («not-allowed»)
-    this.unlocked = false;        // ya hubo un toque en la página (ver senaUnlockSpeech)
     this.remoteFailed = false;    // una voz en línea falló (p. ej. sin internet): usar solo voces instaladas
     this.badVoices = new Set();   // voces que no sonaron en esta computadora
     this.lastVoice = null;
@@ -36,15 +35,12 @@ class SenaSpeechQueue {
     this.playNext();
   }
 
-  // Primer toque o tecla en la página: Safari y Chrome solo dejan hablar después de
-  // una acción del usuario. Una frase vacía y muda «abre» la voz para el resto de la visita.
+  // Toque o tecla en la página después de que el navegador bloqueó la voz («not-allowed»):
+  // la seña pendiente se reproduce DENTRO de ese toque, que es lo que Safari y Chrome
+  // aceptan. (No se usa una frase vacía para «abrir» la voz: en Safari puede quedarse
+  // atorada sin terminar y retrasar la siguiente seña.)
   unlock() {
-    if (!this.synthesis || !this.Utterance) return;
-    try {
-      const silent = new this.Utterance('');
-      silent.volume = 0;
-      this.synthesis.speak(silent);
-    } catch (_) { /* sin voz en este navegador */ }
+    if (!this.synthesis || !this.Utterance || !this.locked) return;
     this.locked = false;
     this.playNext();
   }
@@ -126,8 +122,10 @@ class SenaSpeechQueue {
       finish(error.message || 'unknown');
       return;
     }
+    // Si no empezó a tiempo se da por atorada aunque el navegador diga que «está hablando»
+    // (Safari se queda así): cancelar la desatasca y la seña se repite con otra voz.
     startTimer = setTimeout(() => {
-      if (!started && !this.synthesis.speaking) abandon('no-start');
+      if (!started) abandon('no-start');
     }, this.startTimeout);
     endTimer = setTimeout(() => abandon('timeout'), this.baseDuration + this.perCharacter * text.length);
   }
@@ -137,11 +135,7 @@ class SenaSpeechQueue {
 // navegador la vuelve a bloquear.
 function senaUnlockSpeech(queue) {
   if (typeof document === 'undefined' || typeof document.addEventListener !== 'function' || !queue) return;
-  const unlock = () => {
-    if (queue.unlocked && !queue.locked) return;
-    queue.unlocked = true;
-    queue.unlock();
-  };
+  const unlock = () => { if (queue.locked) queue.unlock(); };
   for (const type of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(type, unlock, true);
 }
 

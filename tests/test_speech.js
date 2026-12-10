@@ -68,7 +68,7 @@ function harness() {
   queue.enqueue('Sí', 'es-MX');
   queue.enqueue('No', 'es-MX');
   assert.equal(spoken[0].voice, local);
-  run(2500);                       // nunca empezó a hablar
+  run(3000);                       // nunca empezó a hablar
   assert.deepEqual(errors, [], 'primero se reintenta, sin molestar al usuario');
   assert.equal(cancelled.length, 1, 'cancelar desatasca el motor');
   run(60);
@@ -86,6 +86,19 @@ function harness() {
   spoken.at(-1).onstart(); spoken.at(-1).onend(); run(60);
   queue.enqueue('Gracias', 'es-MX');
   assert.equal(spoken.at(-1).text, 'Gracias');
+}
+
+// 2b. Safari atorado: dice que «está hablando» pero nunca empieza. Igual se desatasca.
+{
+  const {context, spoken, errors, cancelled, run} = harness();
+  const synthesis = {paused: false, speaking: true, getVoices: () => [], speak: u => spoken.push(u), cancel: () => { cancelled.push(1); synthesis.speaking = false; }};
+  class Utterance { constructor(text) { this.text = text; } }
+  const queue = new context.Queue(synthesis, Utterance, error => errors.push(error));
+  queue.enqueue('Hola', 'es-MX');
+  run(3000);
+  assert.equal(cancelled.length, 1);
+  run(60);
+  assert.equal(spoken.at(-1).text, 'Hola', 'la seña se repite después de desatascar');
 }
 
 // 3. Una voz en línea sin internet: se repite una vez con una voz instalada.
@@ -124,9 +137,8 @@ function harness() {
   queue.enqueue('Gracias', 'es-MX');
   assert.equal(spoken.length, 1, 'bloqueada: no insiste hasta que el usuario toque');
   queue.unlock();
-  assert.equal(spoken[1].text, '', 'frase muda para abrir la voz');
-  assert.equal(spoken[1].volume, 0);
-  assert.equal(spoken[2].text, 'Hola', 'la seña pendiente suena después del toque');
+  assert.equal(spoken[1].text, 'Hola', 'la seña pendiente suena dentro del toque');
+  assert.equal(spoken.length, 2, 'sin frases vacías');
 }
 
 // 4. Una seña CONFIRMADA se lee aunque su probabilidad sea baja (ya pasó los umbrales calibrados).
