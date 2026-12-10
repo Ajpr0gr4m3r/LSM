@@ -1485,8 +1485,12 @@ class Runtime:
             return output
         model, metadata = bundle
         stability_frames = max(1, int(metadata.get('stability_frames', STABILITY_FRAMES)))
+        sensitive = payload.get('sensitive') is True and payload.get('strict') is not True
+        if sensitive:
+            metadata = {**metadata, 'live_sensitive': True}
+            stability_frames = max(3, stability_frames - 1)
         output['stability_required'] = stability_frames
-        model_identity = (metadata.get('version'), metadata.get('created_at'))
+        model_identity = (metadata.get('version'), metadata.get('created_at'), sensitive, payload.get('strict') is True)
         if session.last_model != model_identity:
             session.probabilities.clear()
             session.stable_label = None
@@ -1602,7 +1606,7 @@ class Runtime:
         # A new sign can follow the previous one without a no-hands gap.
         # Isolated high-confidence frames are not stable gestures. Require
         # three observations even for the first sign; transitions retain the
-        # calibrated stability requirement. No confidence threshold is reduced.
+        # stability requirement for the selected mode.
         required = max(3, stability_frames) if switching else (3 if immediate_test else max(3, stability_frames))
         output['stability_required'] = required
         output['stability'] = min(session.stable_count, required) if session.stable_label == label['id'] else 0

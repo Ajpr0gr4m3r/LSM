@@ -924,6 +924,7 @@ async function sendFrame(mark, failures = 0, waitingSince = null) {
       expected_label: $('expected-label').value || null,
       show_hand_rig: $('show-hand-rig').checked,
       mode: mode === 'test' && $('snapshot-mode').checked ? 'preview' : mode,
+      sensitive: (localStorage.getItem('sena-confirmation') || 'sensitive') === 'sensitive',
       strict: localStorage.getItem('sena-confirmation') === 'strict',
       // Un ejercicio de Matemáticas espera un número: el servidor usa el modelo de números.
       math: typeof mathReadingActive === 'function' && mathReadingActive(),

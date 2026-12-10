@@ -1184,7 +1184,7 @@ $('reduce-motion').addEventListener('change', () => {
   localStorage.setItem('sena-reduce-motion', String($('reduce-motion').checked));
   document.documentElement.dataset.reduceMotion = String($('reduce-motion').checked);
 });
-$('inference-mode').value = localStorage.getItem('sena-confirmation') || 'balanced';
+$('inference-mode').value = localStorage.getItem('sena-confirmation') || 'sensitive';
 $('inference-mode').addEventListener('change', () =>
   localStorage.setItem('sena-confirmation', $('inference-mode').value),
 );

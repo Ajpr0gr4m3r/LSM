@@ -2448,6 +2448,7 @@
                   </button>
                   <label for="inference-mode">Modo de confirmación</label
                   ><select id="inference-mode">
+                    <option value="sensitive">Sensible · desde 35 % según la seña</option>
                     <option value="balanced">
                       Equilibrado · umbrales del modelo
                     </option>
@@ -2456,8 +2457,8 @@
                     </option>
                   </select>
                   <p class="help">
-                    El modo estricto puede rechazar más señas. No baja los
-                    umbrales calibrados ni cambia los pesos del modelo.
+                    Sensible confirma antes y puede confundir señas parecidas.
+                    Elige Equilibrado para recuperar los umbrales del modelo.
                   </p>
                   <div class="local-note">
                     <svg class="icon" aria-hidden="true">
