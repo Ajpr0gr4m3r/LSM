@@ -1110,8 +1110,12 @@ function showPrediction(result) {
   const unmatched = result.hands && !result.candidate && !result.confirmed && (result.proposed_candidate || result.rejection_code);
   showPrediction.unmatched = unmatched ? (showPrediction.unmatched || 0) + 1 : 0;
   if (result.candidate || result.confirmed) {
+    // Frase de varias señas esperando a que termine: no se muestra como confirmada
+    // (todavía no se lee en voz alta ni entra a la conversación).
+    const phraseWaiting = !result.confirmed && result.phrase_wait != null;
     $('result-word').textContent = (result.confirmed || result.phase === 'held')
       ? (result.confirmed || result.candidate).text
+      : phraseWaiting ? `«${result.candidate.text}» en curso…`
       : (result.stability >= 2 ? sessionConfirmedText(result) : 'Observando el gesto…');
     $('result-description').textContent =
       result.rejection_reason ||

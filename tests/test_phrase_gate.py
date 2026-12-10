@@ -19,7 +19,7 @@ def frame(hand=True):
 
 
 class PhraseGateTests(unittest.TestCase):
-    def run_stream(self, label_text, details, seconds, confidence=.95, hands_until=None, scores=None):
+    def run_stream(self, label_text, details, seconds, confidence=.95, hands_until=None, scores=None, hands_at=None):
         runtime, session = web_app.Runtime(), web_app.Session('lsm')
         labels = [{'id': 'x', 'text': label_text}, {'id': 'otra', 'text': 'B'}]
         metadata = {'labels': labels, 'version': 'prueba', 'decision_input': 'single-window-v1'}
@@ -31,7 +31,7 @@ class PhraseGateTests(unittest.TestCase):
                 mock.patch('recognition_decision.evidence', return_value=dict(scores or {'hand': .8, 'rival': .7, 'temporal': 2.})):
             for step in range(int(seconds * 10)):
                 t = step / 10
-                hand = hands_until is None or t < hands_until
+                hand = hands_at(t) if hands_at else (hands_until is None or t < hands_until)
                 out = {'confidence': 0, 'stability': 0, 'candidate': None, 'confirmed': None,
                        'rejection_reason': None, 'rejection_code': None}
                 result = runtime.recognize(session, frame(hand), hand, {'usable': hand, 'message': ''}, out,
@@ -51,6 +51,29 @@ class PhraseGateTests(unittest.TestCase):
         confirmed = self.run_stream('¿Cómo estás?', {'accepted': True, 'code': None}, 6, hands_until=1.6)
         self.assertEqual([text for _, text in confirmed], ['¿Cómo estás?'])
         self.assertGreater(confirmed[0][0], 1.6)
+
+    def test_phrase_is_confirmed_when_hands_drop_even_if_the_next_sign_starts_soon(self):
+        # Grabación real: «¿Cómo estás?» rápido (1.6 s), manos fuera 0.8 s y luego otra seña.
+        # Antes se esperaba a que terminara el hueco de 1 s y la frase se perdía.
+        confirmed = self.run_stream('¿Cómo estás?', {'accepted': True, 'code': None}, 4,
+                                    hands_at=lambda t: t < 1.6 or t >= 2.4)
+        self.assertGreaterEqual(len(confirmed), 1)
+        self.assertEqual(confirmed[0][1], '¿Cómo estás?')
+        self.assertLess(confirmed[0][0], 2.4, 'se confirma al bajar las manos, antes de la siguiente seña')
+        self.assertGreaterEqual(confirmed[0][0], 1.6 + phrase_gate.PHRASE_RELEASE_GAP - .05)
+
+    def test_the_same_phrase_twice_in_a_row_is_confirmed_twice(self):
+        both = lambda t: (t < 1.6) or (2.3 <= t < 3.9)
+        confirmed = self.run_stream('¿Cómo estás?', {'accepted': True, 'code': None}, 6, hands_at=both)
+        self.assertEqual([text for _, text in confirmed], ['¿Cómo estás?', '¿Cómo estás?'])
+        self.assertGreaterEqual(confirmed[1][0], 3.9, 'la segunda también espera a que termine')
+
+    def test_losing_the_hand_one_or_two_frames_mid_phrase_does_not_confirm_early(self):
+        flicker = lambda t: not (1.0 <= t < 1.2)
+        confirmed = self.run_stream('¿Cómo estás?', {'accepted': True, 'code': None}, 6, hands_at=flicker)
+        steady = self.run_stream('¿Cómo estás?', {'accepted': True, 'code': None}, 6)
+        self.assertEqual([text for _, text in confirmed], ['¿Cómo estás?'])
+        self.assertGreaterEqual(confirmed[0][0], steady[0][0] - .3)
 
     def test_a_brief_flash_of_a_phrase_is_never_confirmed(self):
         confirmed = self.run_stream('¿Cómo estás?', {'accepted': True, 'code': None}, 4, hands_until=.6)

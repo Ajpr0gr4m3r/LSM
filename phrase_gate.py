@@ -6,7 +6,11 @@
    lleva PHRASE_SECONDS como lectura aceptada y estable (las tomas de frase duran
    3 s; en una grabación real «¿Cómo estás?» duró ≈3.5 s y el modelo la proponía
    desde el primer segundo), o cuando la persona baja las manos después de al
-   menos PHRASE_RELEASE_SECONDS. Si a mitad de la frase el modelo cambia a otra
+   menos PHRASE_RELEASE_SECONDS. «Bajar las manos» = PHRASE_RELEASE_GAP sin manos
+   útiles: antes se esperaba a que terminara el hueco de seguimiento (1 s) y, si la
+   persona hacía otra seña antes (en las grabaciones reales, 0.8 s después), la
+   frase se perdía sin confirmarse ni leerse. 0.4 s: en las grabaciones, a mitad de
+   una seña la cámara pierde la mano 1–3 cuadros casi siempre (52 de 61 huecos). Si a mitad de la frase el modelo cambia a otra
    (p. ej. a «¿Cómo te llamas?»), la cuenta vuelve a empezar con la nueva. No se
    usa «las manos se quedaron quietas» como final: la segunda parte de
    «¿Cómo estás?» es un movimiento pequeño y se confundía con el final.
@@ -30,6 +34,7 @@ import re
 
 PHRASE_SECONDS = float(os.environ.get('SENA_PHRASE_SECONDS', '2.4'))
 PHRASE_RELEASE_SECONDS = float(os.environ.get('SENA_PHRASE_RELEASE', '0.8'))
+PHRASE_RELEASE_GAP = float(os.environ.get('SENA_PHRASE_RELEASE_GAP', '0.4'))
 SUSTAIN_SECONDS = float(os.environ.get('SENA_SUSTAIN_SECONDS', '1.0'))
 SUSTAIN_CONFIDENCE = float(os.environ.get('SENA_SUSTAIN_CONFIDENCE', '0.90'))
 NOVELTY_CODES = ('hand', 'rival', 'temporal')
@@ -69,8 +74,13 @@ def accept_sustained(details, label, held_for, scores=None):
 
 
 def stable_since(session, now):
-    """Momento en que empezó la racha estable actual (la lleva update_stability)."""
-    if not hasattr(session, 'stable_since') or getattr(session, 'stable_since_label', None) != session.stable_label:
+    """Momento en que empezó la racha estable actual (la lleva update_stability).
+
+    También empieza de nuevo cuando la racha vuelve a 1 aunque sea la misma seña:
+    si no, al repetir una frase (sin otra seña en medio) se contaba el tiempo desde
+    la vez anterior y se confirmaba a medias (grabación real: 0.8 s)."""
+    if (not hasattr(session, 'stable_since') or getattr(session, 'stable_since_label', None) != session.stable_label
+            or getattr(session, 'stable_count', 0) <= 1):
         session.stable_since_label, session.stable_since = session.stable_label, now
     return session.stable_since
 
@@ -83,10 +93,21 @@ def phrase_ready(session, label, now):
     return elapsed >= PHRASE_SECONDS, max(0., PHRASE_SECONDS - elapsed)
 
 
+def hands_released(session, now, tracking_phase):
+    """¿La persona bajó las manos? (PHRASE_RELEASE_GAP sin manos útiles, o el hueco ya terminó)."""
+    start = getattr(session, 'tracking_gap_start', None)
+    return tracking_phase != 'tracking-gap' or (start is not None and now - start >= PHRASE_RELEASE_GAP)
+
+
 def released_phrase(session, now):
-    """Frase pendiente que se confirma porque la persona bajó las manos al terminarla."""
+    """Frase pendiente que se confirma porque la persona bajó las manos al terminarla.
+
+    Repetir la misma frase sí se confirma: solo se evita confirmar dos veces el MISMO
+    gesto (ya confirmado y sin haber bajado las manos)."""
     pending = getattr(session, 'pending_phrase', None)
     session.pending_phrase = None
-    if pending and now - pending['since'] >= PHRASE_RELEASE_SECONDS and pending['label']['id'] != session.last_confirmed:
-        return pending['label']
-    return None
+    if not pending or now - pending['since'] < PHRASE_RELEASE_SECONDS:
+        return None
+    if getattr(session, 'gesture_confirmed', False) and pending['label']['id'] == getattr(session, 'last_confirmed', None):
+        return None
+    return pending['label']
