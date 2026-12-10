@@ -11,6 +11,10 @@ TOO_FAR = .10        # hombros más angostos que esto
 
 def framing_hint(pose, left, right):
     if not np.all(pose[[11, 12], 3] >= .4):
+        if np.all(pose[[11, 12], :2] != 0) and np.all(pose[[11, 12], 1] > .97):
+            # Hombros por abajo de la imagen (persona muy abajo o muy cerca): sin ellos el
+            # modelo pierde la referencia del cuerpo y confunde letras (simulación de personas).
+            return 'Tus hombros quedan fuera de la imagen, por abajo: aléjate un paso o inclina la cámara un poco hacia abajo.'
         return None
     width = float(abs(pose[11, 0] - pose[12, 0]))
     for wrist, hand in ((15, left), (16, right)):
@@ -48,9 +52,11 @@ def landmark_quality(points):
         else:
             complete += 1
     torso = bool(np.all(pose[[11,12],3] >= .4))
-    if not torso:
-        issues.append('Incluye los hombros en el encuadre para estabilizar la posición.')
     hint = framing_hint(pose, left, right)
+    if not torso:
+        # Sin hombros, framing_hint solo dice algo si se sabe por qué (quedan abajo).
+        issues.append(hint or 'Incluye los hombros en el encuadre para estabilizar la posición.')
+        hint = None
     if hint:
         # Sin manos, decir POR QUÉ no se ven ayuda más que «coloca una mano».
         issues.insert(0 if not hands else len(issues), hint)

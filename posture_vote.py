@@ -26,9 +26,24 @@ def combine(net, expert, threshold):
     return np.where(change[:,None], mix, net)
 
 
-def apply_vote(x, probs, vote):
+def apply_vote(x, probs, vote, raw=None):
+    """``raw``: puntos crudos de las mismas ventanas (los necesita el experto con planos)."""
     if not vote:
         return probs
+    if vote.get('version') == 'forest-geometry-planar-v1':
+        from geometry_expert import planar_features, predict_forest, combine as forest_combine
+        base = apply_vote(x,probs,vote.get('base_vote'))
+        if raw is None:
+            # Sin los puntos crudos no se pueden calcular sus características: queda la red.
+            return base
+        if '_forest' not in vote:
+            raise ValueError('Falta cargar el experto geométrico del modelo.')
+        single = np.ndim(probs) == 1
+        prepared = np.asarray(x, dtype=np.float32).reshape(-1, *np.shape(x)[-2:])
+        points = np.asarray(raw, dtype=np.float32).reshape(-1, *np.shape(raw)[-2:])
+        out = forest_combine(np.atleast_2d(base),predict_forest(planar_features(prepared,points),vote['_forest']),
+                             vote['thresholds'],vote['margins'])
+        return out[0] if single else out
     if vote.get('version') == 'forest-geometry-v1':
         from geometry_expert import features, predict_forest, combine as forest_combine
         base = apply_vote(x,probs,vote.get('base_vote'))
@@ -44,14 +59,15 @@ def apply_vote(x, probs, vote):
 def load_vote(vote, directory):
     if not vote:
         return vote
-    if vote.get('version') == 'forest-geometry-v1':
+    if vote.get('version') in ('forest-geometry-v1', 'forest-geometry-planar-v1'):
         import hashlib
-        from geometry_expert import load_forest, FEATURE_VERSION
+        from geometry_expert import load_forest, FEATURE_VERSION, PLANAR_FEATURE_VERSION
         path = directory / 'geometry_forest.npz'
-        if (vote.get('feature_version') != FEATURE_VERSION or
+        expected = PLANAR_FEATURE_VERSION if vote['version'] == 'forest-geometry-planar-v1' else FEATURE_VERSION
+        if (vote.get('feature_version') != expected or
                 hashlib.sha256(path.read_bytes()).hexdigest() != vote.get('sha256')):
             raise ValueError('El experto geométrico está incompleto o fue modificado.')
-        return {**vote,'_forest':load_forest(path,vote['feature_count'],vote['class_count']),
+        return {**vote,'_forest':load_forest(path,vote['feature_count'],vote['class_count'],expected),
                 'base_vote':load_vote(vote.get('base_vote'),directory)}
     return {**vote,'weights':np.asarray(vote['weights'],np.float32)}
 

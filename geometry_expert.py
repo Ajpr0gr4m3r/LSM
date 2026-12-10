@@ -22,7 +22,58 @@ def features(sequences):
                            np.diff(track,axis=1).reshape(len(x),-1)],axis=1).astype(np.float32)
 
 
-def export_forest(estimator, path):
+PLANAR_FEATURE_VERSION = 'geometry-path-planar-v1'
+PLANAR_VOTE_VERSION = 'forest-geometry-planar-v1'
+
+
+def planar_bone_summary(raw, yscale=.75):
+    """Direcciones de huesos en el plano de la imagen, proporciones de dedos y ángulos.
+
+    Igual que tools/research_hand_representation.planar_bone_summary (donde se
+    investigó): no depende de la profundidad estimada, que cambia mucho entre
+    sesiones. Necesita los puntos crudos de la ventana (no los preparados)."""
+    from recognition_features import regions, smooth_landmarks
+    raw=smooth_landmarks(np.asarray(raw,dtype=np.float32));hands=np.stack(regions(raw)[-2:],axis=1)
+    palm=np.linalg.norm(hands[:,:,9,:2]-hands[:,:,0,:2],axis=-1)
+    order=np.argsort(-np.median(palm,axis=0));parts=[]
+    parents=[0,1,2,3,0,5,6,7,0,9,10,11,0,13,14,15,0,17,18,19]
+    children=list(range(1,21));i,j=np.triu_indices(20,1)
+    for slot in order:
+        hand=hands[:,slot,:,:2].copy();hand[:,:,1]*=yscale
+        visible=np.any(hand!=0,axis=(1,2));bones=hand[:,children]-hand[:,parents]
+        lengths=np.linalg.norm(bones,axis=-1)
+        unit=bones/np.maximum(lengths[:,:,None],1e-5)
+        cos=(unit[:,i]*unit[:,j]).sum(-1)
+        cross=unit[:,i,0]*unit[:,j,1]-unit[:,i,1]*unit[:,j,0]
+        up=hand[:,9]-hand[:,0];across=hand[:,5]-hand[:,17]
+        sign=np.sign(across[:,0]*up[:,1]-across[:,1]*up[:,0])
+        cross*=sign[:,None]
+        finger_lengths=lengths.reshape(len(raw),5,4).sum(-1)
+        ratios=(lengths.reshape(len(raw),5,4)/np.maximum(finger_lengths[:,:,None],1e-5)).reshape(len(raw),20)
+        straight=np.linalg.norm(hand[:,[4,8,12,16,20]]-hand[:,[0,0,0,0,0]],axis=-1)/np.maximum(finger_lengths,1e-5)
+        tips=hand[:,[4,8,12,16,20]];a,b=np.triu_indices(5,1)
+        gap=np.linalg.norm(tips[:,a]-tips[:,b],axis=-1)/np.maximum(finger_lengths[:,a]+finger_lengths[:,b],1e-5)
+        up/=np.maximum(np.linalg.norm(up,axis=-1,keepdims=True),1e-5)
+        frame=np.c_[unit.reshape(len(raw),40),cos,cross,ratios,straight,gap,up]
+        parts.append(np.where(visible[:,None],frame,0))
+    frame=np.concatenate(parts,axis=1)
+    return np.r_[*[np.median(x,axis=0) for x in np.array_split(frame,3)],np.std(frame,axis=0)].astype(np.float32)
+
+
+def planar_features(prepared, raw):
+    """Características del experto con planos: las de features() + planar_bone_summary()."""
+    prepared = np.asarray(prepared, dtype=np.float32)
+    raw = np.asarray(raw, dtype=np.float32)
+    if prepared.ndim == 2:
+        prepared = prepared[None]
+    if raw.ndim == 2:
+        raw = raw[None]
+    if len(raw) != len(prepared):
+        raise ValueError('Faltan los puntos crudos de cada ventana del experto.')
+    return np.c_[features(prepared), np.stack([planar_bone_summary(row) for row in raw])].astype(np.float32)
+
+
+def export_forest(estimator, path, feature_version=FEATURE_VERSION):
     """Export numeric arrays only: no pickle or executable model objects."""
     trees = estimator.estimators_
     size = max(tree.tree_.node_count for tree in trees)
@@ -39,13 +90,13 @@ def export_forest(estimator, path):
         values = tree.value[:,0,:]
         arrays['value'][i,:n] = values / np.maximum(values.sum(axis=1,keepdims=True),1e-12)
     np.savez_compressed(path, **arrays, feature_count=estimator.n_features_in_,
-                        depth=max(t.tree_.max_depth for t in trees), feature_version=FEATURE_VERSION)
+                        depth=max(t.tree_.max_depth for t in trees), feature_version=feature_version)
 
 
-def load_forest(path, expected_features=None, expected_classes=None):
+def load_forest(path, expected_features=None, expected_classes=None, feature_version=FEATURE_VERSION):
     with np.load(path,allow_pickle=False) as data:
         forest = {key:data[key] for key in ('left','right','feature','threshold','value','feature_count','depth')}
-        if str(data['feature_version'].item()) != FEATURE_VERSION:
+        if str(data['feature_version'].item()) != feature_version:
             raise ValueError('Versión de características del experto incompatible.')
     shape = forest['left'].shape
     if (len(shape) != 2 or not 1 <= shape[0] <= 512 or not 1 <= shape[1] <= 10000

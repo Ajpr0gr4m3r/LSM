@@ -117,7 +117,7 @@ def confident_word_policy(policy, index, metadata, confidence):
     if len(label.get('text', '')) < 2:
         return policy
     validation = next((r for r in metadata.get('validation_by_class', []) if r.get('id') == label['id']), None)
-    if not validation or validation.get('precision', 0) < 1. or validation.get('support', 0) < 3:
+    if not validation or (validation.get('precision') or 0) < 1. or (validation.get('support') or 0) < 3:
         return policy
     row = policy.get('classes', {}).get(str(index))
     if row is None or not row.get('supported', True):

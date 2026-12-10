@@ -187,7 +187,8 @@ def activate_version(language, version):
         import numpy as np
         vote = load_vote(metadata['posture_vote'],root/version)
         shape = (1,pipeline_spec()['sequence_length'],feature_dimension(metadata.get('preprocessing')))
-        apply_vote(np.zeros(shape,np.float32),np.full((1,len(metadata['labels'])),1/len(metadata['labels'])),vote)
+        apply_vote(np.zeros(shape,np.float32),np.full((1,len(metadata['labels'])),1/len(metadata['labels'])),vote,
+                   raw=np.zeros((1,shape[1],pipeline_spec()['feature_dim']),np.float32))
     expected=(pipeline_spec()['sequence_length'],feature_dimension(metadata.get('preprocessing')))
     if tuple(model.input_shape[1:])!=expected or model.output_shape[-1]!=len(metadata['labels']):
         raise ValueError('Dimensiones incompatibles con los metadatos.')

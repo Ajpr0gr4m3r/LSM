@@ -89,6 +89,11 @@ LIGHT_RECOVERY_SECONDS = float(os.environ.get('SENA_LIGHT_RECOVERY', '0.3'))
 # Zurdos: si la mano que señala es la otra, la ventana se refleja antes de leerla
 # (handedness.py). SENA_HANDEDNESS=0 lo desactiva para comparar.
 HANDEDNESS = os.environ.get('SENA_HANDEDNESS', '1') != '0'
+# Recordar la mano de las últimas señas de una mano para leer las de dos manos
+# (zurdas y diestras). SENA_HAND_MEMORY=0 lo desactiva para comparar.
+HAND_MEMORY = os.environ.get('SENA_HAND_MEMORY', '1') != '0'
+# X, Z y No se entrenaron con la otra mano: si se rechazan, se prueban reflejadas.
+OTHER_LAYOUT = os.environ.get('SENA_OTHER_LAYOUT', '1') != '0'
 HANDS = ((366, 429), (429, 492))
 
 
@@ -354,6 +359,10 @@ class Session:
         self.quality_gate = False
         # Bounded, in-memory metadata only: never images or landmarks.
         self.recognition_trace = deque(maxlen=120)
+        # Mano de las últimas señas de una sola mano confirmadas (handedness.py): sirve
+        # para leer las señas de dos manos de una persona zurda. No se borra con reset().
+        self.hand_sides = deque(maxlen=6)
+        self.window_side = None
         self.reset()
 
     # Vacía la secuencia y sus votos de reconocimiento sin cerrar la cámara ni borrar tomas guardadas.
@@ -1086,7 +1095,7 @@ class Runtime:
         prepared = np.stack([prepare_sequence(w, metadata.get('preprocessing')) for w in windows])
         probabilities = model_predict(model, prepared)
         probabilities = temperature_probabilities(probabilities, metadata.get('temperature', 1.))
-        probabilities = apply_vote(prepared, probabilities, metadata.get('posture_vote'))
+        probabilities = apply_vote(prepared, probabilities, metadata.get('posture_vote'), raw=np.stack(windows))
         winners = probabilities.argmax(axis=1)
         if winners[0] not in moving or not np.all(winners == winners[0]):
             return None
@@ -1109,7 +1118,7 @@ class Runtime:
             return None
         prepared = np.stack([prepare_sequence(w, metadata.get('preprocessing')) for w in windows])
         probabilities = temperature_probabilities(model_predict(model, prepared), metadata.get('temperature', 1.))
-        probabilities = apply_vote(prepared, probabilities, metadata.get('posture_vote'))
+        probabilities = apply_vote(prepared, probabilities, metadata.get('posture_vote'), raw=np.stack(windows))
         winners = probabilities.argmax(axis=1)
         if winners[0] not in moving or not np.all(winners == winners[0]):
             return None
@@ -1132,7 +1141,7 @@ class Runtime:
         prepared = np.stack([prepare_sequence(view, metadata.get('preprocessing')) for view in views[1:]])
         variants = model_predict(model, prepared)
         variants = temperature_probabilities(variants, metadata.get('temperature', 1.))
-        variants = apply_vote(prepared, variants, metadata.get('posture_vote'))
+        variants = apply_vote(prepared, variants, metadata.get('posture_vote'), raw=np.stack(views[1:]))
         consensus = (probabilities + variants.sum(axis=0)) / 3
         original_index = int(np.argmax(probabilities))
         if consensus.argmax() != original_index or not np.all(variants.argmax(axis=1) == original_index):
@@ -1140,6 +1149,22 @@ class Runtime:
         verdict = decision_details(points, consensus, metadata, strict=strict,
             test_mode=metadata.get('recognition_runtime') != 'general-temporal-v1')
         return (consensus, verdict) if verdict['accepted'] else None
+
+    def retry_other_layout(self, points, model, metadata, strict):
+        """Una sola mano y rechazada: prueba la otra mano solo para X, Z y No (handedness.py)."""
+        from handedness import OTHER_LAYOUT_TEXTS, clear_side, mirror
+        if clear_side(points) is None:
+            return None
+        flipped = mirror(points)
+        prepared = prepare_sequence(flipped, metadata.get('preprocessing'))[None]
+        probs = model_predict(model, prepared)
+        probs = temperature_probabilities(probs, metadata.get('temperature', 1.))
+        probs = apply_vote(prepared, probs, metadata.get('posture_vote'), raw=flipped[None])[0]
+        if metadata['labels'][int(np.argmax(probs))]['text'].casefold() not in OTHER_LAYOUT_TEXTS:
+            return None
+        verdict = decision_details(flipped, probs, metadata, strict=strict,
+                                   test_mode=metadata.get('recognition_runtime') != 'general-temporal-v1')
+        return (probs, verdict, flipped) if verdict['accepted'] else None
 
     def retry_i_with_other_hand(self, points, model, metadata, strict):
         """Verifica I en la otra mano solo después de un rechazo normal."""
@@ -1175,7 +1200,7 @@ class Runtime:
         prepared = prepare_sequence(reflected,metadata.get('preprocessing'))
         probabilities = model_predict(model, prepared[None,...])[0]
         probabilities = temperature_probabilities(probabilities,metadata.get('temperature',1.))
-        probabilities = apply_vote(prepared,probabilities,metadata.get('posture_vote'))
+        probabilities = apply_vote(prepared,probabilities,metadata.get('posture_vote'),raw=reflected)
         if probabilities.argmax() != index or probabilities[index] < (.95 if strict else .90):
             return None
         verdict = decision_details(reflected,probabilities,metadata,strict=strict,test_mode=True)
@@ -1529,8 +1554,10 @@ class Runtime:
             history = np.concatenate([np.repeat(history[:1], SEQUENCE_LENGTH - len(history), 0), history])
         if HANDEDNESS:
             # Persona zurda: la ventana se refleja para leerla como las tomas de entrenamiento.
-            from handedness import left_handed, mirror
-            if left_handed(history[-SEQUENCE_LENGTH:]):
+            from handedness import clear_side, mirror, should_mirror
+            window = history[-SEQUENCE_LENGTH:]
+            session.window_side = clear_side(window)
+            if should_mirror(window, session.hand_sides, now, HAND_MEMORY):
                 history = mirror(history)
                 output['mirrored'] = True
         raw_sequence = history[-SEQUENCE_LENGTH:]
@@ -1541,7 +1568,7 @@ class Runtime:
         stage = time.perf_counter()
         probs = model_predict(model, sequence[None, ...])[0]
         probs = temperature_probabilities(probs, metadata.get('temperature', 1.))
-        probs = apply_vote(sequence, probs, metadata.get('posture_vote'))
+        probs = apply_vote(sequence, probs, metadata.get('posture_vote'), raw=raw_sequence)
         timings['inference'] = round((time.perf_counter()-stage)*1000, 2)
         stage = time.perf_counter()
         if metadata.get('decision_input') == 'single-window-v1':
@@ -1589,6 +1616,11 @@ class Runtime:
             retry = self.retry_viewpoint(raw_sequence, probs, model, metadata, strict)
             if retry is not None:
                 probs, details = retry
+        if not details['accepted'] and HANDEDNESS and OTHER_LAYOUT and not session.light_mode:
+            retry = self.retry_other_layout(raw_sequence, model, metadata, strict)
+            if retry is not None:
+                probs, details, raw_sequence = retry
+                output['mirrored'] = not output.get('mirrored', False)
         timings['retries'] = round((time.perf_counter()-stage)*1000, 2)
         index = int(np.argmax(probs))
         label = metadata['labels'][index]
@@ -1662,6 +1694,8 @@ class Runtime:
             output['confirmed'] = label
             session.last_confirmed = label['id']
             session.pending_phrase = None
+            if session.window_side:
+                session.hand_sides.append((session.window_side, now))
             session.confirmed_tail = raw_sequence[-8:].copy()
             session.cooldown = now + COOLDOWN_SECONDS
         output['latency_ms'] = round((time.monotonic() - now) * 1000)

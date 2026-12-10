@@ -11,6 +11,8 @@ señala es la del bloque derecho. En LSM la mano dominante no cambia el signific
 de la seña, así que reflejar a una persona zurda no inventa nada: solo la pone como
 las tomas con las que se entrenó.
 """
+import os
+
 import numpy as np
 
 import config
@@ -29,7 +31,7 @@ DOMINANT_START = 366      # bloque donde está la mano que señala en los datos 
 OTHER_START = 429
 ONE_HAND_SHARE = .6       # la mano que señala aparece en ≥ 60 % de la ventana …
 OTHER_HAND_SHARE = .2     # … y la otra en ≤ 20 %
-MOTION_RATIO = 2.0        # con las dos manos: la del bloque derecho se mueve ≥ 2× más
+MOTION_RATIO = float(os.environ.get('SENA_HAND_MOTION_RATIO', '2.0'))   # con las dos manos: la del bloque derecho se mueve ≥ 2× más (0 = no usar)
 
 
 def _face_order():
@@ -82,9 +84,76 @@ def left_handed(points):
     other = float(np.mean(np.any(points[:, OTHER_START:OTHER_START + 63] != 0, axis=1)))
     if other >= ONE_HAND_SHARE and dominant <= OTHER_HAND_SHARE:
         return True
-    if other >= ONE_HAND_SHARE and dominant >= ONE_HAND_SHARE:
+    if other >= ONE_HAND_SHARE and dominant >= ONE_HAND_SHARE and MOTION_RATIO > 0:
         return _path(points, OTHER_START) >= MOTION_RATIO * max(_path(points, DOMINANT_START), 1e-3)
     return False
+
+
+def clear_side(points):
+    """'left' (zurda) o 'right' (diestra) si la ventana muestra una sola mano; si no, None."""
+    points = np.asarray(points, np.float32)
+    if not len(points):
+        return None
+    dominant = float(np.mean(np.any(points[:, DOMINANT_START:DOMINANT_START + 63] != 0, axis=1)))
+    other = float(np.mean(np.any(points[:, OTHER_START:OTHER_START + 63] != 0, axis=1)))
+    if other >= ONE_HAND_SHARE and dominant <= OTHER_HAND_SHARE:
+        return 'left'
+    if dominant >= ONE_HAND_SHARE and other <= OTHER_HAND_SHARE:
+        return 'right'
+    return None
+
+
+# Señas que en los datos de entrenamiento se grabaron casi siempre con la mano en el
+# otro bloque (429–491): X 18 de 28 tomas, Z 16 de 28, No 11 de 22 (contra 3, 3 y 1 en
+# el bloque habitual). Al reflejar a quien las hace así (o al no reflejar a quien las
+# hace con la otra mano) el modelo no las reconocía: en la simulación de 22 personas
+# X y Z no pasaron con nadie. Si una ventana de una sola mano se rechaza, se prueba la
+# otra mano y solo se acepta si el modelo ve una de estas señas y pasa los filtros.
+OTHER_LAYOUT_TEXTS = frozenset({'x', 'z', 'no'})
+
+
+# Con las dos manos no se sabe qué mano es la dominante; se usa la de las últimas señas
+# de una sola mano que se confirmaron (persona zurda: se refleja igual que esas).
+SIDE_MEMORY_SECONDS = 45.
+SIDE_MEMORY_SIGNS = 3
+
+
+def remembered_side(sides, now):
+    """'left' o 'right' si las últimas señas de una mano confirmadas (recientes) fueron
+    todas con esa mano; None si no hay o no coinciden."""
+    recent = [side for side, at in sides if now - at <= SIDE_MEMORY_SECONDS][-SIDE_MEMORY_SIGNS:]
+    recent = set(recent)
+    return recent.pop() if len(recent) == 1 else None
+
+
+def remembered_left(sides, now):
+    """¿Las últimas señas de una mano confirmadas (recientes) fueron todas con la izquierda?"""
+    return remembered_side(sides, now) == 'left'
+
+
+def two_hands(points):
+    points = np.asarray(points, np.float32)
+    if not len(points):
+        return False
+    dominant = float(np.mean(np.any(points[:, DOMINANT_START:DOMINANT_START + 63] != 0, axis=1)))
+    other = float(np.mean(np.any(points[:, OTHER_START:OTHER_START + 63] != 0, axis=1)))
+    return dominant >= ONE_HAND_SHARE and other >= ONE_HAND_SHARE
+
+
+def should_mirror(window, sides, now, memory=True):
+    """¿Reflejar esta ventana para leerla como la de una persona diestra?
+
+    Una sola mano en el otro bloque: sí (zurda). Dos manos: si hace poco se confirmaron
+    señas de una mano, se usa esa mano (una persona diestra no se refleja aunque su otra
+    mano se mueva más; una zurda sí, aunque las dos se muevan igual); si no hay memoria,
+    decide el movimiento (left_handed)."""
+    if memory and two_hands(window):
+        side = remembered_side(sides, now)
+        if side == 'right':
+            return False
+        if side == 'left':
+            return True
+    return left_handed(window)
 
 
 def canonical(points):
