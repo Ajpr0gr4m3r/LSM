@@ -30,6 +30,21 @@ La primera vez, el iniciador crea `.venv` e instala las dependencias con conexi�
 
 Una computadora con Seña también puede alojar el sitio para otros dispositivos. Desde un teléfono, abre la dirección HTTPS que comparte ese servidor y usa **Admin** para acceder a Dataset y Entrenamiento.
 
+## Antes de presentar en una PC con Windows
+
+En Mac Seña suele ir fluida porque el procesador es rápido y no se limita solo. En laptops con Windows lo que más la frena no es el código sino la energía y la carpeta:
+
+1. **Conecta el cargador** y en **Configuración → Sistema → Energía y batería** elige **Mejor rendimiento**; apaga el **ahorro de batería**. Con batería o en «Mejor eficiencia energética», Windows baja la velocidad del procesador y MediaPipe tarda el doble.
+2. **Saca el proyecto de OneDrive** (por ejemplo a `C:\LSM`) o pausa la sincronización: OneDrive compite por disco y procesador mientras Seña corre.
+3. Cierra Teams, Zoom u otras apps que usen la cámara, y pestañas pesadas del navegador. Usa Chrome o Edge actualizados.
+4. Abre `Iniciar_Sena_Windows.bat`. Seña abre `http://127.0.0.1:8765` (no uses `localhost`: en Windows puede tardar más en conectar).
+5. Si la terminal o el Traductor muestran **«Aviso de velocidad»**, corrige lo que diga. `py -3.11 iniciar.py --diagnostico` revisa energía, carpeta y librerías sin abrir la cámara.
+6. En el Traductor, mira la etiqueta de latencia y sigue «Si se traba» más abajo.
+
+MediaPipe en Python usa solo el procesador en Windows y en Mac (no hay versión con GPU para esos sistemas). Para usar la tarjeta gráfica, la detección de manos puede correr en el navegador: **Configuración → Cámara y captura → Detección de manos → En este dispositivo**. En «Automática» Seña lo hace sola si el servidor es lento. El modelo de señas tarda ≈20 ms por cuadro, así que convertirlo a ONNX o DirectML no cambiaría la fluidez.
+
+Las apps de escritorio antiguas (`main.py`, `data_collection.py`) abren la cámara con DirectShow y MJPG en Windows, con un búfer de un solo cuadro para no acumular retraso.
+
 ## Inicio y bloqueos en Windows
 
 También puedes abrir **`Iniciar_Sena_Windows.bat`** con doble clic. Busca Python 3.11, usa la carpeta correcta aunque su ruta tenga espacios y deja visible la terminal si el inicio falla. Necesita Python 3.11 de 64 bits instalado; la primera instalación requiere internet.
@@ -296,6 +311,58 @@ La conversación permite que una persona use la computadora y otra el teléfono 
 3. En el teléfono, acepta el uso de cámara, pulsa **Activar cámara** y permite el acceso del navegador.
 
 Las letras reconocidas se acumulan y se envían tras cuatro segundos sin una seña confirmada nueva. La sala vence en una hora. Los mensajes permanecen en memoria y se descartan al cerrar o vencer la sala. No se guardan el video ni el audio. El enlace temporal es público para quien lo reciba y transporta el tráfico a través de Cloudflare. Más detalles: [docs/CAMARA_TELEFONO.md](docs/CAMARA_TELEFONO.md).
+
+### 8. Matemáticas con LSM (contestar con señas)
+
+En **Aprendizaje → Matemáticas** los ejercicios (contar, sumas y restas) se contestan tocando o con señas. Con señas, la cámara usa un **modelo de números aparte** (`math_lsm.py`), no el modelo general: varias formas de número coinciden con letras (por ejemplo «Dos» y la «V») y mezclarlas empeoraría los dos.
+
+```text
+Ejercicio ─► «Contestar con señas» ─► Traductor envía math: true
+           ─► servidor: mano que señala (la más alta) ─► forma de la mano (105 valores, solo x/y)
+           ─► MLP de números ─► 3 filtros calibrados (forma conocida, confianza, margen)
+           ─► 4 lecturas iguales = número confirmado │ si no: «Seña no encontrada»
+```
+
+| Paso | Comando | Qué hace |
+| --- | --- | --- |
+| 1 | `python math_lsm.py --inventario` | Señas de matemáticas del catálogo: tomas reales y en qué modelo están. |
+| 2 | `python math_lsm.py --fuentes` | 39 señas (mínimo 30) con 13 fuentes: diccionarios de LSM, artículos y datasets. Dice dónde consultar cada seña; no describe cómo se hace. |
+| 3 | `python math_lsm.py --generar` | 250 variaciones (giro, escala, desplazamiento, temblor, espejo) de tomas reales **de entrenamiento**. Cada una guarda la huella de su toma de origen y se descarta si cambia algún dedo o hueso. Van a `web_data/synthetic/matematicas` (no se suben). |
+| 4 | `python math_lsm.py --entrenar` | Ciclos de 100 épocas con parada temprana; un punto de control por ciclo; se detiene si la validación deja de mejorar. |
+| 3+4 | `python math_lsm.py --generar --comparar` | Lo mismo que el botón para maestros: entrena con y sin variaciones y activa el mejor **en validación**. |
+
+El botón **Para maestros → Generar 250 variaciones y entrenar** (modo administrador) lanza lo mismo en otro proceso: la cámara y la página siguen funcionando. El avance queda en `web_data/jobs/matematicas.log`.
+
+**Datos y límites.** Las tomas de números vienen del dataset público de Rodríguez et al. (Mendeley `hmsc33hmkz`, CC BY-NC 3.0; artículo en *Electronics* 14(7):1423): 40 tomas por número, solo manos, sin persona ni sesión identificadas. Según el artículo, del 1 al 8 son señas fijas de una mano (la otra en reposo) y 9 y 10 llevan movimiento: por eso este modelo lee **Uno a Ocho**; Nueve, Diez y Cero se contestan tocando. La partición es por toma (60/20/20, fija en `models/lsm_matematicas/split.json`); validación y prueba son solo tomas reales. Como no se sabe quién grabó cada toma, la misma persona puede estar en entrenamiento y prueba: el resultado es optimista y hay que comprobarlo en vivo con tomas del equipo.
+
+**Ajustes** (constantes al inicio de `math_lsm.py`):
+
+| Constante | Valor | Para qué |
+| --- | --- | --- |
+| `MIN_SEARCH_ITEMS` | 30 | Mínimo de señas en el catálogo de fuentes. |
+| `GENERATED_SAMPLES` | 250 | Variaciones por corrida. |
+| `TRAINING_CYCLE_SIZE` | 100 | Épocas por ciclo. `MAX_CYCLES` = 3, `PATIENCE` = 15. |
+| `DISTANCE_PERCENTILE` | 90 | Qué tan parecida a un ejemplo real debe ser la mano. Si en vivo los números correctos salen «no encontrada» con frecuencia, súbelo a 95; si otras señas se leen como número, bájalo a 80. |
+| `TARGET_PRECISION` | 0.95 | Precisión mínima en validación para fijar el umbral de confianza. |
+| `STABLE_FRAMES` | 4 | Lecturas iguales seguidas para confirmar. |
+| `RAISED_LIMIT` | 1.0 | Una mano más abajo que esto (en anchos de hombros) se toma como en reposo. |
+
+Para agregar tomas propias, grábalas en **Dataset** con el nombre del número («Tres») y vuelve a entrenar: las tomas nuevas se reparten entre entrenamiento, validación y prueba sin mover las anteriores.
+
+### 9. Distintas personas, luz, distancia y voz
+
+Para medir con personas distintas sin grabar a nadie: `python tools/simulate_people.py` transforma las tomas reales de prueba como si las hicieran 8 personas (niños y adultos, cerca y lejos, manos más altas o más bajas, zurdos, cámara inclinada, rápido en una PC lenta, poca luz) y dice qué señas pasan con cada una. `python tools/lighting_check.py video.mp4` prueba luz y distancia con video real. Resultados y tabla completa: [docs/PRUEBAS_PERSONAS.md](docs/PRUEBAS_PERSONAS.md).
+
+Lo que se corrigió con esas pruebas:
+
+| Problema | Antes | Corrección | Después |
+| --- | --- | --- | --- |
+| Personas zurdas | 13–14 % de tomas bien | `handedness.py`: si la mano que señala es la otra, la ventana se refleja (en LSM la mano dominante no cambia la seña). `SENA_HANDEDNESS=0` lo apaga. | 58–64 % (diestros: 67 %) |
+| Muy poca luz | manos en 16 % de los cuadros | `image_enhance.py`: aclara la imagen oscura antes de buscar las manos (servidor y navegador). `SENA_LIGHT_FIX=0` lo apaga. | 28 % (poca luz: 48 → 51 %) |
+| Muy cerca o muy abajo en la imagen | las manos salen del cuadro | Aviso de encuadre: «Sube las manos…», «Estás muy cerca…», «Tu cara sale…» | depende de que la persona se acomode |
+| La voz no sonaba | una seña confirmada con < 60 % no se leía (en modo Sensible pasa más seguido), y si la voz en español del navegador se atascaba una vez, ya no volvía a hablar | se lee toda seña confirmada; si una voz no empieza en 2.5 s se desatasca el motor y la misma seña se repite con otra voz o la predeterminada; sin internet se usa una voz instalada; el primer toque en la página abre la voz (Safari/Chrome); botón **Configuración → Audio → Probar voz** | con una voz atascada: antes 0 de 6 señas se oyeron, ahora todas |
+
+Lo que NO se arregla con código: señas que el modelo confunde o bloquea aun con la toma original (M, N, Q, P, R, T, W, X, Y, Z, H, J, Gracias, No, Adiós, Te quiero; ver la tabla). Necesitan más tomas, de varias personas, y volver a entrenar.
 
 ## Glosario para leer el proyecto
 

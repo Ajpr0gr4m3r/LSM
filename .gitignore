@@ -107,8 +107,13 @@ web_data/datasets/lsm_frases/*/*
 web_data/vocabulary/*
 !web_data/vocabulary/lsm.json
 !web_data/vocabulary/lsm_frases.json
+# Catálogo de señas de matemáticas con sus fuentes (math_lsm.py).
+!web_data/vocabulary/matematicas_lsm.json
 # Pesos de las versiones web de LSM (excepcion a *.keras).
 !/models/lsm/*/model.keras
+# Modelo de números del módulo de Matemáticas (pesos finales; los puntos de control por ciclo no se suben).
+!/models/lsm_matematicas/*/model.keras
+!/models/lsm_matematicas/*/reference.npz
 # Numeric complementary classifier required by geometric-expert model versions.
 !/models/lsm/*/geometry_forest.npz
 models/dgs/

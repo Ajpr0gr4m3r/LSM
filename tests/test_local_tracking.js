@@ -44,3 +44,12 @@ test('regiones ausentes quedan en cero y la cara usa 78 puntos', () => {
   assert.equal(v.length, 492);
   assert.ok(v.every(x => x === 0));
 });
+
+test('Poca luz en el navegador: se aclara solo una imagen oscura, igual que en el servidor', () => {
+  const { senaLightFilterFor } = require('../static/local_tracking.js');
+  assert.equal(senaLightFilterFor(120), 'none');
+  assert.equal(senaLightFilterFor(240), 'none');   // oscurecer no recupera manos: no se toca
+  assert.equal(senaLightFilterFor(60), 'brightness(2.00)');
+  assert.equal(senaLightFilterFor(10), 'brightness(3.00)');
+  assert.equal(senaLightFilterFor(NaN), 'none');
+});

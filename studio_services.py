@@ -192,7 +192,7 @@ def activate_version(language, version):
     if tuple(model.input_shape[1:])!=expected or model.output_shape[-1]!=len(metadata['labels']):
         raise ValueError('Dimensiones incompatibles con los metadatos.')
     temporary=root/'current.tmp'
-    temporary.write_text(json.dumps({'version':version}))
+    temporary.write_text(json.dumps({'version':version}),encoding='utf-8')
     os.replace(temporary,root/'current.json')
     return {'activated':True,'version':version}
 
@@ -307,7 +307,7 @@ def dataset_operation(runtime, route, payload):
     receipt=languages.WEB_DATA/'trash'/language/uuid.uuid4().hex
     receipt.mkdir(parents=True,exist_ok=False)
     (receipt/'deletion.json').write_text(json.dumps({'language':language,'samples':len(selected),
-        'operation':route.rsplit('/',1)[-1],'ids':selected,'original_labels':{key:rows[key]['label'] for key in selected},'deleted_at':datetime.now(timezone.utc).isoformat()},ensure_ascii=False))
+        'operation':route.rsplit('/',1)[-1],'ids':selected,'original_labels':{key:rows[key]['label'] for key in selected},'deleted_at':datetime.now(timezone.utc).isoformat()},ensure_ascii=False),encoding='utf-8')
     moved=[]
     try:
         for key in selected:

@@ -3145,3 +3145,13 @@ dialog::backdrop {
 .batch-labels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px;max-height:300px;overflow:auto;margin:12px 0;}
 .batch-labels label{margin:0;padding:8px 0;font-size:14px;}.batch-labels label:has(input:disabled){color:var(--muted);}
 .batch-results{max-height:300px;overflow:auto;}.batch-results p{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
+
+/* Modelo de números (Matemáticas), para maestros */
+.math-model-admin { margin-top: 1rem; display: grid; gap: .5rem; }
+.math-model-admin h3 { margin: 0; font-size: 1rem; }
+.math-model-log { white-space: pre-wrap; font-size: .8rem; max-height: 10rem; overflow: auto; margin: 0; }
+.math-model-log:empty { display: none; }
+
+/* Configuración → Audio → Probar voz */
+.voice-test-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .75rem; }
+.voice-test-row .help { margin: 0; }
