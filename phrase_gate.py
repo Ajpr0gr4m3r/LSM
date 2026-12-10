@@ -37,6 +37,22 @@ PHRASE_RELEASE_SECONDS = float(os.environ.get('SENA_PHRASE_RELEASE', '0.8'))
 PHRASE_RELEASE_GAP = float(os.environ.get('SENA_PHRASE_RELEASE_GAP', '0.4'))
 SUSTAIN_SECONDS = float(os.environ.get('SENA_SUSTAIN_SECONDS', '1.0'))
 SUSTAIN_CONFIDENCE = float(os.environ.get('SENA_SUSTAIN_CONFIDENCE', '0.90'))
+# «Hola» abre la presentación y la persona la hace rápido. En sus grabaciones el
+# modelo ya decía Hola con 0.81–0.97 mientras el filtro de forma o de movimiento la
+# frenaba 1.7–1.9 s (Hola tardaba 2.6–3.5 s desde que aparecía la mano). Para Hola
+# basta 0.5 s con ≥ 0.80. La forma se medía sobre una ventana que todavía incluía
+# la mano subiendo: 4.95 → 2.0 → 1.45 y solo bajó de 1.0 a los 1.7 s; para Hola se
+# acepta hasta 2.0. El rival sigue en ≤ 1.6: es lo que separa a Hola de una «O»
+# leída como Hola (rival 4.3); la Hola real tuvo rival 0.93–1.0.
+FAST_SUSTAIN = {'hola': (float(os.environ.get('SENA_HOLA_SUSTAIN_SECONDS', '0.5')),
+                         float(os.environ.get('SENA_HOLA_SUSTAIN_CONFIDENCE', '0.80')),
+                         float(os.environ.get('SENA_HOLA_SHAPE_LIMIT', '2.0')))}
+
+
+def sustain_rule(label):
+    """(segundos, confianza mínima, límite de forma) para aceptar esta palabra sostenida."""
+    return FAST_SUSTAIN.get(str((label or {}).get('text', '')).casefold().strip('¡!¿? '),
+                            (SUSTAIN_SECONDS, SUSTAIN_CONFIDENCE, SHAPE_LIMIT))
 NOVELTY_CODES = ('hand', 'rival', 'temporal')
 SHAPE_LIMIT = 1.0        # forma: dentro del rango de los ejemplos de esa palabra
 RIVAL_LIMIT = 1.6        # rival: no mucho más parecida a otra seña
@@ -50,9 +66,10 @@ def is_phrase(label):
 
 def sustained(session, label, confidence, now):
     """Lleva la cuenta de cuánto tiempo sigue arriba la misma seña con confianza alta."""
-    if confidence >= SUSTAIN_CONFIDENCE and getattr(session, 'sustain_id', None) == label['id']:
+    minimum = sustain_rule(label)[1]
+    if confidence >= minimum and getattr(session, 'sustain_id', None) == label['id']:
         return now - session.sustain_since
-    if confidence >= SUSTAIN_CONFIDENCE:
+    if confidence >= minimum:
         session.sustain_id, session.sustain_since = label['id'], now
     else:
         session.sustain_id, session.sustain_since = None, now
@@ -64,11 +81,12 @@ def accept_sustained(details, label, held_for, scores=None):
 
     ``scores`` calcula (solo si hace falta) la evidencia de forma, rival y movimiento.
     """
+    seconds, _, shape_limit = sustain_rule(label)
     if not (SUSTAIN_SECONDS > 0 and not details.get('accepted') and details.get('code') in NOVELTY_CODES
-            and len(str(label.get('text', ''))) >= 2 and held_for >= SUSTAIN_SECONDS):
+            and len(str(label.get('text', ''))) >= 2 and held_for >= seconds):
         return details
     evidence = scores() if scores else {}
-    if evidence.get('hand', 0.) <= SHAPE_LIMIT and evidence.get('rival', 0.) <= RIVAL_LIMIT:
+    if evidence.get('hand', 0.) <= shape_limit and evidence.get('rival', 0.) <= RIVAL_LIMIT:
         return {'accepted': True, 'code': None, 'reason': None, 'sustained': True}
     return details
 

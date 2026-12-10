@@ -87,8 +87,23 @@ class PhraseGateTests(unittest.TestCase):
         self.assertEqual(unsupported, [])
         letter = self.run_stream('M', {'accepted': False, 'code': 'hand', 'reason': 'forma'}, 4)
         self.assertEqual(letter, [], 'las letras siguen con sus filtros de forma')
-        unsure = self.run_stream('Hola', {'accepted': False, 'code': 'hand', 'reason': 'forma'}, 4, confidence=.8)
+        unsure = self.run_stream('Hola', {'accepted': False, 'code': 'hand', 'reason': 'forma'}, 4, confidence=.75)
         self.assertEqual(unsure, [], 'sin confianza alta sigue siendo «Seña no encontrada»')
+        other_word = self.run_stream('Gracias', {'accepted': False, 'code': 'hand', 'reason': 'forma'}, 4, confidence=.85)
+        self.assertEqual(other_word, [], 'la regla rápida es solo para Hola')
+        # Hola (apertura de la presentación): 0.5 s con ≥ 0.80 basta si la forma coincide.
+        quick = self.run_stream('Hola', {'accepted': False, 'code': 'temporal', 'reason': 'mov'}, 3, confidence=.82)
+        self.assertEqual([text for _, text in quick], ['Hola'])
+        # Grabación real: la ventana aún incluye la mano subiendo (forma 1.9) pero el
+        # rival ya es bajo → Hola se acepta; otra palabra con esa forma, no.
+        rising = self.run_stream('Hola', {'accepted': False, 'code': 'hand', 'reason': 'forma'}, 3, confidence=.9,
+                                 scores={'hand': 1.9, 'rival': .96, 'temporal': 1.4})
+        self.assertEqual([text for _, text in rising], ['Hola'])
+        strict = self.run_stream('Gracias', {'accepted': False, 'code': 'hand', 'reason': 'forma'}, 3, confidence=.95,
+                                 scores={'hand': 1.2, 'rival': .9, 'temporal': 1.4})
+        self.assertEqual(strict, [])
+        slow = self.run_stream('Gracias', {'accepted': False, 'code': 'temporal', 'reason': 'mov'}, 3, confidence=.95)
+        self.assertLess(quick[0][0], slow[0][0], 'Hola se acepta antes que otra palabra sostenida')
         # Una «O» que el modelo lee como Hola con 97 %: su mano no se parece a Hola → nunca.
         other_shape = self.run_stream('Hola', {'accepted': False, 'code': 'hand', 'reason': 'forma'}, 4,
                                       scores={'hand': 1.48, 'rival': 4.3, 'temporal': 8.})
