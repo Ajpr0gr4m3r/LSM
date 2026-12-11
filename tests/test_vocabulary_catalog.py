@@ -50,6 +50,16 @@ class VocabularyCatalogTests(unittest.TestCase):
             for word in copula['words']:
                 self.assertIn(key(word), known, word)
 
+    def test_presentation_phrase_rules_use_catalog_words_or_letters(self):
+        known = {key(t) for c in catalog.CATEGORIES for t in c['entries']}
+        self.assertEqual(catalog.SEQUENCE_RULES[0]['signs'], catalog.TARGET_GLOSS)
+        self.assertEqual(catalog.SEQUENCE_RULES[0]['text'], catalog.TARGET_PHRASE)
+        for rule in catalog.SEQUENCE_RULES:
+            for sign in rule['signs']:
+                if len(sign) > 1:
+                    self.assertIn(key(sign), known, f'{sign} no está en el catálogo')
+        self.assertIn('sequence_rules', catalog.phrasebook('lsm'))
+
     def test_add_category_is_idempotent_and_reuses_default_labels(self):
         before = {row['id'] for row in langs.labels_for('lsm')}
         result = catalog.add_category('lsm', 'saludos')

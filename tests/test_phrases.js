@@ -55,3 +55,19 @@ test('sin reglas sigue funcionando y no inventa texto', () => {
   assert.equal(empty.compose([{ text: 'Te quiero' }]), 'Te quiero.');
   assert.equal(empty.compose([{ text: 'B' }, { text: 'Y' }]), 'By.');
 });
+
+test('frase de la presentación: HOLA NOSOTROS L-I-A Y ESTO PARA USTEDES', () => {
+  const full = 'Hola, somos LIA y esto es para ustedes.';
+  assert.equal(say('Hola', 'Nosotros', 'L', 'I', 'A', 'Y', 'Esto', 'Para', 'Ustedes'), full);
+  assert.equal(say('hola', 'nosotros', 'l', 'i', 'a', 'y', 'esto', 'para', 'ustedes'), full);
+  assert.equal(say('Hola', 'Nosotros', 'L', 'I', 'A', 'Esto', 'Para', 'Ustedes'), full);
+  // Partes sueltas, por si la frase se corta en dos por una pausa.
+  assert.equal(say('Hola', 'Nosotros', 'L', 'I', 'A'), 'Hola, somos LIA.');
+  assert.equal(say('Y', 'Esto', 'Para', 'Ustedes'), 'Y esto es para ustedes.');
+  assert.equal(say('Nosotros', 'L', 'I', 'A', 'Y', 'Para', 'Ustedes'), 'Somos LIA y para ustedes.');
+  assert.equal(say('L', 'I', 'A'), 'LIA.');
+  // No corta otros deletreos ni cambia nombres.
+  assert.equal(say('Hola', 'Yo', 'Nombre', 'L', 'I', 'A', 'N', 'A'), 'Hola, me llamo Liana.');
+  assert.equal(say('M', 'A', 'L', 'I', 'A'), 'Malia.');
+  assert.equal(say('Yo', 'Nombre', 'A', 'N', 'A'), 'Me llamo Ana.');
+});

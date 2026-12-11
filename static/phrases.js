@@ -10,6 +10,14 @@ class SenaPhrasebook {
     this.rules = (this.book.rules || [])
       .map((rule) => ({ keys: rule.signs.map((s) => SenaPhrasebook.key(s)), text: rule.text }))
       .sort((a, b) => b.keys.length - a.keys.length);
+    // Reglas que se comparan con las señas tal cual (letras sin unir): «L I A» → «LIA».
+    this.sequenceRules = (this.book.sequence_rules || [])
+      .map((rule) => ({
+        keys: rule.signs.map((s) => SenaPhrasebook.key(s)),
+        letters: rule.signs.map((s) => SenaPhrasebook.isLetter(s)),
+        text: rule.text,
+      }))
+      .sort((a, b) => b.keys.length - a.keys.length);
     const keyed = (object = {}) =>
       Object.fromEntries(Object.entries(object).map(([k, v]) => [SenaPhrasebook.key(k), v]));
     this.pronouns = keyed(this.book.pronouns);
@@ -50,6 +58,32 @@ class SenaPhrasebook {
     return /^[a-zñáéíóúü]$/i.test(String(text ?? '').trim());
   }
 
+  // Sustituye secuencias conocidas antes de unir el deletreo. Una regla que empieza
+  // o termina en letra no corta un deletreo más largo («L I A N A» no es «LIA»).
+  applySequenceRules(signs) {
+    if (!this.sequenceRules.length) return signs;
+    const list = signs.filter((s) => String(s?.text ?? s ?? '').trim());
+    const keys = list.map((s) => SenaPhrasebook.key(s?.text ?? s));
+    const letter = list.map((s) => SenaPhrasebook.isLetter(s?.text ?? s));
+    const out = [];
+    for (let i = 0; i < list.length;) {
+      const rule = this.sequenceRules.find(
+        (r) =>
+          r.keys.every((k, j) => keys[i + j] === k) &&
+          !(r.letters[0] && letter[i - 1]) &&
+          !(r.letters.at(-1) && letter[i + r.keys.length]),
+      );
+      if (rule) {
+        out.push({ text: rule.text, phrase: true });
+        i += rule.keys.length;
+      } else {
+        out.push(list[i]);
+        i += 1;
+      }
+    }
+    return out;
+  }
+
   // Une letras consecutivas en una palabra; «Espacio» separa palabras deletreadas.
   joinSpelling(signs) {
     const tokens = [];
@@ -61,6 +95,7 @@ class SenaPhrasebook {
     for (const sign of signs) {
       const text = String(sign?.text ?? sign ?? '').trim();
       if (!text) continue;
+      if (sign?.phrase) { flush(); tokens.push(sign); continue; }
       if (SenaPhrasebook.key(text) === 'espacio' || sign?.id === 'espacio') { flush(); continue; }
       if (SenaPhrasebook.isLetter(text)) { letters += text; continue; }
       flush();
@@ -71,13 +106,19 @@ class SenaPhrasebook {
   }
 
   compose(signs) {
-    const tokens = this.joinSpelling(signs);
-    const keys = tokens.map((t) => (t.spelled ? null : SenaPhrasebook.key(t.text)));
+    const tokens = this.joinSpelling(this.applySequenceRules(signs));
+    const keys = tokens.map((t) => (t.spelled || t.phrase ? null : SenaPhrasebook.key(t.text)));
     const parts = [];
     let question = false;
     let pendingQuestion = null;
     let verb = null; // último verbo, para su complemento de lugar u objeto
     for (let i = 0; i < tokens.length;) {
+      if (tokens[i].phrase) {
+        parts.push(tokens[i]);
+        i += 1;
+        verb = null;
+        continue;
+      }
       // 1. Frases conocidas (la secuencia más larga primero).
       const rule = this.rules.find((r) => r.keys.every((k, j) => keys[i + j] === k));
       if (rule) {
@@ -144,7 +185,8 @@ class SenaPhrasebook {
     if (!parts.length) return '';
     const words = parts.map((part, index) => {
       let text = part.text;
-      if (!part.spelled && !/^LSM$/.test(text)) {
+      // Siglas como «LSM» o «LIA» conservan sus mayúsculas.
+      if (!part.spelled && !/^[A-ZÁÉÍÓÚÑ]{2,}(?![a-záéíóúñ])/.test(text)) {
         // Minúsculas dentro de la oración, salvo nombres deletreados y frases con «¿».
         const at = /^[¿¡]/.test(text) ? 1 : 0;
         if (index > 0 || !at) text = text.slice(0, at) + text.charAt(at).toLocaleLowerCase('es-MX') + text.slice(at + 1);

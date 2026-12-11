@@ -382,6 +382,9 @@ function mathSignButton(button, answer, title, panel) {
 function mathAfterSign(run) {
   const tab = document.querySelector(`[data-learning-panel="${run.panel}"]`);
   if (tab) tab.click();
+  if (run.done && run.panel === 'learning-dictation-panel') {
+    $('dictation-status').textContent = `¡Correcto! El alumno contestó con señas: ${run.title}.`;
+  }
   if (run.done && run.panel === 'learning-count-panel') {
     const q = mathCurrent.count;
     mathFeedback('math-count-feedback', true, mathGames.record('count', q, true), '¡Correcto! Lo contestaste con señas.');
@@ -494,6 +497,10 @@ async function dictationShow(heard = '', confidence = null) {
   dictationFigure(dictationParsed);
   const answer = $('dictation-answer');
   answer.hidden = !(dictationParsed.math && dictationParsed.result !== null);
+  // El alumno puede contestar con la cámara si un modelo reconoce ese número (1–10).
+  const result = dictationParsed.math ? dictationParsed.result : null;
+  if (Number.isInteger(result) && result >= 1 && result <= 10) mathSignButton($('dictation-sign'), result, dictationParsed.display, 'learning-dictation-panel');
+  else $('dictation-sign').hidden = true;
   answer.textContent = 'Mostrar resultado';
   const missing = dictationParsed.tokens.filter(token => !token.found).length;
   $('dictation-status').textContent = translatorCatalogError || (dictationParsed.math

@@ -37,7 +37,12 @@ def retained_label_ids(language, label_ids):
     meta=json.loads((model_dir(language)/version/'metadata.json').read_text(encoding='utf-8'))
     if meta['pipeline'] != pipeline_spec():return label_ids
     counts={r['id']:r['samples'] for r in inventory(language)}
-    retained=[l['id'] for l in meta['labels'] if counts.get(l['id'],0)>0]
+    # Una seña del modelo activo a la que le borraron tomas ya no se puede
+    # reentrenar: se omite (y se avisa) en vez de bloquear todo el entrenamiento.
+    retained=[l['id'] for l in meta['labels'] if counts.get(l['id'],0)>=MIN_SAMPLES]
+    dropped=[l['text'] for l in meta['labels'] if 0<counts.get(l['id'],0)<MIN_SAMPLES and l['id'] not in label_ids]
+    if dropped:
+        print('Se omiten del modelo activo por tener menos de', MIN_SAMPLES, 'tomas:', ', '.join(dropped), flush=True)
     return list(dict.fromkeys(list(label_ids)+retained))
 
 
@@ -138,6 +143,31 @@ ANATOMY = os.environ.get('SENA_ANATOMY', '0') == '1'
 
 # Tamaño de lote para estrategias de lotes simples (configurable para medir).
 BATCH_SIZE = int(os.environ.get('SENA_BATCH_SIZE', '16'))
+
+# Ciclos (épocas) de entrenamiento. Nunca se detiene antes de MIN_EPOCHS. Después
+# sigue sola hasta MAX_EPOCHS y se detiene en cuanto el error de validación es
+# ≤ MAX_ERROR_RATE o si deja de mejorar EARLY_STOP_PATIENCE épocas seguidas.
+# Siempre se guarda y se usa el mejor checkpoint de validación, no el último.
+# MIN_EPOCHS = 0 vuelve al comportamiento anterior (las épocas que pida la interfaz).
+MIN_EPOCHS = int(os.environ.get('SENA_MIN_EPOCHS', '100'))
+MAX_EPOCHS = int(os.environ.get('SENA_MAX_EPOCHS', '200'))
+MAX_ERROR_RATE = float(os.environ.get('SENA_MAX_ERROR_RATE', '0.02'))
+EARLY_STOP_PATIENCE = int(os.environ.get('SENA_EARLY_STOP_PATIENCE', '16'))
+
+
+def epoch_plan(requested):
+    """(épocas máximas, época desde la que puede parar) para las épocas pedidas."""
+    if MIN_EPOCHS <= 0:
+        return int(requested), 0
+    return max(int(requested), MIN_EPOCHS, MAX_EPOCHS), MIN_EPOCHS
+
+
+def target_reached(epoch, logs, minimum=None, max_error=None):
+    """True cuando ya pasaron las épocas mínimas y el error de validación es aceptable."""
+    minimum = MIN_EPOCHS if minimum is None else minimum
+    max_error = MAX_ERROR_RATE if max_error is None else max_error
+    accuracy = (logs or {}).get('val_accuracy')
+    return epoch + 1 >= minimum and accuracy is not None and 1. - float(accuracy) <= max_error + 1e-9
 
 
 def resident_mb():
@@ -415,14 +445,31 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
                 status['history'] = history
                 write_json(progress_path, status)
 
+        # Detiene el ajuste cuando se cumple la meta de error tras las épocas mínimas.
+        class ErrorTarget(tf.keras.callbacks.Callback):
+            def on_epoch_end(self, epoch, logs=None):
+                if target_reached(epoch, logs):
+                    status['stop_reason'] = (f'Error de validación ≤ {MAX_ERROR_RATE:.0%} '
+                                             f'después de {epoch + 1} épocas.')
+                    self.model.stop_training = True
+
         weights = {i: float(len(train) / (len(labels) * n)) for i, n in enumerate(counts)}
         if synthetic_mode != 'real':
             fit_counts = np.maximum(np.bincount(np.argmax(y_fit, axis=1), minlength=len(labels)), 1)
             weights = {i: float(len(y_fit) / (len(labels) * n)) for i, n in enumerate(fit_counts)}
+        fit_epochs, stop_from = epoch_plan(epochs)
+        status['epochs'] = fit_epochs
+        status['epoch_plan'] = {'min_epochs': stop_from, 'max_epochs': fit_epochs,
+                                'max_error_rate': MAX_ERROR_RATE if stop_from else None,
+                                'patience': EARLY_STOP_PATIENCE}
         callbacks = [BalancedValidation(),
             tf.keras.callbacks.ModelCheckpoint(str(checkpoint), monitor='val_balanced_score', mode='max', save_best_only=True),
-            tf.keras.callbacks.EarlyStopping(monitor='val_balanced_score', mode='max', min_delta=1e-6, patience=16, restore_best_weights=True),
+            tf.keras.callbacks.EarlyStopping(monitor='val_balanced_score', mode='max', min_delta=1e-6,
+                                             patience=EARLY_STOP_PATIENCE, restore_best_weights=True,
+                                             start_from_epoch=stop_from),
             tf.keras.callbacks.ReduceLROnPlateau(monitor='val_loss', patience=5, factor=.5)]
+        if stop_from:
+            callbacks.append(ErrorTarget())
         initial_weights = model.get_weights()
         if strategy in ('baseline', 'trajectory', 'robust', 'torso', 'adaptive'):
             # Lotes desde el arreglo: Keras no hace otra copia completa en memoria.
@@ -433,7 +480,7 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             fit_data=HardExampleSequence(X_fit,y_fit,min(16,len(train)))
             fit_args = dict(x=fit_data, workers=1, use_multiprocessing=False)
             fit_callbacks = callbacks+[MineHardExamples(fit_data),Progress()]
-        common = dict(validation_data=(X[selection],onehot[selection]),epochs=epochs,
+        common = dict(validation_data=(X[selection],onehot[selection]),epochs=fit_epochs,
                       verbose=2,callbacks=fit_callbacks)
         print(f'Memoria con las variantes listas: {resident_mb()} MB', flush=True)
         stage('variantes', f'Entrenando con {len(y_fit):,} ejemplos por época…')
@@ -606,6 +653,10 @@ def train_language(language, epochs, job_id, label_ids=None, strategy="baseline"
             'validation_decisions': validation_evaluation,
             'validation_by_class': class_validation,
             'checkpoint_selection': '0.7 * validation macro F1 + 0.3 * minimum class recall; loss breaks ties',
+            'epoch_plan': {**status.get('epoch_plan', {}), 'epochs_run': len(history),
+                           'stop_reason': status.get('stop_reason') or ('sin mejora en validación'
+                                          if len(history) < status.get('epoch_plan', {}).get('max_epochs', 0)
+                                          else 'llegó al máximo de épocas')},
             'test_decisions': test_evaluation,
             'model_comparison': comparison, 'independent_test_comparison':test_comparison,
             'activated': activated, 'auto_activate': bool(activate),
