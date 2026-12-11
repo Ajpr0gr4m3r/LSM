@@ -98,6 +98,9 @@ PHRASE_CATEGORIES = [
 
 # New labels remain explicitly untrained until real recordings are collected.
 CATEGORIES.append({'id': 'dialogo_basico', 'title': 'Más conversación básica', 'kind': 'frase', 'entries': BASIC_DIALOGUE})
+# Señas de la frase de presentación que no estaban en otra categoría.
+CATEGORIES.append({'id': 'presentacion', 'title': 'Presentación del proyecto', 'kind': 'palabra',
+                   'entries': ['Esto', 'Para']})
 PHRASE_CATEGORIES.append({'id': 'dialogo_basico', 'title': 'Más conversación básica', 'kind': 'frase', 'entries': BASIC_DIALOGUE})
 
 # ── Frases compuestas: secuencia de señas (orden LSM) → español escrito ──────
@@ -141,6 +144,27 @@ PHRASE_RULES = [
     {'signs': ['Gracias', 'Mucho'], 'text': 'muchas gracias'},
     {'signs': ['Quién', 'Tú'], 'text': '¿Quién eres?'},
     {'signs': ['Tú', 'Quién'], 'text': '¿Quién eres?'},
+    # Presentación: en LSM «es» no se seña; ESTO PARA USTEDES = «esto es para ustedes».
+    {'signs': ['Esto', 'Para', 'Ustedes'], 'text': 'esto es para ustedes'},
+    {'signs': ['Para', 'Ustedes'], 'text': 'para ustedes'},
+]
+
+# ── Frase de la presentación ─────────────────────────────────────────────────
+# En LSM «somos» y «es» casi nunca se señan aparte: la frase se seña
+# HOLA · NOSOTROS · L-I-A · Y · ESTO · PARA · USTEDES. Estas reglas se comparan
+# con las señas tal cual llegan (las letras sin unir), así que L, I, A
+# deletreadas se escriben «LIA». Una regla que empieza o termina en letra solo
+# aplica si el deletreo no sigue: «L I A N A» sigue siendo «Liana».
+TARGET_PHRASE = 'Hola, somos LIA y esto es para ustedes'
+TARGET_GLOSS = ['Hola', 'Nosotros', 'L', 'I', 'A', 'Y', 'Esto', 'Para', 'Ustedes']
+SEQUENCE_RULES = [
+    {'signs': TARGET_GLOSS, 'text': TARGET_PHRASE},
+    # Sin la «Y» (en LSM la conjunción suele omitirse).
+    {'signs': ['Hola', 'Nosotros', 'L', 'I', 'A', 'Esto', 'Para', 'Ustedes'], 'text': TARGET_PHRASE},
+    {'signs': ['Nosotros', 'L', 'I', 'A', 'Y'], 'text': 'somos LIA y'},
+    {'signs': ['Nosotros', 'L', 'I', 'A'], 'text': 'somos LIA'},
+    {'signs': ['L', 'I', 'A', 'Y'], 'text': 'LIA y'},
+    {'signs': ['L', 'I', 'A'], 'text': 'LIA'},
 ]
 
 # ── Conjugación en presente para pronombre + verbo (orden LSM: YO QUERER) ────
@@ -229,7 +253,7 @@ def catalog_for(language):
 def phrasebook(language):
     """Datos que usa el compositor de conversación del navegador."""
     language_info(language)
-    return {'rules': PHRASE_RULES, 'pronouns': PRONOUNS, 'conjugations': CONJUGATIONS,
+    return {'rules': PHRASE_RULES, 'sequence_rules': SEQUENCE_RULES, 'pronouns': PRONOUNS, 'conjugations': CONJUGATIONS,
             'person_index': PERSON_INDEX, 'question_words': QUESTION_WORDS, 'greetings': GREETINGS,
             'copulas': COPULAS, 'articles': ARTICLES, 'places': PLACES,
             'verb_prepositions': VERB_PREPOSITIONS, 'article_verbs': ARTICLE_VERBS}

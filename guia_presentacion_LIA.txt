@@ -1,0 +1,224 @@
+GUÍA DE ENSAYO — PRESENTACIÓN LIA
+Frase: «Hola, somos LIA y esto es para ustedes»   ·   Ejemplo de matemáticas: «¿Cuánto es 2 + 2?»
+Generada el 2026-12-11 05:37 desde las tomas del Dataset. Modelo: 85997a808a104a7ba74f13a8a9f1d82c.
+Cada descripción se midió en los landmarks de las tomas reales (manos, ojos, nariz, boca,
+barbilla, mejillas, frente, hombros, codos y muñecas). «Derecha» e «izquierda» son las tuyas,
+las de quien seña. Si una seña no tiene tomas, la guía lo dice en vez de inventarla.
+
+ORDEN EN LSM: Hola · Nosotros · L-I-A · Y · Esto · Para · Ustedes
+En LSM «somos» y «es» no se señan aparte. Al reconocer esas señas en ese orden, la app
+escribe y dice: «Hola, somos LIA y esto es para ustedes.»
+
+1. FRASE DE LA PRESENTACIÓN
+---------------------------
+■ HOLA
+   Medido en 60 de 60 tomas (175 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar pegado a la mano, índice extendido, medio extendido, anular extendido (en 63 %), meñique extendido (en 60 %).
+   Palma: la palma mira a la cámara (100 %).
+   Dónde: a la altura de la frente, a tu derecha, a la altura del hombro (48 %).
+   Contacto: la punta de los dedos toca o casi toca la frente (49 %).
+   Movimiento (se grabó de varias maneras):
+     – movimiento de vaivén en círculo pequeño, varias veces (27 % de las tomas)
+     – va y viene en diagonal (a tu derecha y arriba y de regreso), varias veces (25 % de las tomas)
+     – un solo movimiento hacia tu derecha (18 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 0.7 s de ese tiempo.
+   Modelo: acertó 53 de 54 tomas de prueba reservadas; se confundió con B (1).
+
+■ NOSOTROS
+   Medido en 60 de 60 tomas (61 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar extendido (en 48 %), índice medio doblado (en 43 %), medio extendido (en 45 %), anular doblado, meñique doblado.
+   Palma: el dorso mira a la cámara (palma hacia ti) (98 %).
+   Dónde: a la altura de los hombros (pecho alto), a tu derecha, a la altura del hombro (77 %).
+   Movimiento (se grabó de varias maneras):
+     – un movimiento corto que vuelve al punto de inicio (22 % de las tomas)
+     – sube y baja la mano, varias veces (17 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 1.6 s de ese tiempo.
+   Modelo: acertó 17 de 17 tomas de prueba reservadas.
+
+■ L
+   Medido en 60 de 60 tomas (160 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar extendido, índice extendido, medio doblado, anular doblado, meñique doblado.
+   Palma: la palma mira a la cámara (100 %).
+   Dónde: a la altura de la nariz, a tu derecha, por fuera del hombro (45 %).
+   Movimiento: casi ninguno: forma la seña y sostenla quieta (97 % de las tomas).
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 3.0 s de ese tiempo.
+   Modelo: acertó 62 de 62 tomas de prueba reservadas.
+
+■ I
+   Medido en 60 de 60 tomas (203 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar pegado a la mano, índice doblado, medio doblado, anular doblado, meñique extendido.
+   Palma: la palma mira a la cámara (85 %).
+   Dónde: a la altura de la boca, a tu derecha, por fuera del hombro (38 %).
+   Contacto: la punta de los dedos toca o casi toca la mejilla derecha (94 %).
+   Movimiento: casi ninguno: forma la seña y sostenla quieta (83 % de las tomas).
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 2.9 s de ese tiempo.
+   Modelo: acertó 16 de 16 tomas de prueba reservadas.
+
+■ A
+   Medido en 60 de 60 tomas (182 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar extendido, índice doblado, medio doblado, anular doblado, meñique doblado.
+   Palma: la palma mira a la cámara (100 %).
+   Dónde: a la altura de la boca, a tu derecha, por fuera del hombro (35 %).
+   Contacto: la punta de los dedos toca o casi toca la mejilla derecha (80 %).
+   Movimiento (se grabó de varias maneras):
+     – casi ninguno: forma la seña y sostenla quieta (68 % de las tomas)
+     – un movimiento corto que vuelve al punto de inicio (15 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 2.9 s de ese tiempo.
+   Modelo: acertó 30 de 30 tomas de prueba reservadas.
+
+■ Y
+   Medido en 39 de 39 tomas (39 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar extendido, índice doblado, medio doblado, anular doblado, meñique extendido.
+   Palma: el dorso mira a la cámara (palma hacia ti) (97 %).
+   Dónde: a la altura de los hombros (pecho alto), a tu derecha, a la altura del hombro (51 %).
+   Contacto: la punta de los dedos toca o casi toca la barbilla (100 %).
+   Movimiento (se grabó de varias maneras):
+     – un movimiento corto que vuelve al punto de inicio (31 % de las tomas)
+     – un solo movimiento hacia arriba (23 % de las tomas)
+     – mueve la mano de lado a lado, varias veces (21 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 1.7 s de ese tiempo.
+   Modelo: acertó 13 de 15 tomas de prueba reservadas; se confundió con Perdón (2).
+
+■ ESTO
+   Medido en 46 de 46 tomas (46 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar pegado a la mano, índice doblado, medio doblado, anular doblado, meñique doblado.
+   Palma: el dorso mira a la cámara (palma hacia ti) (100 %).
+   Dónde: a la altura de la boca, a tu derecha, a la altura del hombro (65 %).
+   Contacto: la punta de los dedos toca o casi toca la mejilla derecha (67 %).
+   Movimiento (se grabó de varias maneras):
+     – va y viene en diagonal (a tu derecha y arriba y de regreso), varias veces (50 % de las tomas)
+     – sube y baja la mano, varias veces (33 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 2.9 s (entra en ≈ 0.0 s) y se queda quieta ≈ 1.4 s de ese tiempo.
+   Modelo: acertó 12 de 12 tomas de prueba reservadas.
+
+■ PARA
+   Medido en 60 de 60 tomas (68 tomas del equipo (cámara de Seña o sus videos)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar pegado a la mano, índice extendido (en 55 %), medio doblado, anular doblado, meñique doblado.
+   Palma: la palma mira a la cámara (52 %).
+   Dónde: a la altura de la frente, a tu derecha, a la altura del hombro (53 %).
+   Contacto: la punta de los dedos toca o casi toca la nariz (43 %).
+   Movimiento (se grabó de varias maneras):
+     – un movimiento corto que vuelve al punto de inicio (40 % de las tomas)
+     – va y viene en diagonal (a tu derecha y arriba y de regreso), varias veces (23 % de las tomas)
+     – movimiento de vaivén en círculo pequeño, varias veces (15 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 1.8 s de ese tiempo.
+   Modelo: acertó 15 de 15 tomas de prueba reservadas.
+
+■ USTEDES
+   Medido en 60 de 60 tomas (62 tomas del equipo (cámara de Seña o sus videos)).
+   Manos: las DOS manos (57 % de las tomas).
+   Mano derecha: Forma: pulgar extendido, índice extendido, medio extendido, anular doblado (en 57 %), meñique doblado (en 72 %).
+   Palma: la palma de lado (ni de frente ni de espaldas a la cámara) (93 %).
+   Dónde: abajo, frente al abdomen, al centro, frente a tu cuerpo (100 %).
+   Movimiento (se grabó de varias maneras):
+     – movimiento de vaivén en círculo pequeño, varias veces (62 % de las tomas)
+     – mueve la mano de lado a lado, varias veces (17 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 2.9 s (entra en ≈ 0.0 s) y se queda quieta ≈ 0.9 s de ese tiempo.
+   Mano izquierda: Forma: pulgar extendido, índice extendido, medio extendido, anular doblado (en 68 %), meñique doblado.
+   Palma: la palma de lado (ni de frente ni de espaldas a la cámara) (97 %).
+   Dónde: abajo, frente al abdomen, al centro, frente a tu cuerpo (100 %).
+   Movimiento (se grabó de varias maneras):
+     – sube y baja la mano, varias veces (44 % de las tomas)
+     – movimiento de vaivén en círculo pequeño, varias veces (26 % de las tomas)
+     – mueve la mano de lado a lado, varias veces (18 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 1.9 s (entra en ≈ 0.0 s) y se queda quieta ≈ 0.8 s de ese tiempo.
+   Modelo: acertó 15 de 15 tomas de prueba reservadas.
+
+2. EJEMPLO DE MATEMÁTICAS (lo que ve el alumno y su respuesta)
+--------------------------------------------------------------
+■ CUÁNTO
+   Medido en 2 de 2 tomas (0 tomas del equipo y 2 tomas públicas de 2 persona(s) de otros corpus (no son de ustedes)).
+   ATENCIÓN: solo 2 toma(s) medible(s); úsalo como referencia, no como regla.
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar pegado a la mano (en 50 %), índice extendido, medio extendido, anular extendido, meñique extendido (en 50 %).
+   Palma: el dorso mira a la cámara (palma hacia ti) (100 %).
+   Dónde: a la altura de los hombros (pecho alto), a tu derecha, a la altura del hombro (50 %).
+   Movimiento (se grabó de varias maneras):
+     – un solo movimiento hacia arriba: empieza frente al pecho y termina a la altura de los hombros (pecho alto) (50 % de las tomas)
+     – sube y baja la mano, varias veces (50 % de las tomas)
+   Ritmo: la mano está a la vista ≈ 2.7 s (entra en ≈ 0.3 s) y se queda quieta ≈ 1.4 s de ese tiempo.
+   En pantalla: la app la muestra al alumno (no hace falta que la cámara la reconozca).
+
+■ DOS
+   Medido en 40 de 40 tomas (0 tomas del equipo y 40 tomas públicas de 1 persona(s) de otros corpus (no son de ustedes)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar pegado a la mano (en 58 %), índice extendido, medio extendido, anular doblado (en 42 %), meñique doblado (en 50 %).
+   Palma: no se puede comparar (el corpus público no usa la cámara en espejo de Seña).
+   Dónde: estas tomas solo traen las manos (sin cara ni hombros); no se puede medir la ubicación.
+   Movimiento: casi ninguno: forma la seña y sostenla quieta (100 % de las tomas).
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 3.0 s de ese tiempo.
+   En pantalla: la app la muestra al alumno (no hace falta que la cámara la reconozca).
+
+■ MÁS
+   Medido en 40 de 40 tomas (0 tomas del equipo y 40 tomas públicas de 1 persona(s) de otros corpus (no son de ustedes)).
+   Manos: las DOS manos (100 % de las tomas).
+   Mano derecha: Forma: pulgar extendido (en 50 %), índice extendido, medio extendido, anular extendido, meñique extendido.
+   Palma: la palma de lado (ni de frente ni de espaldas a la cámara) (68 %).
+   Dónde: a la altura de los hombros (pecho alto), al centro, frente a tu cuerpo (82 %).
+   Contacto: la punta de los dedos toca o casi toca la barbilla (61 %).
+   Movimiento: sube y baja la mano, varias veces (20 % de las tomas).
+   Ritmo: la mano está a la vista ≈ 2.3 s (entra en ≈ 0.1 s) y se queda quieta ≈ 0.9 s de ese tiempo.
+   Mano izquierda: Forma: pulgar extendido, índice extendido, medio extendido, anular extendido, meñique extendido (en 70 %).
+   Palma: la palma de lado (ni de frente ni de espaldas a la cámara) (60 %).
+   Dónde: a la altura de los hombros (pecho alto), al centro, frente a tu cuerpo (82 %).
+   Contacto: la punta de los dedos toca o casi toca la barbilla (100 %).
+   Movimiento: mueve la mano de lado a lado, varias veces (32 % de las tomas).
+   Ritmo: la mano está a la vista ≈ 2.1 s (entra en ≈ 0.1 s) y se queda quieta ≈ 0.8 s de ese tiempo.
+   En pantalla: la app la muestra al alumno (no hace falta que la cámara la reconozca).
+
+■ IGUAL
+   SIN TOMAS GRABADAS. No hay landmarks de esta seña en el Dataset, así que esta guía
+   no describe cómo se hace: grábenla como la enseñó su maestra o maestro de LSM
+   (mínimo 30 tomas, mejor 40, en 3 rondas) y vuelvan a correr esta guía.
+   En pantalla: la app la muestra al alumno (no hace falta que la cámara la reconozca).
+
+■ CUATRO  (respuesta del alumno con la cámara)
+   Medido en 40 de 40 tomas (0 tomas del equipo y 40 tomas públicas de 1 persona(s) de otros corpus (no son de ustedes)).
+   Mano: solo la DERECHA (100 % de las tomas); la otra queda abajo, relajada.
+   Forma: pulgar pegado a la mano (en 52 %), índice extendido, medio extendido, anular extendido, meñique extendido.
+   Palma: no se puede comparar (el corpus público no usa la cámara en espejo de Seña).
+   Dónde: estas tomas solo traen las manos (sin cara ni hombros); no se puede medir la ubicación.
+   Movimiento: casi ninguno: forma la seña y sostenla quieta (100 % de las tomas).
+   Ritmo: la mano está a la vista ≈ 3.0 s (entra en ≈ 0.0 s) y se queda quieta ≈ 3.0 s de ese tiempo.
+   Modelo de números (Matemáticas): acertó 8 de 8 tomas de prueba; si duda, responde «Seña no encontrada» en vez de adivinar.
+
+3. ANTES DE EMPEZAR
+-------------------
+• Distancia: en las tomas grabadas tus hombros ocupan ≈ 23 % del ancho de la imagen.
+  Colócate igual: cara, hombros, pecho y manos completos dentro del recuadro.
+• Luz de frente (no una ventana detrás de ti) y ropa lisa que contraste con tus manos.
+• En Ajustes: «Cerrar la frase tras una pausa de» → 6 segundos (para que el deletreo L-I-A
+  no parta la frase) y «Leer en voz alta» → «Cada frase completa».
+• Nivel de reconocimiento: Equilibrado.
+
+4. ENSAYO DE LA FRASE COMPLETA
+------------------------------
+1) Manos abajo y quietas 1 s. Haz HOLA tal como dice arriba; no hace falta exagerar: en cuanto
+   la app lo lee con seguridad durante 0.4 s lo confirma.
+2) Baja las manos un momento (≈ 0.5 s). Así la app cierra cada seña y no la mezcla con la siguiente.
+3) NOSOTROS.  Baja las manos.
+4) L, I, A: cambia de una letra a otra sin bajar la mano y sostén cada letra quieta ≈ 1 s.
+5) Y (la letra) es OPCIONAL: en LSM la conjunción suele omitirse y la app escribe la frase
+   completa sin ella. En la prueba con personas simuladas la Y casi no se confirmó: mejor sáltenla.
+6) ESTO, como dice arriba (así lo grabaron ustedes).  Baja las manos.
+7) PARA.  Baja las manos.  8) USTEDES.  Baja las manos y espera la frase en pantalla.
+• Si una seña no se confirma en 2–3 s, bájala y repítela: no la sostengas más tiempo.
+• Ensayen 5 veces seguidas con la misma luz y distancia del día de la presentación.
+
+5. EJEMPLO 2 + 2 EN APRENDIZAJE
+------------------------------
+1) Aprendizaje → «Pregunta dictada» → «Dictar con el micrófono» y di: «¿Cuánto es dos más dos?».
+2) En pantalla aparece «¿Cuánto es 2 + 2?», los puntos 2 + 2 y las señas en orden.
+   Las que no tienen tomas salen como «Seña no encontrada»: la app no las inventa.
+3) «El alumno contesta con señas»: la cámara solo lee números; el alumno hace CUATRO como
+   se describe arriba y la app marca «¡Correcto!».
+4) «Mostrar resultado» enseña «2 + 2 = 4».
+
