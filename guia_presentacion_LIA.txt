@@ -1,6 +1,6 @@
 GUÍA DE ENSAYO — PRESENTACIÓN LIA
 Frase: «Hola, somos LIA y esto es para ustedes»   ·   Ejemplo de matemáticas: «¿Cuánto es 2 + 2?»
-Generada el 2026-12-11 05:37 desde las tomas del Dataset. Modelo: 85997a808a104a7ba74f13a8a9f1d82c.
+Generada el 2026-12-11 06:12 desde las tomas del Dataset. Modelo: 85997a808a104a7ba74f13a8a9f1d82c.
 Cada descripción se midió en los landmarks de las tomas reales (manos, ojos, nariz, boca,
 barbilla, mejillas, frente, hombros, codos y muñecas). «Derecha» e «izquierda» son las tuyas,
 las de quien seña. Si una seña no tiene tomas, la guía lo dice en vez de inventarla.
@@ -192,8 +192,9 @@ escribe y dice: «Hola, somos LIA y esto es para ustedes.»
 
 3. ANTES DE EMPEZAR
 -------------------
-• Distancia: en las tomas grabadas tus hombros ocupan ≈ 23 % del ancho de la imagen.
-  Colócate igual: cara, hombros, pecho y manos completos dentro del recuadro.
+• Distancia: en las tomas grabadas con la app tus hombros ocupan ≈ 43 % del ancho de la imagen.
+  Colócate igual: cara, hombros, pecho y manos completos dentro del recuadro, y que se vea
+  hasta el estómago (USTEDES se hace a esa altura).
 • Luz de frente (no una ventana detrás de ti) y ropa lisa que contraste con tus manos.
 • En Ajustes: «Cerrar la frase tras una pausa de» → 6 segundos (para que el deletreo L-I-A
   no parta la frase) y «Leer en voz alta» → «Cada frase completa».
@@ -204,13 +205,17 @@ escribe y dice: «Hola, somos LIA y esto es para ustedes.»
 1) Manos abajo y quietas 1 s. Haz HOLA tal como dice arriba; no hace falta exagerar: en cuanto
    la app lo lee con seguridad durante 0.4 s lo confirma.
 2) Baja las manos un momento (≈ 0.5 s). Así la app cierra cada seña y no la mezcla con la siguiente.
-3) NOSOTROS.  Baja las manos.
+3) NOSOTROS: repítela seguida unos 3–4 s (como en sus videos) hasta que aparezca. Baja las manos.
 4) L, I, A: cambia de una letra a otra sin bajar la mano y sostén cada letra quieta ≈ 1 s.
 5) Y (la letra) es OPCIONAL: en LSM la conjunción suele omitirse y la app escribe la frase
    completa sin ella. En la prueba con personas simuladas la Y casi no se confirmó: mejor sáltenla.
-6) ESTO, como dice arriba (así lo grabaron ustedes).  Baja las manos.
-7) PARA.  Baja las manos.  8) USTEDES.  Baja las manos y espera la frase en pantalla.
-• Si una seña no se confirma en 2–3 s, bájala y repítela: no la sostengas más tiempo.
+6) ESTO, como dice arriba, unos 2 s (puede repetirse).  Baja las manos: al bajarlas se confirma.
+7) PARA: unos 2 s.  Baja las manos.
+8) USTEDES: unos 3 s seguidos, con el estómago dentro del cuadro.  Baja las manos y espera la frase.
+• TIEMPOS PROBADOS con videos que el modelo nunca vio: Esto y Para se confirman con ≈ 2 s;
+  Ustedes con ≈ 3 s; Nosotros con ≈ 3.5 s (11 de 12). Menos de 1.5 s no alcanza para ninguna.
+  Hola y las letras L, I, A se grabaron en la app y se confirman en ≈ 1 s: esas no hay que alargarlas.
+• Si después de 4 s no aparece, baja las manos y repítela otra vez.
 • Ensayen 5 veces seguidas con la misma luz y distancia del día de la presentación.
 
 5. EJEMPLO 2 + 2 EN APRENDIZAJE

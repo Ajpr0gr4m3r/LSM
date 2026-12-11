@@ -94,7 +94,46 @@ HANDEDNESS = os.environ.get('SENA_HANDEDNESS', '1') != '0'
 HAND_MEMORY = os.environ.get('SENA_HAND_MEMORY', '1') != '0'
 # X, Z y No se entrenaron con la otra mano: si se rechazan, se prueban reflejadas.
 OTHER_LAYOUT = os.environ.get('SENA_OTHER_LAYOUT', '1') != '0'
+# Nosotros, Esto, Para y Ustedes se grabaron (videos del equipo) repitiéndolas sin parar
+# durante 3 s. Hechas una sola vez (1–2 s) la ventana no se parece a esas tomas y se
+# rechazaban. Si una ventana se rechaza, su último tramo con manos se repite ida y
+# vuelta hasta llenar la ventana; solo se acepta si el modelo ve una de ESTAS señas y
+# pasa todos los filtros. SENA_REPEATED_SIGNS= (vacío) lo desactiva.
+REPEATED_SIGNS = frozenset(text.strip().casefold() for text in
+                           os.environ.get('SENA_REPEATED_SIGNS', 'nosotros,esto,para,ustedes').split(',')
+                           if text.strip())
+REPEATED_MIN_FRAMES = int(os.environ.get('SENA_REPEATED_MIN_FRAMES', '8'))   # ≥ 0.8 s con manos
+# Esas mismas señas se confirman al bajar las manos si ya tenían estas lecturas aceptadas seguidas.
+RELEASE_READINGS = int(os.environ.get('SENA_RELEASE_READINGS', '3'))
 HANDS = ((366, 429), (429, 492))
+
+
+def repeated_window(points, minimum=REPEATED_MIN_FRAMES, gap=2, observed=None):
+    """Último tramo con manos de la ventana, repetido ida y vuelta hasta llenarla.
+
+    `observed`: fotogramas realmente vistos al final (al empezar, la ventana se rellena
+    repitiendo el primero; ese relleno no cuenta como seña). Termina en el fotograma más
+    reciente del tramo. None si el tramo es muy corto o si ya ocupa casi toda la ventana
+    (entonces la ventana normal basta)."""
+    points = np.asarray(points, np.float32)
+    seen = points if not observed or observed >= len(points) else points[-int(observed):]
+    present = np.flatnonzero(np.any(seen[:, 366:492] != 0, axis=1))
+    if not len(present):
+        return None
+    end = start = int(present[-1])
+    for i in present[::-1][1:]:
+        if start - int(i) > gap + 1:
+            break
+        start = int(i)
+    run = seen[start:end + 1]
+    if len(run) < max(minimum, 3) or len(run) >= len(points) - 4:
+        return None
+    sequence, backwards = run, True
+    while len(sequence) < len(points):
+        piece = run[::-1] if backwards else run
+        sequence = np.concatenate([piece[:-1], sequence])
+        backwards = not backwards
+    return sequence[-len(points):].copy()
 
 
 def fill_hand_gaps(frames, times, max_gap=HAND_GAP_SECONDS):
@@ -375,6 +414,7 @@ class Session:
         self.stable_label = None
         self.stable_count = 0
         self.stable_misses = 0
+        self.release_candidate = None
         self.recent_decisions = deque(maxlen=RECENT_WINDOWS)
         self.last_confirmed = None
         self.cooldown = 0
@@ -1166,6 +1206,21 @@ class Runtime:
                                    test_mode=metadata.get('recognition_runtime') != 'general-temporal-v1')
         return (probs, verdict, flipped) if verdict['accepted'] else None
 
+    def retry_repeated_sign(self, points, model, metadata, strict, observed=None):
+        """Seña hecha una sola vez: la lee como las tomas repetidas (solo REPEATED_SIGNS)."""
+        tiled = repeated_window(points, observed=observed)
+        if tiled is None:
+            return None
+        prepared = prepare_sequence(tiled, metadata.get('preprocessing'))[None]
+        probs = model_predict(model, prepared)
+        probs = temperature_probabilities(probs, metadata.get('temperature', 1.))
+        probs = apply_vote(prepared, probs, metadata.get('posture_vote'), raw=tiled[None])[0]
+        if metadata['labels'][int(np.argmax(probs))]['text'].casefold() not in REPEATED_SIGNS:
+            return None
+        verdict = decision_details(tiled, probs, metadata, strict=strict,
+                                   test_mode=metadata.get('recognition_runtime') != 'general-temporal-v1')
+        return (probs, verdict) if verdict['accepted'] else None
+
     def retry_i_with_other_hand(self, points, model, metadata, strict):
         """Verifica I en la otra mano solo después de un rechazo normal."""
         from motion_features import motion_summary
@@ -1492,6 +1547,24 @@ class Runtime:
                     session.stable_since_label = None
                     session.recent_decisions.clear()
                     return output
+            candidate = getattr(session, 'release_candidate', None)
+            if candidate and hands_released(session, now, tracking_phase):
+                # Nosotros, Esto, Para o Ustedes hecha una sola vez: ya se leyó bien varias
+                # veces seguidas y la persona bajó las manos antes de completar la estabilidad.
+                session.release_candidate = None
+                label = candidate['label']
+                repeated = session.gesture_confirmed and session.last_confirmed == label['id']
+                if candidate['count'] >= RELEASE_READINGS and not repeated and now >= session.cooldown:
+                    output.update(phase='confirmed', confirmed=label, candidate=label,
+                                  confidence=candidate['confidence'], accepted_by='released')
+                    session.gesture_confirmed = True
+                    session.last_confirmed = label['id']
+                    session.cooldown = now + COOLDOWN_SECONDS
+                    session.stable_label = None
+                    session.stable_count = 0
+                    session.stable_since_label = None
+                    session.recent_decisions.clear()
+                    return output
             if TIMED_WINDOW and HAND_GAP_SECONDS > 0 and tracking_phase == 'tracking-gap':
                 # Se conserva el tiempo y el cuerpo; la mano se reconstruye después.
                 blank = np.array(points, dtype=np.float32, copy=True)
@@ -1555,6 +1628,7 @@ class Runtime:
                                     session.frame_times, step)
         else:
             history = np.stack(session.frames)[::-1][::session.stride][::-1]
+        observed = len(history)
         if len(history) < SEQUENCE_LENGTH:
             history = np.concatenate([np.repeat(history[:1], SEQUENCE_LENGTH - len(history), 0), history])
         if HANDEDNESS:
@@ -1626,6 +1700,11 @@ class Runtime:
             if retry is not None:
                 probs, details, raw_sequence = retry
                 output['mirrored'] = not output.get('mirrored', False)
+        if not details['accepted'] and REPEATED_SIGNS:
+            retry = self.retry_repeated_sign(raw_sequence, model, metadata, strict, observed)
+            if retry is not None:
+                probs, details = retry
+                output['temporal_window'] = 'repeated'
         timings['retries'] = round((time.perf_counter()-stage)*1000, 2)
         index = int(np.argmax(probs))
         label = metadata['labels'][index]
@@ -1664,6 +1743,9 @@ class Runtime:
         # three observations even for the first sign; transitions retain the
         # stability requirement for the selected mode.
         required = max(3, stability_frames) if switching else (3 if immediate_test else max(3, stability_frames))
+        if output.get('temporal_window') == 'repeated':
+            # Seña hecha una sola vez: ya pasó todos los filtros; 3 lecturas seguidas bastan.
+            required = 3
         output['stability_required'] = required
         if details.get('sustained') and session.stable_label == label['id']:
             # Ya lleva SUSTAIN_SECONDS segura y con la forma correcta: cuenta como estable.
@@ -1693,7 +1775,13 @@ class Runtime:
         if pending and decision and label['id'] != pending['label']['id']:
             # Otra seña ya se aceptó: la frase pendiente no se terminó.
             session.pending_phrase = None
+        if decision and label['text'].casefold() in REPEATED_SIGNS and session.stable_label == label['id']:
+            # Si baja las manos con ≥ RELEASE_READINGS lecturas aceptadas seguidas, se confirma.
+            session.release_candidate = {'label': label, 'confidence': confidence, 'count': session.stable_count}
+        elif decision:
+            session.release_candidate = None
         if ready and (switching or (not session.gesture_confirmed and now >= session.cooldown)):
+            session.release_candidate = None
             output['phase'] = 'confirmed'
             session.gesture_confirmed = True
             output['confirmed'] = label

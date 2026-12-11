@@ -310,12 +310,14 @@ def describe(text):
         return lines, None
     comparable_palm = all(own_take(m) or m.get('mirrored') is True for _, m in takes)
     rows = []
-    for file, _ in takes:
+    for file, meta in takes:
         try:
             row = analyze_take(load_sequence(file))
         except Exception:
             row = None
         if row and row['hands']:
+            # La distancia sugerida sale solo de tomas de la cámara de la app (no de videos de celular).
+            row['camera'] = not meta.get('origin')
             rows.append(row)
     lines.append(f'   Medido en {len(rows)} de {len(takes)} tomas ({source}).')
     if 0 < len(rows) < FEW_TAKES:
@@ -333,7 +335,7 @@ def describe(text):
         lines.append(f'   Mano: solo la {side.upper()} ({round(100 * sides[side] / len(rows))} % de las tomas); '
                      'la otra queda abajo, relajada.')
         used = [side]
-    widths = [r['width'] for r in rows if r['width']]
+    widths = [r['width'] for r in rows if r['width'] and r.get('camera')]
     for side in used:
         hs = [r['hands'][side] for r in rows if side in r['hands']]
         if not hs:
@@ -458,8 +460,9 @@ def build(version=None):
     if widths:
         w = float(np.median(widths))
         out += ['3. ANTES DE EMPEZAR', '-------------------',
-                f'• Distancia: en las tomas grabadas tus hombros ocupan ≈ {round(100 * w)} % del ancho de la imagen.',
-                '  Colócate igual: cara, hombros, pecho y manos completos dentro del recuadro.',
+                f'• Distancia: en las tomas grabadas con la app tus hombros ocupan ≈ {round(100 * w)} % del ancho de la imagen.',
+                '  Colócate igual: cara, hombros, pecho y manos completos dentro del recuadro, y que se vea',
+                '  hasta el estómago (USTEDES se hace a esa altura).',
                 '• Luz de frente (no una ventana detrás de ti) y ropa lisa que contraste con tus manos.',
                 '• En Ajustes: «Cerrar la frase tras una pausa de» → 6 segundos (para que el deletreo L-I-A',
                 '  no parta la frase) y «Leer en voz alta» → «Cada frase completa».',
@@ -468,13 +471,17 @@ def build(version=None):
             '1) Manos abajo y quietas 1 s. Haz HOLA tal como dice arriba; no hace falta exagerar: en cuanto',
             '   la app lo lee con seguridad durante 0.4 s lo confirma.',
             '2) Baja las manos un momento (≈ 0.5 s). Así la app cierra cada seña y no la mezcla con la siguiente.',
-            '3) NOSOTROS.  Baja las manos.',
+            '3) NOSOTROS: repítela seguida unos 3–4 s (como en sus videos) hasta que aparezca. Baja las manos.',
             '4) L, I, A: cambia de una letra a otra sin bajar la mano y sostén cada letra quieta ≈ 1 s.',
             '5) Y (la letra) es OPCIONAL: en LSM la conjunción suele omitirse y la app escribe la frase',
             '   completa sin ella. En la prueba con personas simuladas la Y casi no se confirmó: mejor sáltenla.',
-            '6) ESTO, como dice arriba (así lo grabaron ustedes).  Baja las manos.',
-            '7) PARA.  Baja las manos.  8) USTEDES.  Baja las manos y espera la frase en pantalla.',
-            '• Si una seña no se confirma en 2–3 s, bájala y repítela: no la sostengas más tiempo.',
+            '6) ESTO, como dice arriba, unos 2 s (puede repetirse).  Baja las manos: al bajarlas se confirma.',
+            '7) PARA: unos 2 s.  Baja las manos.',
+            '8) USTEDES: unos 3 s seguidos, con el estómago dentro del cuadro.  Baja las manos y espera la frase.',
+            '• TIEMPOS PROBADOS con videos que el modelo nunca vio: Esto y Para se confirman con ≈ 2 s;',
+            '  Ustedes con ≈ 3 s; Nosotros con ≈ 3.5 s (11 de 12). Menos de 1.5 s no alcanza para ninguna.',
+            '  Hola y las letras L, I, A se grabaron en la app y se confirman en ≈ 1 s: esas no hay que alargarlas.',
+            '• Si después de 4 s no aparece, baja las manos y repítela otra vez.',
             '• Ensayen 5 veces seguidas con la misma luz y distancia del día de la presentación.', '',
             '5. EJEMPLO 2 + 2 EN APRENDIZAJE', '------------------------------',
             '1) Aprendizaje → «Pregunta dictada» → «Dictar con el micrófono» y di: «¿Cuánto es dos más dos?».',
